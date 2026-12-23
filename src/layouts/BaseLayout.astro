@@ -1,0 +1,130 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import { getStore } from '@/lib/store';
+import Navbar from '@/components/Navbar';
+import SplashScreen from '@/components/SplashScreen';
+
+interface Props {
+  title?: string;
+  description?: string;
+  hideFooter?: boolean;
+}
+
+const {
+  title,
+  description = 'GIZVERSE 2026 — An 8-hour national-level college technical hackathon organized by Tech Titans Association, Department of Information Technology, PPG Institute of Technology.',
+  hideFooter = false,
+} = Astro.props;
+
+const db = getStore();
+const settings = db.event_settings;
+const pageTitle = title ? `${title} | ${settings.event_title}` : `${settings.event_title} — ${settings.event_tagline}`;
+const currentPath = Astro.url.pathname;
+const user = Astro.locals.user ?? null;
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2308090E'/><path d='M16 6l8 5v10l-8 5-8-5V11l8-5z' stroke='%23F5D061' stroke-width='2' fill='none'/><circle cx='16' cy='16' r='3' fill='%23CBD5E1'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <ClientRouter />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <div class="cyber-grid" aria-hidden="true"></div>
+
+    {settings.show_splash_screen && (
+      <div transition:persist="gizverse-splash">
+        <SplashScreen
+          client:load
+          enabled={settings.show_splash_screen}
+          collegeName={settings.college_name}
+          departmentName={settings.department_name}
+          associationName={settings.association_name}
+          eventTitle={settings.event_title}
+          tagline={settings.event_tagline}
+          collegeLogoUrl={settings.college_logo_url}
+        />
+      </div>
+    )}
+
+    <Navbar
+      client:load
+      currentPath={currentPath}
+      eventTitle={settings.event_title}
+      associationName={settings.association_name}
+      user={user}
+    />
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    {!hideFooter && (
+      <footer class="mt-20 border-t border-[#2F3545]/80 bg-[#08090E]/90 backdrop-blur-xl no-print">
+        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div class="grid gap-10 md:grid-cols-4">
+            <div class="md:col-span-2">
+              <div class="mb-3 flex items-center gap-2.5">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#F5D061] to-[#CBD5E1] text-xs font-bold text-[#08090E]">
+                  GZ
+                </div>
+                <div>
+                  <p class="font-display text-lg font-bold text-[#F1F5F9]">{settings.event_title}</p>
+                  <p class="font-mono text-[11px] text-[#CBD5E1] uppercase">{settings.association_name}</p>
+                </div>
+              </div>
+              <p class="mb-2 text-sm text-[#CBD5E1]">{settings.college_name}</p>
+              <p class="mb-4 max-w-md text-xs text-[#94A3B8]">{settings.department_name}</p>
+              <div class="flex flex-wrap gap-3 text-xs text-[#94A3B8]">
+                <a href={settings.contact_info.socials.github} target="_blank" rel="noreferrer" class="rounded-md border border-[#2F3545] px-2.5 py-1 hover:border-[#E5C158] hover:text-white">GitHub</a>
+                <a href={settings.contact_info.socials.linkedin} target="_blank" rel="noreferrer" class="rounded-md border border-[#2F3545] px-2.5 py-1 hover:border-[#CBD5E1] hover:text-white">LinkedIn</a>
+                <a href={settings.contact_info.socials.instagram} target="_blank" rel="noreferrer" class="rounded-md border border-[#2F3545] px-2.5 py-1 hover:border-pink-500 hover:text-white">Instagram</a>
+                <a href={settings.contact_info.socials.x} target="_blank" rel="noreferrer" class="rounded-md border border-[#2F3545] px-2.5 py-1 hover:border-[#F5D061] hover:text-white">X</a>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="badge-mono mb-3 text-[#F1F5F9]">Quick Navigation</h4>
+              <ul class="space-y-2 text-sm text-[#94A3B8]">
+                <li><a href="/" class="hover:text-[#FDE68A]">Home</a></li>
+                <li><a href="/about" class="hover:text-[#FDE68A]">About & Rules</a></li>
+                <li><a href="/problems" class="hover:text-[#FDE68A]">Problem Statements</a></li>
+                <li><a href="/timeline" class="hover:text-[#FDE68A]">Timeline</a></li>
+                <li><a href="/results" class="hover:text-[#FDE68A]">Results</a></li>
+                <li><a href="/contact" class="hover:text-[#FDE68A]">Contact</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="badge-mono mb-3 text-[#F1F5F9]">Contact</h4>
+              <ul class="space-y-2 text-sm text-[#94A3B8]">
+                <li>{settings.contact_info.email}</li>
+                <li>{settings.contact_info.phone}</li>
+                <li class="text-xs leading-relaxed">{settings.contact_info.address}</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[#2F3545]/70 pt-6 text-xs text-[#64748B] sm:flex-row">
+            <p>© {new Date().getFullYear()} {settings.association_name} · {settings.college_name}. All rights reserved.</p>
+            <div class="flex gap-5">
+              <a href="/privacy" class="hover:text-[#CBD5E1]">Privacy Policy</a>
+              <a href="/terms" class="hover:text-[#CBD5E1]">Terms & Conditions</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    )}
+  </body>
+</html>

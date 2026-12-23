@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ParticipantDashboard from '@/components/ParticipantDashboard';
+---
+
+<BaseLayout title="Participant Dashboard" hideFooter={true}>
+  <ParticipantDashboard client:load />
+</BaseLayout>

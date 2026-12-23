@@ -1,0 +1,140 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SelectProblemButton from '@/components/SelectProblemButton';
+import { getStore } from '@/lib/store';
+
+const { id } = Astro.params;
+const db = getStore();
+const problem = db.problem_statements.find((p) => p.id === id);
+
+if (!problem) {
+  return Astro.redirect('/problems');
+}
+
+const category = db.problem_categories.find((c) => c.id === problem.category_id);
+const user = Astro.locals.user ?? null;
+const isSelectedByTeam = Boolean(
+  user?.team_id &&
+    db.team_problem_selections.some(
+      (s) => s.team_id === user.team_id && s.problem_statement_id === problem.id && s.is_active,
+    ),
+);
+const deadlineFormatted = problem.submission_deadline
+  ? new Date(problem.submission_deadline).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+  : 'See Timeline';
+---
+
+<BaseLayout title={`${problem.problem_code} — ${problem.title}`}>
+  <div class="mx-auto max-w-5xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
+    <a href="/problems" class="inline-flex items-center gap-1.5 font-mono text-xs text-[#FDE68A] hover:underline">
+      ← Back to Problem Statements
+    </a>
+
+    <header class="glass-card glow-border space-y-5 rounded-3xl p-7 sm:p-10">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="badge-mono rounded-md border border-[#2F3545] bg-[#08090E] px-2.5 py-1 text-[#FDE68A]">
+          {problem.problem_code}
+        </span>
+        <span class="badge-mono rounded-full border border-[#E5C158]/40 bg-[#E5C158]/15 px-3 py-1 text-[#E2E8F0]">
+          {category?.name ?? 'Track'}
+        </span>
+        <span class="badge-mono rounded-full border border-[#F5D061]/40 bg-[#F5D061]/10 px-3 py-1 text-[#F5D061]">
+          {problem.difficulty}
+        </span>
+      </div>
+
+      <h1 class="text-3xl font-bold text-[#F1F5F9] sm:text-4xl">{problem.title}</h1>
+      <p class="text-base leading-relaxed text-[#CBD5E1]">{problem.short_description}</p>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[#2F3545] pt-5">
+        <div class="space-y-1 text-xs text-[#94A3B8]">
+          <p>Submission Deadline: <strong class="font-mono text-[#F1F5F9]">{deadlineFormatted}</strong></p>
+          <p>Status: <strong class={problem.is_available ? 'text-[#F5D061]' : 'text-rose-400'}>{problem.is_available ? 'Open for Selection' : 'Closed'}</strong></p>
+        </div>
+        <SelectProblemButton
+          client:load
+          problemId={problem.id}
+          isAvailable={problem.is_available}
+          isLoggedIn={Boolean(user)}
+          isSelectedByTeam={isSelectedByTeam}
+        />
+      </div>
+    </header>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <section class="glass-card rounded-2xl p-6 space-y-3">
+        <h2 class="text-lg font-bold text-[#F1F5F9]">Background</h2>
+        <p class="text-sm leading-relaxed text-[#94A3B8]">{problem.background}</p>
+      </section>
+      <section class="glass-card rounded-2xl p-6 space-y-3">
+        <h2 class="text-lg font-bold text-[#F1F5F9]">Problem Description</h2>
+        <p class="text-sm leading-relaxed text-[#94A3B8]">{problem.problem_description}</p>
+      </section>
+    </div>
+
+    <section class="glass-card rounded-2xl p-6 space-y-3">
+      <h2 class="text-lg font-bold text-[#FDE68A]">Expected Solution</h2>
+      <p class="text-sm leading-relaxed text-[#CBD5E1]">{problem.expected_solution}</p>
+    </section>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <section class="glass-card rounded-2xl p-6">
+        <h2 class="mb-3 text-lg font-bold text-[#F1F5F9]">Existing Challenges</h2>
+        <ul class="space-y-2 text-sm text-[#94A3B8]">
+          {problem.existing_challenges.map((c) => (
+            <li class="flex gap-2"><span class="text-[#E5C158]">▹</span>{c}</li>
+          ))}
+        </ul>
+      </section>
+      <section class="glass-card rounded-2xl p-6">
+        <h2 class="mb-3 text-lg font-bold text-[#F1F5F9]">Required Deliverables</h2>
+        <ul class="space-y-2 text-sm text-[#94A3B8]">
+          {problem.deliverables.map((d) => (
+            <li class="flex gap-2"><span class="text-[#F5D061]">✓</span>{d}</li>
+          ))}
+        </ul>
+      </section>
+      <section class="glass-card rounded-2xl p-6">
+        <h2 class="mb-3 text-lg font-bold text-[#F1F5F9]">Technical Requirements</h2>
+        <ul class="space-y-2 text-sm text-[#94A3B8]">
+          {problem.technical_requirements.map((t) => (
+            <li class="flex gap-2"><span class="text-[#CBD5E1]">•</span>{t}</li>
+          ))}
+        </ul>
+      </section>
+      <section class="glass-card rounded-2xl p-6">
+        <h2 class="mb-3 text-lg font-bold text-[#F1F5F9]">Evaluation Criteria</h2>
+        <ul class="space-y-2 text-sm text-[#94A3B8]">
+          {problem.evaluation_criteria.map((e) => (
+            <li class="flex gap-2"><span class="text-[#F5D061]">★</span>{e}</li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <section class="glass-card rounded-2xl p-6">
+        <h2 class="mb-3 text-lg font-bold text-[#F1F5F9]">Suggested Technologies</h2>
+        <div class="flex flex-wrap gap-2">
+          {problem.technologies.map((tech) => (
+            <span class="rounded-lg border border-[#2F3545] bg-[#08090E] px-3 py-1 font-mono text-xs text-[#FDE68A]">
+              {tech}
+            </span>
+          ))}
+        </div>
+      </section>
+      <section class="glass-card rounded-2xl p-6">
+        <h2 class="mb-3 text-lg font-bold text-[#F1F5F9]">Reference Resources</h2>
+        <ul class="space-y-2 text-sm">
+          {problem.reference_resources.length > 0 ? problem.reference_resources.map((r) => (
+            <li>
+              <a href={r.url} target="_blank" rel="noreferrer" class="text-[#FDE68A] hover:underline">
+                {r.label} ↗
+              </a>
+            </li>
+          )) : <li class="text-[#94A3B8]">No external references specified.</li>}
+        </ul>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

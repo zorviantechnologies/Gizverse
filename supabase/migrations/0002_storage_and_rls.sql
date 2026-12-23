@@ -1,5 +1,5 @@
 -- ============================================================================
--- GIZVERSE 2026 - Row Level Security (RLS) Policies & Storage Buckets
+-- GIZVERSE 2027 - Row Level Security (RLS) Policies & Storage Buckets
 -- Strictly enforces role-based access control at the database layer.
 -- ============================================================================
 

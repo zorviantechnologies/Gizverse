@@ -1,4 +1,4 @@
-# GIZVERSE 2026 — Hackathon Management Platform
+# GIZVERSE 2027 — Hackathon Management Platform
 
 A complete, production-ready **8-hour hackathon** management platform built for the **Tech Titans Association**, **Department of Information Technology**, **PPG Institute of Technology** using **Astro.js**, **TypeScript**, **Tailwind CSS**, **React**, **Lucide Icons**, **Framer Motion**, **Recharts**, and **Supabase (PostgreSQL, Auth, RLS, Storage)** with a **Light Golden & Silver** theme.
 

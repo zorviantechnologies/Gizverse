@@ -3,10 +3,10 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "description": "GIZVERSE 2026 - Complete college-level hackathon management platform built with Astro, TypeScript, Tailwind CSS, React, and Supabase.",
+  "description": "GIZVERSE 2027 - Complete college-level hackathon management platform built with Astro, TypeScript, Tailwind CSS, React, and Supabase.",
   "scripts": {
     "dev": "astro dev --host",
-    "start": "node ./dist/server/entry.mjs",
+    "start": "node --env-file-if-exists=.env ./dist/server/entry.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",

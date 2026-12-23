@@ -76,7 +76,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const regId = generateId('reg');
     const reg = {
       id: regId,
-      registration_code: generateCode('GZV26', db.registrations.length + 1),
+      registration_code: generateCode('GZV27', db.registrations.length + 1),
       team_id: teamId,
       submitted_by: user.id,
       status: 'pending' as const,

@@ -40,7 +40,9 @@ export interface Profile {
   college: string;
   department: string;
   year_of_study: string;
+  degree?: string;
   student_id: string;
+  username?: string;
   avatar_url?: string;
   roles: UserRole[];
   is_verified: boolean;
@@ -69,6 +71,8 @@ export interface Team {
   college: string;
   department: string;
   tagline: string;
+  participation_type?: 'solo' | 'team';
+  custom_problem?: string;
   is_locked: boolean;
   created_at: string;
   updated_at: string;
@@ -84,6 +88,7 @@ export interface TeamMember {
   college: string;
   department: string;
   year_of_study: string;
+  degree?: string;
   student_id: string;
   is_leader: boolean;
   confirmed: boolean;

@@ -2,6 +2,8 @@ import type { APIRoute } from 'astro';
 import { getStore, logAudit, persistStore } from '@/lib/store';
 import { forbiddenResponse, hasAnyRole, jsonResponse, unauthorizedResponse } from '@/lib/auth';
 import type { RegistrationStatus } from '@/lib/types';
+import { isSupabaseConfigured } from '@/lib/env';
+import { getSupabaseAdminClient } from '@/lib/supabase';
 
 export const POST: APIRoute = async ({ request, locals }) => {
   const user = locals.user;
@@ -32,22 +34,40 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   if (body.action === 'update_status' && body.registration_id && body.status) {
     if (!validStatuses.includes(body.status)) return jsonResponse({ error: 'Invalid status.' }, 400);
+    if (isSupabaseConfigured()) {
+      const admin = getSupabaseAdminClient();
+      if (admin) {
+        const patch: Record<string, unknown> = { status: body.status, reviewed_at: now };
+        if (body.reviewer_notes !== undefined) patch.reviewer_notes = String(body.reviewer_notes).slice(0, 600);
+        await admin.from('registrations').update(patch).eq('id', body.registration_id);
+      }
+    }
     const reg = db.registrations.find((r) => r.id === body.registration_id);
-    if (!reg) return jsonResponse({ error: 'Registration not found.' }, 404);
-    reg.status = body.status;
-    if (body.reviewer_notes !== undefined) reg.reviewer_notes = String(body.reviewer_notes).slice(0, 600);
-    reg.reviewed_by = user.id;
-    reg.reviewed_at = now;
-    reg.updated_at = now;
-    logAudit(db, user, `REGISTRATION_${body.status.toUpperCase()}`, 'registrations', reg.id, {
-      code: reg.registration_code,
-    });
-    persistStore(db);
-    return jsonResponse({ ok: true, registration: reg });
+    if (reg) {
+      reg.status = body.status;
+      if (body.reviewer_notes !== undefined) reg.reviewer_notes = String(body.reviewer_notes).slice(0, 600);
+      reg.reviewed_by = user.id;
+      reg.reviewed_at = now;
+      reg.updated_at = now;
+      logAudit(db, user, `REGISTRATION_${body.status.toUpperCase()}`, 'registrations', reg.id, {
+        code: reg.registration_code,
+      });
+      persistStore(db);
+    }
+    return jsonResponse({ ok: true, registration: reg ?? { id: body.registration_id, status: body.status } });
   }
 
   if (body.action === 'bulk_status' && Array.isArray(body.registration_ids) && body.status) {
     if (!validStatuses.includes(body.status)) return jsonResponse({ error: 'Invalid status.' }, 400);
+    if (isSupabaseConfigured()) {
+      const admin = getSupabaseAdminClient();
+      if (admin) {
+        await admin
+          .from('registrations')
+          .update({ status: body.status, reviewed_at: now })
+          .in('id', body.registration_ids);
+      }
+    }
     let updated = 0;
     for (const id of body.registration_ids) {
       const reg = db.registrations.find((r) => r.id === id);
@@ -56,8 +76,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
         reg.reviewed_by = user.id;
         reg.reviewed_at = now;
         reg.updated_at = now;
-        updated += 1;
       }
+      updated += 1;
     }
     logAudit(db, user, 'REGISTRATION_BULK_UPDATE', 'registrations', 'bulk', {
       status: body.status,

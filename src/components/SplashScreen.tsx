@@ -117,7 +117,7 @@ export default function SplashScreen({
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
 
-    const displayWord = (eventTitle.split(' ')[0] || 'GIZVERSE').toUpperCase();
+    const displayWord = (eventTitle || 'GIZVERSE 2027').toUpperCase();
     const cx = width / 2;
     const cy = height * 0.44;
 
@@ -129,7 +129,8 @@ export default function SplashScreen({
     const particles: Particle[] = [];
 
     if (offCtx) {
-      const fontSize = Math.max(46, Math.min(148, Math.floor(width / 7.2)));
+      const charFactor = Math.max(7.2, displayWord.length * 0.86);
+      const fontSize = Math.max(32, Math.min(126, Math.floor(width / charFactor)));
       offCtx.clearRect(0, 0, width, height);
       offCtx.fillStyle = '#ffffff';
       offCtx.textAlign = 'center';

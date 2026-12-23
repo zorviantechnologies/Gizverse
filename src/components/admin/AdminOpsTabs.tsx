@@ -217,8 +217,9 @@ export function RegistrationsTab({ registrations, onRefresh, flash }: Pick<Admin
                 <div key={m.id} className="rounded-xl border border-[#2F3545] bg-[#08090E]/75 p-3 text-xs">
                   <p className="font-bold text-[#F1F5F9]">{m.full_name} {m.is_leader && <span className="text-[#F5D061]">(Leader)</span>}</p>
                   <p className="text-[#FDE68A]">{m.email}</p>
-                  <p className="text-[#94A3B8]">{m.phone} · {m.student_id}</p>
-                  <p className="text-[#94A3B8]">{m.department} · {m.year_of_study}</p>
+                  <p className="text-[#94A3B8]">{m.phone} · Roll: {m.student_id}</p>
+                  <p className="text-[#94A3B8]">{m.degree ? `${m.degree} · ` : ''}{m.department} · {m.year_of_study}</p>
+                  <p className="text-[#64748B]">{m.college}</p>
                 </div>
               ))}
             </div>

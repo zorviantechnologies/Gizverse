@@ -5,7 +5,6 @@ export const DEMO_PASSWORD = 'Password@2026';
 
 export function buildSeedDatabase(): GizverseDatabase {
   const now = new Date('2026-12-20T10:00:00+05:30').toISOString();
-  const pwHash = hashPassword(DEMO_PASSWORD);
 
   const categories = [
     { id: 'cat-ai', slug: 'ai', name: 'Artificial Intelligence', description: 'Autonomous agents, reasoning systems, and applied generative AI solutions.', icon: 'BrainCircuit', accent_color: '#E5C158', sort_order: 1, is_active: true },
@@ -316,21 +315,26 @@ export function buildSeedDatabase(): GizverseDatabase {
     { id: 'crit-5', name: 'Presentation and Demonstration', description: 'Clarity of storytelling, live demo quality, and Q&A handling.', weight_percent: 15, max_score: 10, sort_order: 5, is_active: true },
   ];
 
+  const adminPasswordHash = hashPassword('ppgit205');
   const profiles: GizverseDatabase['profiles'] = [
-    { id: 'u-super', full_name: 'Dr. Vikram Deshmukh', email: 'superadmin@gizverse.edu', password_hash: pwHash, phone: '+91 98450 00001', college: 'PPG Institute of Technology', department: 'CSE', year_of_study: 'Faculty', student_id: 'FAC-001', roles: ['super_admin'], is_verified: true, is_active: true, created_at: now, updated_at: now },
-    { id: 'u-admin', full_name: 'Ananya Iyer', email: 'admin@gizverse.edu', password_hash: pwHash, phone: '+91 98450 00002', college: 'PPG Institute of Technology', department: 'CSE', year_of_study: '4th Year', student_id: 'TT-ADM-01', roles: ['admin'], is_verified: true, is_active: true, created_at: now, updated_at: now },
-    { id: 'u-regmgr', full_name: 'Priya Nair', email: 'registrations@gizverse.edu', password_hash: pwHash, phone: '+91 98450 00003', college: 'PPG Institute of Technology', department: 'IT', year_of_study: '3rd Year', student_id: 'TT-REG-01', roles: ['registration_manager'], is_verified: true, is_active: true, created_at: now, updated_at: now },
-    { id: 'u-checkin', full_name: 'Karthik Reddy', email: 'checkin@gizverse.edu', password_hash: pwHash, phone: '+91 98450 00004', college: 'PPG Institute of Technology', department: 'ECE', year_of_study: '3rd Year', student_id: 'TT-CHK-01', roles: ['check_in_staff'], is_verified: true, is_active: true, created_at: now, updated_at: now },
-    { id: 'u-judge1', full_name: 'Siddharth Rao', email: 'judge1@gizverse.edu', password_hash: pwHash, phone: '+91 98450 00011', college: 'CloudScale Systems', department: 'Principal Architect', year_of_study: 'Industry', student_id: 'JDG-001', roles: ['judge'], is_verified: true, is_active: true, created_at: now, updated_at: now },
-    { id: 'u-judge2', full_name: 'Dr. Meera Krishnan', email: 'judge2@gizverse.edu', password_hash: pwHash, phone: '+91 98450 00012', college: 'Apex AI Research Labs', department: 'AI Scientist', year_of_study: 'Industry', student_id: 'JDG-002', roles: ['judge'], is_verified: true, is_active: true, created_at: now, updated_at: now },
-    { id: 'u-judge3', full_name: 'Neha Verma', email: 'judge3@gizverse.edu', password_hash: pwHash, phone: '+91 98450 00013', college: 'CyberShield India', department: 'VP Security', year_of_study: 'Industry', student_id: 'JDG-003', roles: ['judge'], is_verified: true, is_active: true, created_at: now, updated_at: now },
-    { id: 'u-p1', full_name: 'Aarav Sharma', email: 'participant@gizverse.edu', password_hash: pwHash, phone: '+91 98450 10001', college: 'PPG Institute of Technology', department: 'CSE', year_of_study: '3rd Year', student_id: 'NIAE24CS014', roles: ['participant'], is_verified: true, is_active: true, created_at: now, updated_at: now },
-    { id: 'u-p2', full_name: 'Diya Kulkarni', email: 'diya.k@rvce.edu', password_hash: pwHash, phone: '+91 98450 10002', college: 'RV College of Engineering', department: 'AI & DS', year_of_study: '4th Year', student_id: 'RVCE23AD042', roles: ['participant'], is_verified: true, is_active: true, created_at: now, updated_at: now },
-    { id: 'u-p3', full_name: 'Rishabh Jain', email: 'rishabh.j@bmsce.edu', password_hash: pwHash, phone: '+91 98450 10003', college: 'BMS College of Engineering', department: 'IT', year_of_study: '3rd Year', student_id: 'BMS24IT019', roles: ['participant'], is_verified: true, is_active: true, created_at: now, updated_at: now },
-    { id: 'u-p4', full_name: 'Sneha Menon', email: 'sneha.m@pes.edu', password_hash: pwHash, phone: '+91 98450 10004', college: 'PES University', department: 'ECE', year_of_study: '2nd Year', student_id: 'PES25EC088', roles: ['participant'], is_verified: true, is_active: true, created_at: now, updated_at: now },
-    { id: 'u-p5', full_name: 'Arjun Patel', email: 'arjun.p@nitk.edu', password_hash: pwHash, phone: '+91 98450 10005', college: 'NIT Karnataka', department: 'CSE', year_of_study: '4th Year', student_id: 'NITK23CS112', roles: ['participant'], is_verified: true, is_active: true, created_at: now, updated_at: now },
-    { id: 'u-p6', full_name: 'Kavya Bhat', email: 'kavya.b@msrit.edu', password_hash: pwHash, phone: '+91 98450 10006', college: 'MS Ramaiah Institute of Technology', department: 'AI & DS', year_of_study: '3rd Year', student_id: 'MSR24AD051', roles: ['participant'], is_verified: true, is_active: true, created_at: now, updated_at: now },
-    { id: 'u-m1', full_name: 'Ishaan Gupta', email: 'ishaan.g@gizverse.edu', password_hash: pwHash, phone: '+91 98450 10021', college: 'PPG Institute of Technology', department: 'CSE', year_of_study: '3rd Year', student_id: 'NIAE24CS029', roles: ['team_member'], is_verified: true, is_active: true, created_at: now, updated_at: now },
+    {
+      id: 'u-admin',
+      username: 'admin',
+      full_name: 'GIZVERSE Administrator',
+      email: 'admin@gizverse.edu',
+      password_hash: adminPasswordHash,
+      phone: '+91 98450 20260',
+      college: 'PPG Institute of Technology',
+      department: 'Department of Information Technology',
+      degree: 'Faculty / Admin',
+      year_of_study: 'Admin',
+      student_id: 'ADMIN-001',
+      roles: ['super_admin', 'admin'],
+      is_verified: true,
+      is_active: true,
+      created_at: now,
+      updated_at: now,
+    },
   ];
 
   const teams: GizverseDatabase['teams'] = [
@@ -362,12 +366,12 @@ export function buildSeedDatabase(): GizverseDatabase {
   ];
 
   const registrations: GizverseDatabase['registrations'] = [
-    { id: 'reg-1', registration_code: 'GZV26-0001', team_id: 'team-1', submitted_by: 'u-p1', status: 'approved', reviewer_notes: 'All student IDs verified.', reviewed_by: 'u-regmgr', reviewed_at: now, created_at: '2026-12-02T09:10:00+05:30', updated_at: now },
-    { id: 'reg-2', registration_code: 'GZV26-0002', team_id: 'team-2', submitted_by: 'u-p2', status: 'approved', reviewer_notes: 'Strong AI/DS team profile.', reviewed_by: 'u-regmgr', reviewed_at: now, created_at: '2026-12-04T11:40:00+05:30', updated_at: now },
-    { id: 'reg-3', registration_code: 'GZV26-0003', team_id: 'team-3', submitted_by: 'u-p3', status: 'approved', reviewer_notes: 'Verified.', reviewed_by: 'u-admin', reviewed_at: now, created_at: '2026-12-07T14:30:00+05:30', updated_at: now },
-    { id: 'reg-4', registration_code: 'GZV26-0004', team_id: 'team-4', submitted_by: 'u-p4', status: 'approved', reviewer_notes: 'Verified.', reviewed_by: 'u-admin', reviewed_at: now, created_at: '2026-12-10T16:15:00+05:30', updated_at: now },
-    { id: 'reg-5', registration_code: 'GZV26-0005', team_id: 'team-5', submitted_by: 'u-p5', status: 'pending', reviewer_notes: 'Awaiting final ID confirmation.', reviewed_by: null, reviewed_at: null, created_at: '2026-12-13T10:50:00+05:30', updated_at: now },
-    { id: 'reg-6', registration_code: 'GZV26-0006', team_id: 'team-6', submitted_by: 'u-p6', status: 'correction_requested', reviewer_notes: 'Please confirm second member student ID suffix.', reviewed_by: 'u-regmgr', reviewed_at: now, created_at: '2026-12-17T13:20:00+05:30', updated_at: now },
+    { id: 'reg-1', registration_code: 'GZV27-0001', team_id: 'team-1', submitted_by: 'u-p1', status: 'approved', reviewer_notes: 'All student IDs verified.', reviewed_by: 'u-regmgr', reviewed_at: now, created_at: '2026-12-02T09:10:00+05:30', updated_at: now },
+    { id: 'reg-2', registration_code: 'GZV27-0002', team_id: 'team-2', submitted_by: 'u-p2', status: 'approved', reviewer_notes: 'Strong AI/DS team profile.', reviewed_by: 'u-regmgr', reviewed_at: now, created_at: '2026-12-04T11:40:00+05:30', updated_at: now },
+    { id: 'reg-3', registration_code: 'GZV27-0003', team_id: 'team-3', submitted_by: 'u-p3', status: 'approved', reviewer_notes: 'Verified.', reviewed_by: 'u-admin', reviewed_at: now, created_at: '2026-12-07T14:30:00+05:30', updated_at: now },
+    { id: 'reg-4', registration_code: 'GZV27-0004', team_id: 'team-4', submitted_by: 'u-p4', status: 'approved', reviewer_notes: 'Verified.', reviewed_by: 'u-admin', reviewed_at: now, created_at: '2026-12-10T16:15:00+05:30', updated_at: now },
+    { id: 'reg-5', registration_code: 'GZV27-0005', team_id: 'team-5', submitted_by: 'u-p5', status: 'pending', reviewer_notes: 'Awaiting final ID confirmation.', reviewed_by: null, reviewed_at: null, created_at: '2026-12-13T10:50:00+05:30', updated_at: now },
+    { id: 'reg-6', registration_code: 'GZV27-0006', team_id: 'team-6', submitted_by: 'u-p6', status: 'correction_requested', reviewer_notes: 'Please confirm second member student ID suffix.', reviewed_by: 'u-regmgr', reviewed_at: now, created_at: '2026-12-17T13:20:00+05:30', updated_at: now },
   ];
 
   const team_problem_selections: GizverseDatabase['team_problem_selections'] = [
@@ -585,18 +589,18 @@ export function buildSeedDatabase(): GizverseDatabase {
   ];
 
   const announcements: GizverseDatabase['announcements'] = [
-    { id: 'ann-1', title: 'Welcome to GIZVERSE 2026!', body: 'Problem statements are officially live. Form a team of 2–4 innovators, lock your preferred challenge, and submit your idea draft before Feb 20, 2027.', audience: 'all', priority: 'important', is_pinned: true, is_published: true, created_by: 'u-admin', created_at: now, updated_at: now },
+    { id: 'ann-1', title: 'Welcome to GIZVERSE 2027!', body: 'Problem statements are officially live. Form a team of 2–4 innovators, lock your preferred challenge, and submit your idea draft before Feb 20, 2027.', audience: 'all', priority: 'important', is_pinned: true, is_published: true, created_by: 'u-admin', created_at: now, updated_at: now },
     { id: 'ann-2', title: 'Mentoring Hours Open for Round 1 Ideas', body: 'Tech Titans alumni mentors will host an online AMA session this Saturday from 4:00 PM to 6:00 PM IST. Bring architecture questions!', audience: 'participants', priority: 'normal', is_pinned: false, is_published: true, created_by: 'u-admin', created_at: now, updated_at: now },
     { id: 'ann-3', title: 'Judge Rubric Reminder', body: 'Please finalize preliminary Round 1 rubric scores before Feb 24, 2027 so shortlisted teams can be reviewed by admins.', audience: 'judges', priority: 'urgent', is_pinned: true, is_published: true, created_by: 'u-super', created_at: now, updated_at: now },
   ];
 
   const contact_messages: GizverseDatabase['contact_messages'] = [
-    { id: 'msg-1', full_name: 'Suhani Verma', email: 'suhani.v@college.edu', subject: 'Inter-college team eligibility', message: 'Hi Tech Titans team, can two students from CSE and two from ECE at different colleges form one team for GIZVERSE 2026?', status: 'new', ip_hash: 'demo-hash-01', created_at: '2026-12-18T12:10:00+05:30', updated_at: now },
+    { id: 'msg-1', full_name: 'Suhani Verma', email: 'suhani.v@college.edu', subject: 'Inter-college team eligibility', message: 'Hi Tech Titans team, can two students from CSE and two from ECE at different colleges form one team for GIZVERSE 2027?', status: 'new', ip_hash: 'demo-hash-01', created_at: '2026-12-18T12:10:00+05:30', updated_at: now },
     { id: 'msg-2', full_name: 'Kiran Shetty', email: 'kiran.s@institute.edu', subject: 'Hardware kits during Round 2', message: 'Will power strips and ESP32 sensor desks be provided for IoT track teams during the offline finale?', status: 'in_progress', ip_hash: 'demo-hash-02', created_at: '2026-12-19T09:40:00+05:30', updated_at: now },
   ];
 
   const event_settings: GizverseDatabase['event_settings'] = {
-    event_title: 'GIZVERSE 2026',
+    event_title: 'GIZVERSE 2027',
     event_tagline: 'Innovate. Build. Transform.',
     hero_subheading: 'Where Innovation Meets Imagination.',
     hero_description: 'Step into the future of technology. Collaborate with brilliant minds, solve real-world challenges, and transform your ideas into impactful solutions.',
@@ -610,8 +614,8 @@ export function buildSeedDatabase(): GizverseDatabase {
     hackathon_duration_hours: 8,
     timezone: 'Asia/Kolkata',
     prize_pool_label: '₹2,50,000',
-    min_team_size: 2,
-    max_team_size: 4,
+    min_team_size: 1,
+    max_team_size: 5,
     allow_problem_change: true,
     require_member_confirmation: false,
     show_splash_screen: true,
@@ -623,7 +627,7 @@ export function buildSeedDatabase(): GizverseDatabase {
     tie_breaker_policy: 'Higher Innovation & Originality score, then Technical Implementation score, then earlier final submission timestamp.',
     rules: [
       'Participants must provide accurate registration details.',
-      'Teams must follow the configured team-size limits (2 to 4 members).',
+      'Teams must follow the configured participation limits (Solo or Team of 2 to 5 members).',
       'Each team must select an eligible problem statement.',
       'Projects must be developed according to event guidelines.',
       'Plagiarism and unauthorized copying are strictly prohibited.',
@@ -637,8 +641,8 @@ export function buildSeedDatabase(): GizverseDatabase {
       colleges: 'Open to all recognized undergraduate and postgraduate engineering, science, and technology institutions across India.',
       departments: 'CSE, IT, AI & DS, ECE, EEE, Mechanical, Biotechnology, and allied interdisciplinary branches.',
       years: '1st Year through Final Year students currently enrolled with valid ID.',
-      format: 'Team-based participation only (inter-departmental and inter-college teams permitted).',
-      teamSize: 'Minimum 2 and maximum 4 members per team, with one designated Team Leader.',
+      format: 'Solo or Team-based participation (inter-departmental and inter-college teams permitted).',
+      teamSize: 'Solo (1 participant) or Team of 2 to 5 members maximum, with one designated Team Leader.',
       identification: 'Valid physical College ID card and GIZVERSE digital QR pass mandatory for Round 2 offline check-in.',
       conditions: 'Teams must bring their own laptops, chargers, and pre-approved hardware kits.',
     },
@@ -665,7 +669,7 @@ export function buildSeedDatabase(): GizverseDatabase {
   };
 
   const audit_logs: GizverseDatabase['audit_logs'] = [
-    { id: 'log-1', actor_id: 'u-super', actor_email: 'superadmin@gizverse.edu', action: 'SYSTEM_INITIALIZED', entity_type: 'event_settings', entity_id: 'default', metadata: { note: 'GIZVERSE 2026 platform initialized' }, created_at: now },
+    { id: 'log-1', actor_id: 'u-super', actor_email: 'superadmin@gizverse.edu', action: 'SYSTEM_INITIALIZED', entity_type: 'event_settings', entity_id: 'default', metadata: { note: 'GIZVERSE 2027 platform initialized' }, created_at: now },
     { id: 'log-2', actor_id: 'u-regmgr', actor_email: 'registrations@gizverse.edu', action: 'REGISTRATION_APPROVED', entity_type: 'registrations', entity_id: 'reg-1', metadata: { team: 'Quantum Pulse' }, created_at: now },
     { id: 'log-3', actor_id: 'u-checkin', actor_email: 'checkin@gizverse.edu', action: 'TEAM_CHECKED_IN', entity_type: 'check_ins', entity_id: 'chk-1', metadata: { team: 'Quantum Pulse', venue: 'Main Auditorium Lobby' }, created_at: now },
     { id: 'log-4', actor_id: 'u-admin', actor_email: 'admin@gizverse.edu', action: 'SHORTLIST_UPDATED', entity_type: 'shortlisted_teams', entity_id: 'sh-1', metadata: { status: 'shortlisted', team: 'Quantum Pulse' }, created_at: now },

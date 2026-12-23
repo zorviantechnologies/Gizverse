@@ -190,7 +190,7 @@ export function datasetToCsv(dataset: ReportDataset): string {
 
 export async function datasetToXlsxBuffer(dataset: ReportDataset): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'GIZVERSE 2026 Platform';
+  wb.creator = 'GIZVERSE 2027 Platform';
   const sheet = wb.addWorksheet(dataset.title.slice(0, 31));
   sheet.addRow([dataset.title]);
   sheet.mergeCells(1, 1, 1, Math.max(1, dataset.columns.length));

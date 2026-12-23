@@ -1,5 +1,5 @@
 -- ============================================================================
--- GIZVERSE 2026 - Complete Normalized PostgreSQL Schema (Supabase)
+-- GIZVERSE 2027 - Complete Normalized PostgreSQL Schema (Supabase)
 -- Covers all 26 core tables, UUID PKs, FKs, unique constraints, indexes,
 -- updated_at triggers, and core integrity triggers.
 -- ============================================================================
@@ -405,7 +405,7 @@ CREATE TABLE IF NOT EXISTS public.contact_messages (
 CREATE TABLE IF NOT EXISTS public.event_settings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   setting_key TEXT NOT NULL UNIQUE DEFAULT 'default',
-  event_title TEXT NOT NULL DEFAULT 'GIZVERSE 2026',
+  event_title TEXT NOT NULL DEFAULT 'GIZVERSE 2027',
   event_tagline TEXT NOT NULL DEFAULT 'Innovate. Build. Transform.',
   hero_subheading TEXT NOT NULL DEFAULT 'Where Innovation Meets Imagination.',
   hero_description TEXT NOT NULL DEFAULT 'Step into the future of technology. Collaborate with brilliant minds, solve real-world challenges, and transform your ideas into impactful solutions.',
@@ -419,8 +419,8 @@ CREATE TABLE IF NOT EXISTS public.event_settings (
   hackathon_duration_hours INT NOT NULL DEFAULT 8,
   timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata',
   prize_pool_label TEXT NOT NULL DEFAULT '₹2,50,000',
-  min_team_size INT NOT NULL DEFAULT 2,
-  max_team_size INT NOT NULL DEFAULT 4,
+  min_team_size INT NOT NULL DEFAULT 1,
+  max_team_size INT NOT NULL DEFAULT 5,
   allow_problem_change BOOLEAN NOT NULL DEFAULT TRUE,
   require_member_confirmation BOOLEAN NOT NULL DEFAULT FALSE,
   show_splash_screen BOOLEAN NOT NULL DEFAULT TRUE,

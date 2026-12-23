@@ -2,6 +2,8 @@ import type { APIRoute } from 'astro';
 import { getStore, getTeamRankings } from '@/lib/store';
 import { forbiddenResponse, hasAnyRole, jsonResponse, unauthorizedResponse } from '@/lib/auth';
 import { ADMIN_PANEL_ROLES } from '@/lib/types';
+import { isSupabaseConfigured } from '@/lib/env';
+import { getSupabaseAdminClient } from '@/lib/supabase';
 
 export const GET: APIRoute = async ({ locals }) => {
   const user = locals.user;
@@ -16,18 +18,48 @@ export const GET: APIRoute = async ({ locals }) => {
   const isRegMgr = hasAnyRole(user, ['super_admin', 'admin', 'registration_manager']);
   const isCheckIn = hasAnyRole(user, ['super_admin', 'admin', 'check_in_staff']);
 
+  // Hydrate live Supabase registrations, teams, members & check-ins when configured!
+  let liveTeams = db.teams;
+  let liveMembers = db.team_members;
+  let liveRegs = db.registrations;
+  let liveCheckIns = db.check_ins;
+
+  if (isSupabaseConfigured()) {
+    const admin = getSupabaseAdminClient();
+    if (admin) {
+      try {
+        const [tRes, mRes, rRes, cRes] = await Promise.all([
+          admin.from('teams').select('*').order('created_at', { ascending: false }),
+          admin.from('team_members').select('*'),
+          admin.from('registrations').select('*').order('created_at', { ascending: false }),
+          admin.from('check_ins').select('*'),
+        ]);
+        if (!tRes.error && !mRes.error && !rRes.error && !cRes.error) {
+          if ((rRes.data?.length ?? 0) > 0 || (tRes.data?.length ?? 0) > 0) {
+            liveTeams = tRes.data ?? [];
+            liveMembers = mRes.data ?? [];
+            liveRegs = rRes.data ?? [];
+            liveCheckIns = cRes.data ?? [];
+          }
+        }
+      } catch (err) {
+        console.warn('[admin-bootstrap] Supabase live fetch skipped:', err);
+      }
+    }
+  }
+
   const stats = {
-    totalParticipants: db.team_members.length,
-    totalTeams: db.teams.length,
-    pendingRegistrations: db.registrations.filter((r) => r.status === 'pending').length,
-    approvedRegistrations: db.registrations.filter((r) => r.status === 'approved').length,
+    totalParticipants: liveMembers.length,
+    totalTeams: liveTeams.length,
+    pendingRegistrations: liveRegs.filter((r) => r.status === 'pending').length,
+    approvedRegistrations: liveRegs.filter((r) => r.status === 'approved').length,
     shortlistedTeams: db.shortlisted_teams.filter((s) => s.status === 'shortlisted').length,
     totalSubmissions: db.submissions.filter((s) => s.status !== 'draft' && s.status !== 'not_started').length,
     pendingEvaluations: Math.max(0, db.judge_assignments.length - db.evaluations.filter((e) => e.status === 'finalized').length),
-    checkedInParticipants: db.check_ins
+    checkedInParticipants: liveCheckIns
       .filter((c) => c.status === 'checked_in')
-      .reduce((acc, c) => acc + db.team_members.filter((m) => m.team_id === c.team_id).length, 0),
-    checkedInTeams: db.check_ins.filter((c) => c.status === 'checked_in').length,
+      .reduce((acc, c) => acc + liveMembers.filter((m) => m.team_id === c.team_id).length, 0),
+    checkedInTeams: liveCheckIns.filter((c) => c.status === 'checked_in').length,
     totalJudges: db.judges.filter((j) => j.is_active).length,
     publishedResults: db.event_settings.winners_published
       ? db.winners.filter((w) => w.is_published).length
@@ -38,13 +70,13 @@ export const GET: APIRoute = async ({ locals }) => {
 
   // Real chart series calculated from database records
   const regByDateMap = new Map<string, { teams: number; participants: number }>();
-  const sortedRegs = [...db.registrations].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const sortedRegs = [...liveRegs].sort((a, b) => a.created_at.localeCompare(b.created_at));
   let cumTeams = 0;
   let cumParticipants = 0;
   for (const r of sortedRegs) {
     const day = r.created_at.slice(5, 10);
     cumTeams += 1;
-    cumParticipants += db.team_members.filter((m) => m.team_id === r.team_id).length;
+    cumParticipants += liveMembers.filter((m) => m.team_id === r.team_id).length;
     regByDateMap.set(day, { teams: cumTeams, participants: cumParticipants });
   }
   const growthChart = Array.from(regByDateMap.entries()).map(([date, v]) => ({
@@ -62,24 +94,24 @@ export const GET: APIRoute = async ({ locals }) => {
   ];
 
   const checkInChart = [
-    { name: 'Checked In', count: db.check_ins.filter((c) => c.status === 'checked_in').length, color: '#F5D061' },
-    { name: 'Pending', count: db.check_ins.filter((c) => c.status === 'pending').length, color: '#F59E0B' },
-    { name: 'Closed', count: db.check_ins.filter((c) => c.status === 'closed').length, color: '#64748B' },
+    { name: 'Checked In', count: liveCheckIns.filter((c) => c.status === 'checked_in').length, color: '#F5D061' },
+    { name: 'Pending', count: liveCheckIns.filter((c) => c.status === 'pending').length, color: '#F59E0B' },
+    { name: 'Closed', count: liveCheckIns.filter((c) => c.status === 'closed').length, color: '#64748B' },
   ];
 
   const registrationsEnriched = isRegMgr
-    ? db.registrations.map((r) => {
-        const team = db.teams.find((t) => t.id === r.team_id);
-        const members = db.team_members.filter((m) => m.team_id === r.team_id);
+    ? liveRegs.map((r) => {
+        const team = liveTeams.find((t) => t.id === r.team_id);
+        const members = liveMembers.filter((m) => m.team_id === r.team_id);
         return { ...r, team, members };
       })
     : [];
 
   const checkInsEnriched = isCheckIn
-    ? db.check_ins.map((c) => {
-        const reg = db.registrations.find((r) => r.id === c.registration_id);
-        const team = db.teams.find((t) => t.id === c.team_id);
-        const members = db.team_members.filter((m) => m.team_id === c.team_id);
+    ? liveCheckIns.map((c) => {
+        const reg = liveRegs.find((r) => r.id === c.registration_id);
+        const team = liveTeams.find((t) => t.id === c.team_id);
+        const members = liveMembers.filter((m) => m.team_id === c.team_id);
         return { ...c, registration_code: reg?.registration_code ?? '—', registration_status: reg?.status ?? 'pending', team, members };
       })
     : [];
@@ -115,7 +147,7 @@ export const GET: APIRoute = async ({ locals }) => {
     checkIns: checkInsEnriched,
     rooms: isAdmin ? db.rooms : [],
     roomAllocations: isAdmin ? db.room_allocations : [],
-    teams: db.teams,
+    teams: liveTeams,
     submissions: submissionsEnriched,
     shortlist: shortlistEnriched,
     judges: isAdmin

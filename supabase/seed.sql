@@ -1,5 +1,5 @@
 -- ============================================================================
--- GIZVERSE 2026 - Seed Data (Roles, Settings, Categories, Timeline, Criteria)
+-- GIZVERSE 2027 - Seed Data (Roles, Settings, Categories, Timeline, Criteria)
 -- ============================================================================
 
 INSERT INTO public.roles (name, description, permissions) VALUES
@@ -18,15 +18,15 @@ INSERT INTO public.event_settings (
   rules, eligibility, contact_info
 ) VALUES (
   'default',
-  'GIZVERSE 2026',
+  'GIZVERSE 2027',
   'Innovate. Build. Transform.',
   'Where Innovation Meets Imagination.',
   'PPG Institute of Technology',
   'Department of Information Technology',
   'Tech Titans Association',
   '₹2,50,000',
-  2,
-  4,
+  1,
+  5,
   '[
     "Participants must provide accurate registration details.",
     "Teams must follow the configured team-size limits (2 to 4 members).",

@@ -104,9 +104,9 @@ export default function Navbar({ currentPath, eventTitle, associationName, user 
             <>
               <a
                 href="/login"
-                className="rounded-lg px-3.5 py-2 text-sm font-medium text-[#CBD5E1] transition hover:text-[#F1F5F9]"
+                className="rounded-lg px-3.5 py-2 text-xs font-medium text-[#CBD5E1] transition hover:text-[#F5D061]"
               >
-                Login
+                Admin Login
               </a>
               <a href="/register" className="btn-primary !py-2 !px-4 !text-sm">
                 Register Now
@@ -158,7 +158,7 @@ export default function Navbar({ currentPath, eventTitle, associationName, user 
               ) : (
                 <>
                   <a href="/login" className="btn-secondary w-full !py-2.5">
-                    Login
+                    Admin Login
                   </a>
                   <a href="/register" className="btn-primary w-full !py-2.5">
                     Register Now

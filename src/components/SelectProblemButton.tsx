@@ -28,8 +28,8 @@ export default function SelectProblemButton({
 
   if (!isLoggedIn) {
     return (
-      <a href={`/login?next=/problems/${problemId}`} className="btn-primary">
-        Login to Select for Your Team
+      <a href="/register" className="btn-primary">
+        Register With This Problem Statement
       </a>
     );
   }

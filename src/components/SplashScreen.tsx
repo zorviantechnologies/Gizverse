@@ -322,11 +322,6 @@ export default function SplashScreen({
     };
   }, [visible, eventTitle]);
 
-  const skip = () => {
-    setPhase('done');
-    setVisible(false);
-  };
-
   return (
     <AnimatePresence>
       {visible && (
@@ -349,14 +344,6 @@ export default function SplashScreen({
           <div className="pointer-events-none absolute right-5 top-5 h-7 w-7 border-r-2 border-t-2 border-[#CBD5E1]/45" />
           <div className="pointer-events-none absolute bottom-5 left-5 h-7 w-7 border-b-2 border-l-2 border-[#CBD5E1]/45" />
           <div className="pointer-events-none absolute bottom-5 right-5 h-7 w-7 border-b-2 border-r-2 border-[#E5C158]/55" />
-
-          {/* Skip button */}
-          <button
-            onClick={skip}
-            className="badge-mono absolute right-7 top-7 z-20 cursor-pointer rounded-full border border-[#CBD5E1]/30 bg-[#0F131D]/80 px-3.5 py-1.5 text-[#CBD5E1] transition hover:border-[#F5D061] hover:text-[#F5D061]"
-          >
-            Skip ▸
-          </button>
 
           {/* Department, College & Loading HUD positioned under the magnetic particle wordmark */}
           <div className="pointer-events-none absolute inset-x-0 bottom-[16%] z-10 flex flex-col items-center px-6 text-center sm:bottom-[18%]">

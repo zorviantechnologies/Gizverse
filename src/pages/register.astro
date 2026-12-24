@@ -1,0 +1,20 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { RegisterForm } from '@/components/AuthForms';
+import { getStore } from '@/lib/store';
+
+const db = getStore();
+const problems = db.problem_statements
+  .filter((p) => p.is_available)
+  .map((p) => ({ id: p.id, code: p.problem_code, title: p.title }));
+---
+
+<BaseLayout title="Register">
+  <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <RegisterForm
+      client:load
+      problems={problems}
+      eventTitle={db.event_settings.event_title}
+    />
+  </div>
+</BaseLayout>

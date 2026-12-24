@@ -1,0 +1,105 @@
+import type { APIRoute } from 'astro';
+import { getStore, logAudit, persistStore } from '@/lib/store';
+import { forbiddenResponse, hasAnyRole, jsonResponse, unauthorizedResponse } from '@/lib/auth';
+import type { RegistrationStatus } from '@/lib/types';
+import { isSupabaseConfigured } from '@/lib/env';
+import { getSupabaseAdminClient } from '@/lib/supabase';
+
+export const POST: APIRoute = async ({ request, locals }) => {
+  const user = locals.user;
+  if (!user) return unauthorizedResponse();
+  if (!hasAnyRole(user, ['super_admin', 'admin', 'registration_manager'])) {
+    return forbiddenResponse('Registration manager or admin role required.');
+  }
+
+  let body: {
+    action: 'update_status' | 'bulk_status' | 'update_team';
+    registration_id?: string;
+    registration_ids?: string[];
+    status?: RegistrationStatus;
+    reviewer_notes?: string;
+    team_name?: string;
+    college?: string;
+    department?: string;
+  };
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ error: 'Invalid JSON.' }, 400);
+  }
+
+  const db = getStore();
+  const now = new Date().toISOString();
+  const validStatuses: RegistrationStatus[] = ['pending', 'approved', 'rejected', 'correction_requested'];
+
+  if (body.action === 'update_status' && body.registration_id && body.status) {
+    if (!validStatuses.includes(body.status)) return jsonResponse({ error: 'Invalid status.' }, 400);
+    if (isSupabaseConfigured()) {
+      const admin = getSupabaseAdminClient();
+      if (admin) {
+        const patch: Record<string, unknown> = { status: body.status, reviewed_at: now };
+        if (body.reviewer_notes !== undefined) patch.reviewer_notes = String(body.reviewer_notes).slice(0, 600);
+        await admin.from('registrations').update(patch).eq('id', body.registration_id);
+      }
+    }
+    const reg = db.registrations.find((r) => r.id === body.registration_id);
+    if (reg) {
+      reg.status = body.status;
+      if (body.reviewer_notes !== undefined) reg.reviewer_notes = String(body.reviewer_notes).slice(0, 600);
+      reg.reviewed_by = user.id;
+      reg.reviewed_at = now;
+      reg.updated_at = now;
+      logAudit(db, user, `REGISTRATION_${body.status.toUpperCase()}`, 'registrations', reg.id, {
+        code: reg.registration_code,
+      });
+      persistStore(db);
+    }
+    return jsonResponse({ ok: true, registration: reg ?? { id: body.registration_id, status: body.status } });
+  }
+
+  if (body.action === 'bulk_status' && Array.isArray(body.registration_ids) && body.status) {
+    if (!validStatuses.includes(body.status)) return jsonResponse({ error: 'Invalid status.' }, 400);
+    if (isSupabaseConfigured()) {
+      const admin = getSupabaseAdminClient();
+      if (admin) {
+        await admin
+          .from('registrations')
+          .update({ status: body.status, reviewed_at: now })
+          .in('id', body.registration_ids);
+      }
+    }
+    let updated = 0;
+    for (const id of body.registration_ids) {
+      const reg = db.registrations.find((r) => r.id === id);
+      if (reg) {
+        reg.status = body.status;
+        reg.reviewed_by = user.id;
+        reg.reviewed_at = now;
+        reg.updated_at = now;
+      }
+      updated += 1;
+    }
+    logAudit(db, user, 'REGISTRATION_BULK_UPDATE', 'registrations', 'bulk', {
+      status: body.status,
+      count: updated,
+    });
+    persistStore(db);
+    return jsonResponse({ ok: true, updated });
+  }
+
+  if (body.action === 'update_team' && body.registration_id) {
+    const reg = db.registrations.find((r) => r.id === body.registration_id);
+    if (!reg) return jsonResponse({ error: 'Registration not found.' }, 404);
+    const team = db.teams.find((t) => t.id === reg.team_id);
+    if (!team) return jsonResponse({ error: 'Team not found.' }, 404);
+    if (body.team_name?.trim()) team.name = body.team_name.trim().slice(0, 80);
+    if (body.college?.trim()) team.college = body.college.trim().slice(0, 180);
+    if (body.department?.trim()) team.department = body.department.trim().slice(0, 120);
+    team.updated_at = now;
+    logAudit(db, user, 'TEAM_ADMIN_EDITED', 'teams', team.id, { name: team.name });
+    persistStore(db);
+    return jsonResponse({ ok: true, team });
+  }
+
+  return jsonResponse({ error: 'Invalid action.' }, 400);
+};

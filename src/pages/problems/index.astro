@@ -1,0 +1,31 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProblemExplorer from '@/components/ProblemExplorer';
+import { getStore } from '@/lib/store';
+
+const db = getStore();
+const categories = db.problem_categories
+  .filter((c) => c.is_active)
+  .sort((a, b) => a.sort_order - b.sort_order);
+
+const problems = db.problem_statements.map((p) => ({
+  ...p,
+  selected_count: db.team_problem_selections.filter(
+    (s) => s.problem_statement_id === p.id && s.is_active,
+  ).length,
+}));
+---
+
+<BaseLayout title="Problem Statements">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <div class="mb-10 max-w-3xl space-y-3">
+      <span class="badge-mono text-[#CBD5E1]">Challenge Discovery</span>
+      <h1 class="text-gradient-brand text-4xl font-bold sm:text-5xl">Problem Statements</h1>
+      <p class="text-base text-[#94A3B8]">
+        Browse curated real-world tracks across {categories.length} innovation domains. Filter by category or difficulty, inspect detailed deliverables, and lock your team's active challenge.
+      </p>
+    </div>
+
+    <ProblemExplorer client:load categories={categories} problems={problems} />
+  </div>
+</BaseLayout>

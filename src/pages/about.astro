@@ -1,0 +1,113 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getStore } from '@/lib/store';
+
+const db = getStore();
+const settings = db.event_settings;
+const criteria = db.evaluation_criteria.filter((c) => c.is_active).sort((a, b) => a.sort_order - b.sort_order);
+---
+
+<BaseLayout title="About">
+  <div class="mx-auto max-w-7xl space-y-16 px-4 py-14 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="max-w-3xl space-y-4">
+      <span class="badge-mono text-[#E0F2FE]">About the Event</span>
+      <h1 class="text-gradient-brand text-4xl font-bold sm:text-5xl">About {settings.event_title}</h1>
+      <p class="text-base leading-relaxed text-[#BAE6FD]">
+        Hosted by the <strong class="text-[#FFFFFF]">{settings.department_name}</strong> at {settings.college_name}.
+      </p>
+    </div>
+
+    <!-- Section A: About GIZVERSE -->
+    <section class="glass-card rounded-3xl p-7 sm:p-10 space-y-6">
+      <h2 class="text-2xl font-bold text-[#FFFFFF]">1. Vision, Purpose & Expected Impact</h2>
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div class="rounded-xl border border-[#1E3A5F] bg-[#060B14]/70 p-5">
+          <h3 class="font-semibold text-[#F0F9FF]">What is GIZVERSE?</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#BAE6FD]">A flagship national-level college hackathon bridging classroom theory with real-world product engineering across 10 curated technology domains.</p>
+        </div>
+        <div class="rounded-xl border border-[#1E3A5F] bg-[#060B14]/70 p-5">
+          <h3 class="font-semibold text-[#7DD3FC]">Purpose & Vision</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#BAE6FD]">To cultivate fearless builders who collaborate ethically, ship deployable open solutions, and solve pressing civic, industrial, and campus challenges.</p>
+        </div>
+        <div class="rounded-xl border border-[#1E3A5F] bg-[#060B14]/70 p-5">
+          <h3 class="font-semibold text-[#38BDF8]">Expected Impact</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#BAE6FD]">Hands-on mastery, mentorship pipelines, peer networking across institutions, startup-ready prototypes, and verified technical recognition.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section B: About the Hackathon -->
+    <section class="space-y-6">
+      <h2 class="text-2xl font-bold text-[#FFFFFF]">2. Hackathon Format & Evaluation</h2>
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="glass-card rounded-2xl p-6 space-y-3">
+          <span class="badge-mono text-[#E0F2FE]">Round 1 · Online Preliminary</span>
+          <h3 class="text-xl font-bold text-[#FFFFFF]">Idea Screening & Architecture Review</h3>
+          <p class="text-sm leading-relaxed text-[#BAE6FD]">
+            Registered teams choose an official problem statement and submit their abstract, proposed architecture, technology stack, implementation details, and pitch deck via the participant portal. Independent judges evaluate submissions against standardized rubrics.
+          </p>
+        </div>
+        <div class="glass-card rounded-2xl p-6 space-y-3">
+          <span class="badge-mono text-[#38BDF8]">Round 2 · Offline Final Sprint</span>
+          <h3 class="text-xl font-bold text-[#FFFFFF]">8-Hour On-Campus Hackathon</h3>
+          <p class="text-sm leading-relaxed text-[#E0F2FE]">
+            Shortlisted teams check in at PPG Institute of Technology using signed QR passes, settle into Department of Information Technology labs, receive two rounds of industry mentorship, build end-to-end prototypes in 8 intense hours, and present live demos before the jury panel.
+          </p>
+        </div>
+      </div>
+
+      <!-- Criteria Table -->
+      <div class="glass-card rounded-2xl p-6">
+        <h3 class="mb-4 text-lg font-bold text-[#FFFFFF]">Evaluation Rubric (Total = 100%)</h3>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {criteria.map((c) => (
+            <div class="rounded-xl border border-[#1E3A5F] bg-[#060B14]/75 p-4">
+              <p class="font-mono text-2xl font-bold text-[#7DD3FC]">{c.weight_percent}%</p>
+              <p class="mt-1 text-sm font-semibold text-[#FFFFFF]">{c.name}</p>
+              <p class="mt-1 text-xs text-[#BAE6FD]">{c.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Section C: Rules & Regulations -->
+    <section class="glass-card rounded-3xl p-7 sm:p-10">
+      <h2 class="mb-5 text-2xl font-bold text-[#FFFFFF]">3. Rules and Regulations</h2>
+      <ol class="grid gap-3 md:grid-cols-2">
+        {settings.rules.map((rule, idx) => (
+          <li class="flex items-start gap-3 rounded-xl border border-[#1E3A5F] bg-[#060B14]/65 p-4 text-sm text-[#E0F2FE]">
+            <span class="badge-mono mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0EA5E9]/20 text-[#F0F9FF]">
+              {String(idx + 1).padStart(2, '0')}
+            </span>
+            <span>{rule}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- Section D: Eligibility -->
+    <section class="space-y-5">
+      <h2 class="text-2xl font-bold text-[#FFFFFF]">4. Eligibility Criteria</h2>
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {[
+          { label: 'Eligible Colleges', val: settings.eligibility.colleges },
+          { label: 'Eligible Departments', val: settings.eligibility.departments },
+          { label: 'Student Years', val: settings.eligibility.years },
+          { label: 'Participation Format', val: settings.eligibility.format },
+          { label: 'Team Size Limits', val: settings.eligibility.teamSize },
+          { label: 'Required Identification', val: settings.eligibility.identification },
+        ].map((item) => (
+          <div class="glass-card rounded-2xl p-5">
+            <p class="badge-mono text-[#38BDF8]">{item.label}</p>
+            <p class="mt-2 text-sm leading-relaxed text-[#E0F2FE]">{item.val}</p>
+          </div>
+        ))}
+      </div>
+      <div class="glass-card rounded-2xl p-5 text-sm text-[#E0F2FE]">
+        <strong class="text-[#7DD3FC]">Additional Conditions:</strong> {settings.eligibility.conditions}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

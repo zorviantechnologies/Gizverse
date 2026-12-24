@@ -1,0 +1,44 @@
+{
+  "name": "gizverse-hackathon-platform",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GIZVERSE 2027 - Complete college-level hackathon management platform built with Astro, TypeScript, Tailwind CSS, React, and Supabase.",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "astro dev --host",
+    "start": "node --env-file-if-exists=.env ./dist/server/entry.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/node": "^9.5.0",
+    "@astrojs/react": "^4.4.0",
+    "@astrojs/vercel": "^8.2.10",
+    "@supabase/ssr": "^0.7.0",
+    "@supabase/supabase-js": "^2.57.4",
+    "@tailwindcss/vite": "^4.1.13",
+    "astro": "^5.14.1",
+    "exceljs": "^4.4.0",
+    "framer-motion": "^12.23.22",
+    "lucide-react": "^0.544.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "recharts": "^3.2.1",
+    "tailwindcss": "^4.1.13",
+    "zod": "^4.1.11"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/node": "^22.18.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "typescript": "^5.9.2"
+  }
+}

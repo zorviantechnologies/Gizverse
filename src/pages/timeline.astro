@@ -1,0 +1,112 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getStore } from '@/lib/store';
+
+const db = getStore();
+const round1 = db.timeline_events
+  .filter((e) => e.is_visible && e.round === 'round_1_online')
+  .sort((a, b) => a.sort_order - b.sort_order);
+const round2 = db.timeline_events
+  .filter((e) => e.is_visible && e.round === 'round_2_offline')
+  .sort((a, b) => a.sort_order - b.sort_order);
+
+const badgeClass = (status: string) => {
+  if (status === 'completed') return 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]';
+  if (status === 'active') return 'border-[#E0F2FE]/50 bg-[#E0F2FE]/15 text-[#7DD3FC]';
+  return 'border-[#1E3A5F] bg-[#0B1322] text-[#BAE6FD]';
+};
+
+const dotClass = (status: string) => {
+  if (status === 'completed') return 'bg-[#38BDF8] shadow-[0_0_14px_#38BDF8]';
+  if (status === 'active') return 'bg-[#E0F2FE] shadow-[0_0_14px_#E0F2FE] animate-pulse';
+  return 'bg-[#334155] border border-[#7DD3FC]';
+};
+---
+
+<BaseLayout title="Event Timeline">
+  <div class="mx-auto max-w-5xl space-y-16 px-4 py-14 sm:px-6 lg:px-8">
+    <header class="max-w-3xl space-y-3">
+      <span class="badge-mono text-[#E0F2FE]">Official Schedule</span>
+      <h1 class="text-gradient-brand text-4xl font-bold sm:text-5xl">Hackathon Timeline</h1>
+      <p class="text-base text-[#E0F2FE]">
+        Track every milestone from online registration and preliminary screening through the 8-hour on-campus finale at PPG Institute of Technology.
+      </p>
+    </header>
+
+    <!-- Round 1 -->
+    <section>
+      <div class="mb-8 flex flex-wrap items-center gap-3">
+        <span class="badge-mono rounded-full border border-[#0EA5E9]/50 bg-[#0EA5E9]/15 px-4 py-1.5 text-[#F0F9FF]">
+          ROUND 1 — ONLINE
+        </span>
+        <span class="text-xs text-[#BAE6FD]">Remote registration, problem locking & preliminary evaluation</span>
+      </div>
+
+      <div class="relative space-y-6 border-l-2 border-[#1E3A5F] pl-7 sm:pl-9">
+        {round1.map((ev) => (
+          <div class="relative">
+            <span class={`absolute -left-[35px] top-5 h-3.5 w-3.5 rounded-full sm:-left-[43px] ${dotClass(ev.status)}`}></span>
+            <article class="glass-card glass-card-hover rounded-2xl p-5 sm:p-6">
+              <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="badge-mono rounded-md border border-[#1E3A5F] bg-[#060B14] px-2.5 py-0.5 text-[#7DD3FC]">
+                    {ev.event_date}
+                  </span>
+                  <span class="font-mono text-xs text-[#BAE6FD]">{ev.event_time}</span>
+                </div>
+                <span class={`badge-mono rounded-full border px-2.5 py-0.5 ${badgeClass(ev.status)}`}>
+                  {ev.status}
+                </span>
+              </div>
+              <h3 class="text-lg font-bold text-[#FFFFFF]">{ev.title}</h3>
+              <p class="mt-1.5 text-sm text-[#E0F2FE]">{ev.description}</p>
+              {ev.instructions && (
+                <p class="mt-3 rounded-lg border border-[#1E3A5F] bg-[#060B14]/70 px-3 py-2 text-xs text-[#BAE6FD]">
+                  <strong class="text-[#38BDF8]">Note:</strong> {ev.instructions}
+                </p>
+              )}
+            </article>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Round 2 -->
+    <section>
+      <div class="mb-8 flex flex-wrap items-center gap-3">
+        <span class="badge-mono rounded-full border border-[#38BDF8]/50 bg-[#38BDF8]/10 px-4 py-1.5 text-[#38BDF8]">
+          ROUND 2 — OFFLINE
+        </span>
+        <span class="text-xs text-[#E0F2FE]">On-campus 8-hour grand finale sprint</span>
+      </div>
+
+      <div class="relative space-y-6 border-l-2 border-[#1E3A5F] pl-7 sm:pl-9">
+        {round2.map((ev) => (
+          <div class="relative">
+            <span class={`absolute -left-[35px] top-5 h-3.5 w-3.5 rounded-full sm:-left-[43px] ${dotClass(ev.status)}`}></span>
+            <article class="glass-card glass-card-hover rounded-2xl p-5 sm:p-6">
+              <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="badge-mono rounded-md border border-[#1E3A5F] bg-[#060B14] px-2.5 py-0.5 text-[#F0F9FF]">
+                    {ev.event_date}
+                  </span>
+                  <span class="font-mono text-xs text-[#BAE6FD]">{ev.event_time}</span>
+                </div>
+                <span class={`badge-mono rounded-full border px-2.5 py-0.5 ${badgeClass(ev.status)}`}>
+                  {ev.status}
+                </span>
+              </div>
+              <h3 class="text-lg font-bold text-[#FFFFFF]">{ev.title}</h3>
+              <p class="mt-1.5 text-sm text-[#E0F2FE]">{ev.description}</p>
+              {ev.instructions && (
+                <p class="mt-3 rounded-lg border border-[#1E3A5F] bg-[#060B14]/70 px-3 py-2 text-xs text-[#BAE6FD]">
+                  <strong class="text-[#7DD3FC]">Instructions:</strong> {ev.instructions}
+                </p>
+              )}
+            </article>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

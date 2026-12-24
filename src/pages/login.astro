@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { LoginForm } from '@/components/AuthForms';
+
+const nextUrl = Astro.url.searchParams.get('next') ?? '';
+---
+
+<BaseLayout title="Admin Login">
+  <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+    <LoginForm client:load nextUrl={nextUrl} />
+  </div>
+</BaseLayout>

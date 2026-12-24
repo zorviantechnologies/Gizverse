@@ -33,14 +33,14 @@ interface DashboardData {
 }
 
 const STATUS_STYLE: Record<string, string> = {
-  approved: 'border-[#F5D061]/40 bg-[#F5D061]/10 text-[#F5D061]',
-  shortlisted: 'border-[#F5D061]/40 bg-[#F5D061]/10 text-[#F5D061]',
-  checked_in: 'border-[#F5D061]/40 bg-[#F5D061]/10 text-[#F5D061]',
-  submitted: 'border-[#CBD5E1]/40 bg-[#CBD5E1]/10 text-[#FDE68A]',
-  under_review: 'border-[#E5C158]/40 bg-[#E5C158]/15 text-[#E2E8F0]',
-  pending: 'border-[#E5C158]/45 bg-[#E5C158]/10 text-[#F5D061]',
-  draft: 'border-[#64748B]/40 bg-[#334155]/25 text-[#CBD5E1]',
-  correction_requested: 'border-[#E5C158]/45 bg-[#E5C158]/10 text-[#F5D061]',
+  approved: 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]',
+  shortlisted: 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]',
+  checked_in: 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]',
+  submitted: 'border-[#E0F2FE]/40 bg-[#E0F2FE]/10 text-[#7DD3FC]',
+  under_review: 'border-[#0EA5E9]/40 bg-[#0EA5E9]/15 text-[#F0F9FF]',
+  pending: 'border-[#0EA5E9]/45 bg-[#0EA5E9]/10 text-[#38BDF8]',
+  draft: 'border-[#7DD3FC]/40 bg-[#334155]/25 text-[#E0F2FE]',
+  correction_requested: 'border-[#0EA5E9]/45 bg-[#0EA5E9]/10 text-[#38BDF8]',
   rejected: 'border-rose-500/40 bg-rose-500/10 text-rose-300',
   closed: 'border-rose-500/40 bg-rose-500/10 text-rose-300',
 };
@@ -217,7 +217,7 @@ export default function ParticipantDashboard() {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#E5C158]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#0EA5E9]" />
       </div>
     );
   }
@@ -237,10 +237,10 @@ export default function ParticipantDashboard() {
     <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:px-8">
       {/* Sidebar */}
       <aside className="glass-card h-fit w-full shrink-0 rounded-2xl p-4 lg:w-64">
-        <div className="mb-4 border-b border-[#2F3545] pb-4">
-          <p className="badge-mono text-[#CBD5E1]">Participant Portal</p>
-          <p className="mt-1 truncate text-base font-bold text-[#F1F5F9]">{data.user.full_name}</p>
-          <p className="truncate text-xs text-[#94A3B8]">{data.user.email}</p>
+        <div className="mb-4 border-b border-[#1E3A5F] pb-4">
+          <p className="badge-mono text-[#E0F2FE]">Participant Portal</p>
+          <p className="mt-1 truncate text-base font-bold text-[#FFFFFF]">{data.user.full_name}</p>
+          <p className="truncate text-xs text-[#BAE6FD]">{data.user.email}</p>
         </div>
         <nav className="space-y-1">
           {navItems.map((item) => {
@@ -252,11 +252,11 @@ export default function ParticipantDashboard() {
                 onClick={() => setTab(item.id)}
                 className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                   active
-                    ? 'bg-gradient-to-r from-[#E5C158]/25 to-[#CBD5E1]/15 text-[#F1F5F9] shadow-[inset_0_0_0_1px_rgba(229, 193, 88,0.45)]'
-                    : 'text-[#94A3B8] hover:bg-[#0F131D] hover:text-[#F1F5F9]'
+                    ? 'bg-gradient-to-r from-[#0EA5E9]/25 to-[#E0F2FE]/15 text-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(229, 193, 88,0.45)]'
+                    : 'text-[#BAE6FD] hover:bg-[#0B1322] hover:text-[#FFFFFF]'
                 }`}
               >
-                <Icon className="h-4 w-4 text-[#FDE68A]" />
+                <Icon className="h-4 w-4 text-[#7DD3FC]" />
                 {item.label}
               </button>
             );
@@ -276,7 +276,7 @@ export default function ParticipantDashboard() {
           <div
             className={`rounded-xl border px-4 py-3 text-sm ${
               toast.type === 'ok'
-                ? 'border-[#F5D061]/40 bg-[#F5D061]/10 text-[#F5D061]'
+                ? 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]'
                 : 'border-rose-500/40 bg-rose-500/10 text-rose-300'
             }`}
           >
@@ -288,11 +288,11 @@ export default function ParticipantDashboard() {
         {tab === 'overview' && (
           <div className="space-y-6">
             <div className="glass-card glow-border rounded-2xl p-6">
-              <p className="badge-mono text-[#F5D061]">Welcome Back</p>
-              <h1 className="mt-1 text-2xl font-bold text-[#F1F5F9] sm:text-3xl">
+              <p className="badge-mono text-[#38BDF8]">Welcome Back</p>
+              <h1 className="mt-1 text-2xl font-bold text-[#FFFFFF] sm:text-3xl">
                 Hello, {data.user.full_name}
               </h1>
-              <p className="mt-1 text-sm text-[#94A3B8]">
+              <p className="mt-1 text-sm text-[#BAE6FD]">
                 {data.team
                   ? `Team ${data.team.name} (${data.team.team_code}) · ${data.members.length}/${data.settings.max_team_size} Members`
                   : 'Create your team profile to unlock your Registration ID, problem selection, and project submission.'}
@@ -306,8 +306,8 @@ export default function ParticipantDashboard() {
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="glass-card rounded-2xl p-5">
-                <p className="badge-mono text-[#94A3B8]">Registration ID</p>
-                <p className="mt-2 font-mono text-lg font-bold text-[#FDE68A]">
+                <p className="badge-mono text-[#BAE6FD]">Registration ID</p>
+                <p className="mt-2 font-mono text-lg font-bold text-[#7DD3FC]">
                   {data.registration?.registration_code ?? 'Not Created'}
                 </p>
                 <span className={`badge-mono mt-2 inline-block rounded-full border px-2 py-0.5 ${STATUS_STYLE[data.registration?.status ?? 'pending']}`}>
@@ -315,54 +315,54 @@ export default function ParticipantDashboard() {
                 </span>
               </div>
               <div className="glass-card rounded-2xl p-5">
-                <p className="badge-mono text-[#94A3B8]">Problem Statement</p>
-                <p className="mt-2 truncate text-sm font-bold text-[#F1F5F9]">
+                <p className="badge-mono text-[#BAE6FD]">Problem Statement</p>
+                <p className="mt-2 truncate text-sm font-bold text-[#FFFFFF]">
                   {data.selectedProblem?.problem_code ?? 'Not Selected'}
                 </p>
-                <p className="mt-1 truncate text-xs text-[#94A3B8]">
+                <p className="mt-1 truncate text-xs text-[#BAE6FD]">
                   {data.selectedProblem?.title ?? 'Explore tracks to pick'}
                 </p>
               </div>
               <div className="glass-card rounded-2xl p-5">
-                <p className="badge-mono text-[#94A3B8]">Submission Status</p>
+                <p className="badge-mono text-[#BAE6FD]">Submission Status</p>
                 <span className={`badge-mono mt-2 inline-block rounded-full border px-2.5 py-0.5 ${STATUS_STYLE[subStatusLabel] ?? STATUS_STYLE.draft}`}>
                   {subStatusLabel.replace('_', ' ')}
                 </span>
-                <p className="mt-2 text-xs text-[#94A3B8]">
+                <p className="mt-2 text-xs text-[#BAE6FD]">
                   {data.submission ? `Version v${data.submission.version}` : 'No draft yet'}
                 </p>
               </div>
               <div className="glass-card rounded-2xl p-5">
-                <p className="badge-mono text-[#94A3B8]">Check-in Status</p>
+                <p className="badge-mono text-[#BAE6FD]">Check-in Status</p>
                 <span className={`badge-mono mt-2 inline-block rounded-full border px-2.5 py-0.5 ${STATUS_STYLE[data.checkIn?.status ?? 'pending']}`}>
                   {data.checkIn?.status === 'checked_in' ? 'Checked In' : data.checkIn?.status ?? 'pending'}
                 </span>
-                <p className="mt-2 text-xs text-[#94A3B8]">
+                <p className="mt-2 text-xs text-[#BAE6FD]">
                   {data.room ? `${data.room.room_code} · ${data.room.seat_label || 'Assigned'}` : 'Room pending'}
                 </p>
               </div>
             </div>
 
             {data.registration?.reviewer_notes && (
-              <div className="glass-card rounded-2xl border-[#E5C158]/45 p-5">
-                <p className="badge-mono text-[#F5D061]">Registration Reviewer Note</p>
-                <p className="mt-1 text-sm text-[#CBD5E1]">{data.registration.reviewer_notes}</p>
+              <div className="glass-card rounded-2xl border-[#0EA5E9]/45 p-5">
+                <p className="badge-mono text-[#38BDF8]">Registration Reviewer Note</p>
+                <p className="mt-1 text-sm text-[#E0F2FE]">{data.registration.reviewer_notes}</p>
               </div>
             )}
 
             <div className="glass-card rounded-2xl p-6">
               <div className="mb-4 flex items-center gap-2">
-                <Megaphone className="h-5 w-5 text-[#E5C158]" />
-                <h2 className="text-lg font-bold text-[#F1F5F9]">Important Announcements</h2>
+                <Megaphone className="h-5 w-5 text-[#0EA5E9]" />
+                <h2 className="text-lg font-bold text-[#FFFFFF]">Important Announcements</h2>
               </div>
               <div className="space-y-3">
                 {data.announcements.map((a) => (
-                  <div key={a.id} className="rounded-xl border border-[#2F3545] bg-[#08090E]/70 p-4">
+                  <div key={a.id} className="rounded-xl border border-[#1E3A5F] bg-[#060B14]/70 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold text-[#F1F5F9]">{a.title}</h3>
-                      <span className="badge-mono text-[#FDE68A]">{a.priority}</span>
+                      <h3 className="text-sm font-bold text-[#FFFFFF]">{a.title}</h3>
+                      <span className="badge-mono text-[#7DD3FC]">{a.priority}</span>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#94A3B8]">{a.body}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#BAE6FD]">{a.body}</p>
                   </div>
                 ))}
               </div>
@@ -375,25 +375,25 @@ export default function ParticipantDashboard() {
           <div className="space-y-6">
             {!data.team ? (
               <form onSubmit={handleCreateTeam} className="glass-card space-y-4 rounded-2xl p-6">
-                <h2 className="text-xl font-bold text-[#F1F5F9]">Create Your Team</h2>
-                <p className="text-xs text-[#94A3B8]">
+                <h2 className="text-xl font-bold text-[#FFFFFF]">Create Your Team</h2>
+                <p className="text-xs text-[#BAE6FD]">
                   Team size policy: {data.settings.min_team_size} to {data.settings.max_team_size} members.
                 </p>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs text-[#CBD5E1]">Team Name</label>
+                    <label className="mb-1 block text-xs text-[#E0F2FE]">Team Name</label>
                     <input required className="input-cyber" value={newTeam.name} onChange={(e) => setNewTeam({ ...newTeam, name: e.target.value })} />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-[#CBD5E1]">Team Tagline</label>
+                    <label className="mb-1 block text-xs text-[#E0F2FE]">Team Tagline</label>
                     <input className="input-cyber" placeholder="Building the future..." value={newTeam.tagline} onChange={(e) => setNewTeam({ ...newTeam, tagline: e.target.value })} />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-[#CBD5E1]">College</label>
+                    <label className="mb-1 block text-xs text-[#E0F2FE]">College</label>
                     <input required className="input-cyber" value={newTeam.college} onChange={(e) => setNewTeam({ ...newTeam, college: e.target.value })} />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-[#CBD5E1]">Primary Department</label>
+                    <label className="mb-1 block text-xs text-[#E0F2FE]">Primary Department</label>
                     <input required className="input-cyber" value={newTeam.department} onChange={(e) => setNewTeam({ ...newTeam, department: e.target.value })} />
                   </div>
                 </div>
@@ -406,41 +406,41 @@ export default function ParticipantDashboard() {
                 <div className="glass-card rounded-2xl p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <span className="badge-mono text-[#FDE68A]">{data.team.team_code} · Reg: {data.registration?.registration_code}</span>
-                      <h2 className="mt-1 text-2xl font-bold text-[#F1F5F9]">{data.team.name}</h2>
-                      <p className="text-xs text-[#94A3B8]">{data.team.college} · {data.team.department}</p>
+                      <span className="badge-mono text-[#7DD3FC]">{data.team.team_code} · Reg: {data.registration?.registration_code}</span>
+                      <h2 className="mt-1 text-2xl font-bold text-[#FFFFFF]">{data.team.name}</h2>
+                      <p className="text-xs text-[#BAE6FD]">{data.team.college} · {data.team.department}</p>
                     </div>
-                    <span className="badge-mono rounded-full border border-[#E5C158]/40 bg-[#E5C158]/15 px-3 py-1 text-[#E2E8F0]">
+                    <span className="badge-mono rounded-full border border-[#0EA5E9]/40 bg-[#0EA5E9]/15 px-3 py-1 text-[#F0F9FF]">
                       {data.members.length} / {data.settings.max_team_size} Members
                     </span>
                   </div>
 
                   <div className="mt-5 grid gap-3 md:grid-cols-2">
                     {data.members.map((m) => (
-                      <div key={m.id} className="rounded-xl border border-[#2F3545] bg-[#08090E]/75 p-4">
+                      <div key={m.id} className="rounded-xl border border-[#1E3A5F] bg-[#060B14]/75 p-4">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="text-sm font-bold text-[#F1F5F9]">
+                            <p className="text-sm font-bold text-[#FFFFFF]">
                               {m.full_name}{' '}
                               {m.is_leader && (
-                                <span className="badge-mono ml-1 rounded bg-[#F5D061]/15 px-1.5 py-0.5 text-[#F5D061]">
+                                <span className="badge-mono ml-1 rounded bg-[#38BDF8]/15 px-1.5 py-0.5 text-[#38BDF8]">
                                   Leader
                                 </span>
                               )}
                             </p>
-                            <p className="text-xs text-[#FDE68A]">{m.email}</p>
+                            <p className="text-xs text-[#7DD3FC]">{m.email}</p>
                           </div>
                           {data.isLeader && !m.is_leader && !data.team?.is_locked && (
                             <button
                               onClick={() => handleRemoveMember(m.id)}
-                              className="cursor-pointer rounded-lg p-1.5 text-[#94A3B8] hover:bg-rose-500/15 hover:text-rose-400"
+                              className="cursor-pointer rounded-lg p-1.5 text-[#BAE6FD] hover:bg-rose-500/15 hover:text-rose-400"
                               title="Remove member"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
                           )}
                         </div>
-                        <div className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-[#94A3B8]">
+                        <div className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-[#BAE6FD]">
                           <span>ID: {m.student_id}</span>
                           <span>{m.year_of_study}</span>
                           <span>{m.department}</span>
@@ -453,7 +453,7 @@ export default function ParticipantDashboard() {
 
                 {data.isLeader && !data.team.is_locked && data.members.length < data.settings.max_team_size && (
                   <form onSubmit={handleAddMember} className="glass-card space-y-4 rounded-2xl p-6">
-                    <h3 className="text-lg font-bold text-[#F1F5F9]">Add Team Member</h3>
+                    <h3 className="text-lg font-bold text-[#FFFFFF]">Add Team Member</h3>
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       <input required className="input-cyber" placeholder="Full Name" value={newMember.full_name} onChange={(e) => setNewMember({ ...newMember, full_name: e.target.value })} />
                       <input required type="email" className="input-cyber" placeholder="Email" value={newMember.email} onChange={(e) => setNewMember({ ...newMember, email: e.target.value })} />
@@ -480,15 +480,15 @@ export default function ParticipantDashboard() {
           <div className="space-y-6">
             {!data.team ? (
               <div className="glass-card rounded-2xl p-8 text-center">
-                <p className="font-semibold text-[#F1F5F9]">Create your team first to submit a project.</p>
+                <p className="font-semibold text-[#FFFFFF]">Create your team first to submit a project.</p>
                 <button onClick={() => setTab('team')} className="btn-primary mt-4 cursor-pointer">Go to Team Profile</button>
               </div>
             ) : (
               <div className="glass-card space-y-5 rounded-2xl p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-xl font-bold text-[#F1F5F9]">Project & Idea Submission</h2>
-                    <p className="text-xs text-[#94A3B8]">
+                    <h2 className="text-xl font-bold text-[#FFFFFF]">Project & Idea Submission</h2>
+                    <p className="text-xs text-[#BAE6FD]">
                       {data.submission
                         ? `Current Version: v${data.submission.version} · Updated ${new Date(data.submission.updated_at).toLocaleString('en-IN')}`
                         : 'Save a draft anytime; finalize before the submission deadline.'}
@@ -501,7 +501,7 @@ export default function ParticipantDashboard() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs text-[#CBD5E1]">Problem Statement</label>
+                    <label className="mb-1 block text-xs text-[#E0F2FE]">Problem Statement</label>
                     <select className="input-cyber" value={subForm.problem_statement_id} onChange={(e) => setSubForm({ ...subForm, problem_statement_id: e.target.value })}>
                       {data.problems.map((p) => (
                         <option key={p.id} value={p.id}>{p.problem_code} — {p.title}</option>
@@ -509,59 +509,59 @@ export default function ParticipantDashboard() {
                     </select>
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs text-[#CBD5E1]">Project Title</label>
+                    <label className="mb-1 block text-xs text-[#E0F2FE]">Project Title</label>
                     <input className="input-cyber" placeholder="e.g. CampusPilot AI" value={subForm.project_title} onChange={(e) => setSubForm({ ...subForm, project_title: e.target.value })} />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs text-[#CBD5E1]">Project Abstract</label>
+                    <label className="mb-1 block text-xs text-[#E0F2FE]">Project Abstract</label>
                     <textarea rows={3} className="input-cyber" value={subForm.abstract} onChange={(e) => setSubForm({ ...subForm, abstract: e.target.value })} />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs text-[#CBD5E1]">Proposed Solution</label>
+                    <label className="mb-1 block text-xs text-[#E0F2FE]">Proposed Solution</label>
                     <textarea rows={3} className="input-cyber" value={subForm.proposed_solution} onChange={(e) => setSubForm({ ...subForm, proposed_solution: e.target.value })} />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-[#CBD5E1]">Technology Stack</label>
+                    <label className="mb-1 block text-xs text-[#E0F2FE]">Technology Stack</label>
                     <input className="input-cyber" placeholder="Astro, React, Supabase..." value={subForm.tech_stack} onChange={(e) => setSubForm({ ...subForm, tech_stack: e.target.value })} />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-[#CBD5E1]">Expected Impact</label>
+                    <label className="mb-1 block text-xs text-[#E0F2FE]">Expected Impact</label>
                     <input className="input-cyber" value={subForm.expected_impact} onChange={(e) => setSubForm({ ...subForm, expected_impact: e.target.value })} />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs text-[#CBD5E1]">Implementation Details</label>
+                    <label className="mb-1 block text-xs text-[#E0F2FE]">Implementation Details</label>
                     <textarea rows={3} className="input-cyber" value={subForm.implementation_details} onChange={(e) => setSubForm({ ...subForm, implementation_details: e.target.value })} />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-[#CBD5E1]">GitHub Repository URL</label>
+                    <label className="mb-1 block text-xs text-[#E0F2FE]">GitHub Repository URL</label>
                     <input type="url" className="input-cyber" placeholder="https://github.com/..." value={subForm.github_url} onChange={(e) => setSubForm({ ...subForm, github_url: e.target.value })} />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-[#CBD5E1]">Demo Video URL</label>
+                    <label className="mb-1 block text-xs text-[#E0F2FE]">Demo Video URL</label>
                     <input type="url" className="input-cyber" placeholder="https://youtube.com/..." value={subForm.demo_video_url} onChange={(e) => setSubForm({ ...subForm, demo_video_url: e.target.value })} />
                   </div>
                   <div>
-                    <label className="mb-1 flex items-center gap-1.5 text-xs text-[#CBD5E1]">
-                      <Upload className="h-3.5 w-3.5 text-[#FDE68A]" /> Presentation File (.pdf/.ppt/.pptx, max 15MB)
+                    <label className="mb-1 flex items-center gap-1.5 text-xs text-[#E0F2FE]">
+                      <Upload className="h-3.5 w-3.5 text-[#7DD3FC]" /> Presentation File (.pdf/.ppt/.pptx, max 15MB)
                     </label>
                     <input type="file" accept=".pdf,.ppt,.pptx" className="input-cyber text-xs" onChange={(e) => setPresFile(e.target.files?.[0] ?? null)} />
                   </div>
                   <div>
-                    <label className="mb-1 flex items-center gap-1.5 text-xs text-[#CBD5E1]">
-                      <Upload className="h-3.5 w-3.5 text-[#E5C158]" /> Supporting Docs (.pdf/.zip/.png/.txt)
+                    <label className="mb-1 flex items-center gap-1.5 text-xs text-[#E0F2FE]">
+                      <Upload className="h-3.5 w-3.5 text-[#0EA5E9]" /> Supporting Docs (.pdf/.zip/.png/.txt)
                     </label>
                     <input type="file" accept=".pdf,.zip,.txt,.png,.jpg,.jpeg" className="input-cyber text-xs" onChange={(e) => setSuppFile(e.target.files?.[0] ?? null)} />
                   </div>
                 </div>
 
                 {data.files.length > 0 && (
-                  <div className="rounded-xl border border-[#2F3545] bg-[#08090E]/75 p-4">
-                    <p className="badge-mono mb-2 text-[#94A3B8]">Uploaded Files</p>
+                  <div className="rounded-xl border border-[#1E3A5F] bg-[#060B14]/75 p-4">
+                    <p className="badge-mono mb-2 text-[#BAE6FD]">Uploaded Files</p>
                     <div className="space-y-2">
                       {data.files.map((f) => (
-                        <a key={f.id} href={`/api/files/${f.id}`} className="flex items-center justify-between rounded-lg border border-[#2F3545] px-3 py-2 text-xs text-[#CBD5E1] hover:border-[#CBD5E1]">
+                        <a key={f.id} href={`/api/files/${f.id}`} className="flex items-center justify-between rounded-lg border border-[#1E3A5F] px-3 py-2 text-xs text-[#E0F2FE] hover:border-[#E0F2FE]">
                           <span className="truncate">{f.original_name} ({f.file_kind})</span>
-                          <Download className="h-3.5 w-3.5 text-[#FDE68A]" />
+                          <Download className="h-3.5 w-3.5 text-[#7DD3FC]" />
                         </a>
                       ))}
                     </div>
@@ -587,55 +587,55 @@ export default function ParticipantDashboard() {
         {/* TAB 4: CHECK-IN & QR */}
         {tab === 'checkin' && (
           <div className="glass-card rounded-2xl p-6 sm:p-8">
-            <h2 className="text-xl font-bold text-[#F1F5F9]">Event-Day Check-in Pass</h2>
+            <h2 className="text-xl font-bold text-[#FFFFFF]">Event-Day Check-in Pass</h2>
             {!data.checkIn ? (
-              <p className="mt-3 text-sm text-[#94A3B8]">Create your team first to generate your signed QR check-in pass.</p>
+              <p className="mt-3 text-sm text-[#BAE6FD]">Create your team first to generate your signed QR check-in pass.</p>
             ) : (
               <div className="mt-6 grid items-center gap-8 md:grid-cols-2">
-                <div className="flex flex-col items-center rounded-2xl border border-[#2F3545] bg-[#08090E]/85 p-6 text-center">
+                <div className="flex flex-col items-center rounded-2xl border border-[#1E3A5F] bg-[#060B14]/85 p-6 text-center">
                   {data.checkIn.qrDataUrl ? (
-                    <img src={data.checkIn.qrDataUrl} alt="Team Check-in QR Pass" className="h-52 w-52 rounded-xl border border-white/10 p-2 bg-[#F1F5F9]" />
+                    <img src={data.checkIn.qrDataUrl} alt="Team Check-in QR Pass" className="h-52 w-52 rounded-xl border border-white/10 p-2 bg-[#FFFFFF]" />
                   ) : (
-                    <div className="flex h-52 w-52 items-center justify-center rounded-xl border border-dashed border-[#2F3545] text-xs text-[#94A3B8]">
+                    <div className="flex h-52 w-52 items-center justify-center rounded-xl border border-dashed border-[#1E3A5F] text-xs text-[#BAE6FD]">
                       QR Ready
                     </div>
                   )}
-                  <p className="badge-mono mt-4 text-[#FDE68A]">{data.checkIn.qr_token}</p>
-                  <p className="mt-1 font-mono text-xs text-[#94A3B8]">Reg ID: {data.registration?.registration_code}</p>
+                  <p className="badge-mono mt-4 text-[#7DD3FC]">{data.checkIn.qr_token}</p>
+                  <p className="mt-1 font-mono text-xs text-[#BAE6FD]">Reg ID: {data.registration?.registration_code}</p>
                 </div>
 
                 <div className="space-y-4">
-                  <div className="rounded-xl border border-[#2F3545] bg-[#08090E]/70 p-4">
-                    <p className="badge-mono text-[#94A3B8]">Attendance Status</p>
+                  <div className="rounded-xl border border-[#1E3A5F] bg-[#060B14]/70 p-4">
+                    <p className="badge-mono text-[#BAE6FD]">Attendance Status</p>
                     <div className="mt-2 flex items-center gap-2 text-lg font-bold">
                       {data.checkIn.status === 'checked_in' ? (
                         <>
-                          <CheckCircle2 className="h-5 w-5 text-[#F5D061]" />
-                          <span className="text-[#F5D061]">Successfully Checked In</span>
+                          <CheckCircle2 className="h-5 w-5 text-[#38BDF8]" />
+                          <span className="text-[#38BDF8]">Successfully Checked In</span>
                         </>
                       ) : (
                         <>
-                          <Clock className="h-5 w-5 text-[#F5D061]" />
-                          <span className="text-[#F5D061]">{data.checkIn.status === 'closed' ? 'Check-in Closed' : 'Check-in Pending'}</span>
+                          <Clock className="h-5 w-5 text-[#38BDF8]" />
+                          <span className="text-[#38BDF8]">{data.checkIn.status === 'closed' ? 'Check-in Closed' : 'Check-in Pending'}</span>
                         </>
                       )}
                     </div>
                     {data.checkIn.checked_in_at && (
-                      <p className="mt-1 font-mono text-xs text-[#94A3B8]">
+                      <p className="mt-1 font-mono text-xs text-[#BAE6FD]">
                         Verified at: {new Date(data.checkIn.checked_in_at).toLocaleString('en-IN')}
                       </p>
                     )}
                   </div>
 
-                  <div className="rounded-xl border border-[#2F3545] bg-[#08090E]/70 p-4 text-sm text-[#CBD5E1]">
-                    <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#CBD5E1]" /> <strong>Check-in Venue:</strong> {data.checkIn.venue}</p>
+                  <div className="rounded-xl border border-[#1E3A5F] bg-[#060B14]/70 p-4 text-sm text-[#E0F2FE]">
+                    <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#E0F2FE]" /> <strong>Check-in Venue:</strong> {data.checkIn.venue}</p>
                     {data.room && (
-                      <p className="mt-2 text-xs text-[#F5D061]">
+                      <p className="mt-2 text-xs text-[#38BDF8]">
                         Allocated Lab: {data.room.room_code} — {data.room.name} ({data.room.building}, {data.room.floor}) {data.room.seat_label && `· ${data.room.seat_label}`}
                       </p>
                     )}
                   </div>
-                  <p className="text-xs text-[#94A3B8]">
+                  <p className="text-xs text-[#BAE6FD]">
                     Present this QR code and your physical College ID card at the registration desk. Only authorized check-in staff can mark attendance.
                   </p>
                 </div>
@@ -650,14 +650,14 @@ export default function ParticipantDashboard() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
           <div className="glass-card max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xl font-bold text-[#F1F5F9]">Submission Preview</h3>
-              <button onClick={() => setPreviewOpen(false)} className="cursor-pointer text-sm text-[#94A3B8] hover:text-white">Close ✕</button>
+              <h3 className="text-xl font-bold text-[#FFFFFF]">Submission Preview</h3>
+              <button onClick={() => setPreviewOpen(false)} className="cursor-pointer text-sm text-[#BAE6FD] hover:text-white">Close ✕</button>
             </div>
-            <p className="text-lg font-bold text-[#FDE68A]">{subForm.project_title || 'Untitled Project'}</p>
-            <div><strong className="text-xs text-[#94A3B8] uppercase">Abstract</strong><p className="mt-1 text-sm text-[#CBD5E1]">{subForm.abstract || '—'}</p></div>
-            <div><strong className="text-xs text-[#94A3B8] uppercase">Proposed Solution</strong><p className="mt-1 text-sm text-[#CBD5E1]">{subForm.proposed_solution || '—'}</p></div>
-            <div><strong className="text-xs text-[#94A3B8] uppercase">Tech Stack</strong><p className="mt-1 font-mono text-xs text-[#F5D061]">{subForm.tech_stack || '—'}</p></div>
-            <div><strong className="text-xs text-[#94A3B8] uppercase">Expected Impact</strong><p className="mt-1 text-sm text-[#CBD5E1]">{subForm.expected_impact || '—'}</p></div>
+            <p className="text-lg font-bold text-[#7DD3FC]">{subForm.project_title || 'Untitled Project'}</p>
+            <div><strong className="text-xs text-[#BAE6FD] uppercase">Abstract</strong><p className="mt-1 text-sm text-[#E0F2FE]">{subForm.abstract || '—'}</p></div>
+            <div><strong className="text-xs text-[#BAE6FD] uppercase">Proposed Solution</strong><p className="mt-1 text-sm text-[#E0F2FE]">{subForm.proposed_solution || '—'}</p></div>
+            <div><strong className="text-xs text-[#BAE6FD] uppercase">Tech Stack</strong><p className="mt-1 font-mono text-xs text-[#38BDF8]">{subForm.tech_stack || '—'}</p></div>
+            <div><strong className="text-xs text-[#BAE6FD] uppercase">Expected Impact</strong><p className="mt-1 text-sm text-[#E0F2FE]">{subForm.expected_impact || '—'}</p></div>
           </div>
         </div>
       )}

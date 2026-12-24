@@ -41,11 +41,11 @@ export default function CyberGlobe() {
       const cy = size / 2;
       const radius = 142;
 
-      // Ambient radial glow (Light Gold & Silver)
+      // Ambient radial glow (Sky Blue & White)
       const glow = ctx.createRadialGradient(cx, cy, 18, cx, cy, 195);
-      glow.addColorStop(0, 'rgba(229, 193, 88, 0.24)');
-      glow.addColorStop(0.55, 'rgba(203, 213, 225, 0.12)');
-      glow.addColorStop(1, 'rgba(8, 9, 14, 0)');
+      glow.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+      glow.addColorStop(0.55, 'rgba(255, 255, 255, 0.12)');
+      glow.addColorStop(1, 'rgba(6, 11, 20, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(cx, cy, 195, 0, Math.PI * 2);
@@ -55,14 +55,14 @@ export default function CyberGlobe() {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(-0.32);
-      ctx.strokeStyle = 'rgba(229, 193, 88, 0.42)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.ellipse(0, 0, 178, 52, 0, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.rotate(0.68);
-      ctx.strokeStyle = 'rgba(203, 213, 225, 0.36)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
       ctx.beginPath();
       ctx.ellipse(0, 0, 168, 44, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -93,7 +93,7 @@ export default function CyberGlobe() {
           if (b.z < -0.15) continue;
           const dist = Math.hypot(a.sx - b.sx, a.sy - b.sy);
           if (dist < 42) {
-            ctx.strokeStyle = `rgba(229, 193, 88, ${(a.z + 0.3) * 0.16})`;
+            ctx.strokeStyle = `rgba(56, 189, 248, ${(a.z + 0.3) * 0.22})`;
             ctx.lineWidth = 0.7;
             ctx.beginPath();
             ctx.moveTo(a.sx, a.sy);
@@ -109,8 +109,8 @@ export default function CyberGlobe() {
         const depth = (p.z + 1) / 2;
         const dotR = p.accent ? 2.6 + depth * 1.4 : 1.1 + depth * 1.1;
         ctx.fillStyle = p.accent
-          ? `rgba(245, 208, 97, ${0.5 + depth * 0.5})`
-          : `rgba(226, 232, 240, ${0.22 + depth * 0.72})`;
+          ? `rgba(56, 189, 248, ${0.55 + depth * 0.45})`
+          : `rgba(255, 255, 255, ${0.28 + depth * 0.72})`;
         ctx.beginPath();
         ctx.arc(p.sx, p.sy, dotR, 0, Math.PI * 2);
         ctx.fill();
@@ -142,10 +142,10 @@ export default function CyberGlobe() {
       />
       {/* Floating tech micro-badges */}
       <div className="animate-float glass-card absolute -left-2 top-14 rounded-xl px-3 py-1.5 text-xs sm:-left-6">
-        <span className="badge-mono text-[#F5D061]">● 10 Tracks</span>
+        <span className="badge-mono text-[#38BDF8]">● 10 Tracks</span>
       </div>
       <div className="animate-float glass-card absolute -right-2 bottom-20 rounded-xl px-3 py-1.5 text-xs sm:-right-6" style={{ animationDelay: '1.5s' }}>
-        <span className="badge-mono text-[#E2E8F0]">8H Finale</span>
+        <span className="badge-mono text-white">8H Finale</span>
       </div>
     </div>
   );

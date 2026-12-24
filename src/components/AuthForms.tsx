@@ -6,7 +6,6 @@ import { Loader2, LogIn, UserPlus, CheckCircle2, Printer, Users, User, ShieldChe
  * Participant/Judge/Staff logins and signup links have been completely removed.
  */
 export function LoginForm({ nextUrl = '' }: { nextUrl?: string; showDemoHint?: boolean }) {
-  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -19,11 +18,11 @@ export function LoginForm({ nextUrl = '' }: { nextUrl?: string; showDemoHint?: b
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ password }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Invalid admin credentials.');
+        setError(data.error || 'Invalid admin password.');
       } else {
         window.location.href = nextUrl && nextUrl.startsWith('/admin') ? nextUrl : '/admin';
       }
@@ -38,37 +37,24 @@ export function LoginForm({ nextUrl = '' }: { nextUrl?: string; showDemoHint?: b
     <div className="mx-auto max-w-md">
       <form onSubmit={submit} className="glass-card glow-border space-y-5 rounded-2xl p-7 sm:p-9">
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#E5C158]/45 bg-[#E5C158]/10 text-[#F5D061]">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#0EA5E9]/45 bg-[#0EA5E9]/10 text-[#38BDF8]">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <p className="badge-mono text-[#F5D061]">Restricted Access</p>
+          <p className="badge-mono text-[#38BDF8]">Restricted Access</p>
           <h1 className="text-gradient-brand mt-1 text-2xl font-bold">Admin Login</h1>
-          <p className="mt-1 text-xs text-[#94A3B8]">
-            Authorized administrator access only. Participants do not need to log in to register.
+          <p className="mt-1 text-xs text-[#BAE6FD]">
+            Enter the administrator password to access the Admin Dashboard.
           </p>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Admin Username</label>
-          <input
-            required
-            type="text"
-            autoComplete="username"
-            className="input-cyber"
-            placeholder="Enter admin username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-          />
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Password</label>
+          <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Admin Password</label>
           <input
             required
             type="password"
             autoComplete="current-password"
             className="input-cyber"
-            placeholder="••••••••"
+            placeholder="Enter admin password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -237,62 +223,62 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
   if (confirmation) {
     return (
       <div className="glass-card glow-border mx-auto max-w-2xl space-y-6 rounded-2xl p-6 text-center sm:p-10">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#F5D061]/50 bg-[#F5D061]/15 text-[#F5D061]">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#38BDF8]">
           <CheckCircle2 className="h-8 w-8" />
         </div>
         <div>
-          <p className="badge-mono text-[#F5D061]">{eventTitle} · Registration Confirmed</p>
+          <p className="badge-mono text-[#38BDF8]">{eventTitle} · Registration Confirmed</p>
           <h1 className="text-gradient-brand mt-1 text-3xl font-bold">Successfully Registered!</h1>
-          <p className="mt-1.5 text-sm text-[#CBD5E1]">
+          <p className="mt-1.5 text-sm text-[#E0F2FE]">
             {confirmation.synced_to_supabase
               ? 'Stored directly in Supabase PostgreSQL ✓. Save or print your Registration ID & QR Pass for event-day check-in.'
               : 'Your details have been saved. Save or print your Registration ID & QR Pass for event-day check-in.'}
           </p>
         </div>
 
-        <div className="grid gap-3 rounded-2xl border border-[#2F3545] bg-[#08090E]/80 p-5 text-left sm:grid-cols-2">
+        <div className="grid gap-3 rounded-2xl border border-[#1E3A5F] bg-[#060B14]/80 p-5 text-left sm:grid-cols-2">
           <div>
-            <p className="badge-mono text-[#94A3B8]">Registration ID</p>
-            <p className="mt-1 font-mono text-lg font-bold text-[#F5D061]">{confirmation.registration_code}</p>
+            <p className="badge-mono text-[#BAE6FD]">Registration ID</p>
+            <p className="mt-1 font-mono text-lg font-bold text-[#38BDF8]">{confirmation.registration_code}</p>
           </div>
           <div>
-            <p className="badge-mono text-[#94A3B8]">Team / Entry Code</p>
-            <p className="mt-1 font-mono text-lg font-bold text-[#E2E8F0]">{confirmation.team_code}</p>
+            <p className="badge-mono text-[#BAE6FD]">Team / Entry Code</p>
+            <p className="mt-1 font-mono text-lg font-bold text-[#F0F9FF]">{confirmation.team_code}</p>
           </div>
           <div>
-            <p className="badge-mono text-[#94A3B8]">
+            <p className="badge-mono text-[#BAE6FD]">
               {confirmation.participation_type === 'solo' ? 'Participant' : 'Team Name'}
             </p>
-            <p className="mt-1 text-sm font-semibold text-[#F1F5F9]">{confirmation.team_name}</p>
+            <p className="mt-1 text-sm font-semibold text-[#FFFFFF]">{confirmation.team_name}</p>
           </div>
           <div>
-            <p className="badge-mono text-[#94A3B8]">Type &amp; Members</p>
-            <p className="mt-1 text-sm font-semibold text-[#F1F5F9] uppercase">
+            <p className="badge-mono text-[#BAE6FD]">Type &amp; Members</p>
+            <p className="mt-1 text-sm font-semibold text-[#FFFFFF] uppercase">
               {confirmation.participation_type} · {confirmation.members_count}
             </p>
           </div>
           <div className="sm:col-span-2">
-            <p className="badge-mono text-[#94A3B8]">Academic Info</p>
-            <p className="mt-1 text-xs text-[#CBD5E1]">
+            <p className="badge-mono text-[#BAE6FD]">Academic Info</p>
+            <p className="mt-1 text-xs text-[#E0F2FE]">
               {confirmation.leader_name} · {confirmation.degree} ({confirmation.department}) · Roll/Reg No: {confirmation.student_id}
             </p>
           </div>
           {confirmation.selected_problem && (
             <div className="sm:col-span-2">
-              <p className="badge-mono text-[#94A3B8]">Problem Statement</p>
-              <p className="mt-1 text-xs font-medium text-[#FDE68A]">{confirmation.selected_problem}</p>
+              <p className="badge-mono text-[#BAE6FD]">Problem Statement</p>
+              <p className="mt-1 text-xs font-medium text-[#7DD3FC]">{confirmation.selected_problem}</p>
             </div>
           )}
         </div>
 
         {confirmation.qrDataUrl && (
-          <div className="mx-auto flex w-fit flex-col items-center rounded-2xl border border-[#E5C158]/40 bg-[#08090E]/90 p-5">
+          <div className="mx-auto flex w-fit flex-col items-center rounded-2xl border border-[#0EA5E9]/40 bg-[#060B14]/90 p-5">
             <img
               src={confirmation.qrDataUrl}
               alt="Event Check-in QR Pass"
-              className="h-44 w-44 rounded-xl bg-[#F1F5F9] p-2"
+              className="h-44 w-44 rounded-xl bg-[#FFFFFF] p-2"
             />
-            <p className="badge-mono mt-3 text-[#FDE68A]">{confirmation.qr_token}</p>
+            <p className="badge-mono mt-3 text-[#7DD3FC]">{confirmation.qr_token}</p>
           </div>
         )}
 
@@ -323,24 +309,24 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
   return (
     <form onSubmit={submit} className="glass-card glow-border mx-auto max-w-3xl space-y-6 rounded-2xl p-6 sm:p-8">
       <div className="text-center">
-        <p className="badge-mono text-[#F5D061]">{eventTitle} · Direct Registration</p>
+        <p className="badge-mono text-[#38BDF8]">{eventTitle} · Direct Registration</p>
         <h1 className="text-gradient-brand mt-1 text-3xl font-bold">Register Now</h1>
-        <p className="mt-1.5 text-xs text-[#CBD5E1]">
+        <p className="mt-1.5 text-xs text-[#E0F2FE]">
           No sign-up or sign-in required. Choose Solo or Team, fill in your details, and submit directly into the database.
         </p>
       </div>
 
       {/* Step 1: Solo or Team Selector */}
-      <div className="space-y-4 rounded-xl border border-[#2F3545] bg-[#08090E]/55 p-4 sm:p-5">
-        <h2 className="badge-mono text-[#FDE68A]">1. Participation Type</h2>
+      <div className="space-y-4 rounded-xl border border-[#1E3A5F] bg-[#060B14]/55 p-4 sm:p-5">
+        <h2 className="badge-mono text-[#7DD3FC]">1. Participation Type</h2>
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => handleSelectType('solo')}
             className={`flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border px-4 py-4 text-sm font-bold transition ${
               participationType === 'solo'
-                ? 'border-[#F5D061] bg-[#F5D061]/15 text-[#F5D061] shadow-[0_0_20px_-6px_rgba(245,208,97,0.45)]'
-                : 'border-[#2F3545] bg-[#0F131D]/80 text-[#CBD5E1] hover:border-[#E5C158]/50'
+                ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8] shadow-[0_0_20px_-6px_rgba(245,208,97,0.45)]'
+                : 'border-[#1E3A5F] bg-[#0B1322]/80 text-[#E0F2FE] hover:border-[#0EA5E9]/50'
             }`}
           >
             <User className="h-5 w-5" /> Solo Participant
@@ -350,8 +336,8 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
             onClick={() => handleSelectType('team')}
             className={`flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border px-4 py-4 text-sm font-bold transition ${
               participationType === 'team'
-                ? 'border-[#F5D061] bg-[#F5D061]/15 text-[#F5D061] shadow-[0_0_20px_-6px_rgba(245,208,97,0.45)]'
-                : 'border-[#2F3545] bg-[#0F131D]/80 text-[#CBD5E1] hover:border-[#E5C158]/50'
+                ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8] shadow-[0_0_20px_-6px_rgba(245,208,97,0.45)]'
+                : 'border-[#1E3A5F] bg-[#0B1322]/80 text-[#E0F2FE] hover:border-[#0EA5E9]/50'
             }`}
           >
             <Users className="h-5 w-5" /> Team (Max 5)
@@ -362,7 +348,7 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
         {participationType === 'team' && (
           <div className="grid gap-4 pt-2 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Number of Team Members (Max 5)</label>
+              <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Number of Team Members (Max 5)</label>
               <select
                 className="input-cyber"
                 value={teamSize}
@@ -375,7 +361,7 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
               </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Team Name</label>
+              <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Team Name</label>
               <input
                 required
                 className="input-cyber"
@@ -389,7 +375,7 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
 
         {/* Problem Statement */}
         <div className="space-y-2 pt-1">
-          <label className="block text-xs font-medium text-[#CBD5E1]">Problem Statement</label>
+          <label className="block text-xs font-medium text-[#E0F2FE]">Problem Statement</label>
           <select
             className="input-cyber"
             value={problemId}
@@ -415,33 +401,33 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
       </div>
 
       {/* Step 2: Team Leader / Solo Participant Details */}
-      <div className="space-y-4 rounded-xl border border-[#2F3545] bg-[#08090E]/55 p-4 sm:p-5">
-        <h2 className="badge-mono text-[#FDE68A]">
+      <div className="space-y-4 rounded-xl border border-[#1E3A5F] bg-[#060B14]/55 p-4 sm:p-5">
+        <h2 className="badge-mono text-[#7DD3FC]">
           {participationType === 'solo' ? '2. Participant Details' : '2. Team Leader Details (Member 1)'}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Full Name</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Full Name</label>
             <input required className="input-cyber" value={leader.full_name} onChange={(e) => setLeader({ ...leader, full_name: e.target.value })} />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Email Address</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Email Address</label>
             <input required type="email" className="input-cyber" placeholder="you@college.edu" value={leader.email} onChange={(e) => setLeader({ ...leader, email: e.target.value })} />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Phone Number</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Phone Number</label>
             <input required className="input-cyber" placeholder="+91 98450 00000" value={leader.phone} onChange={(e) => setLeader({ ...leader, phone: e.target.value })} />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Roll Number / Register Number</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Roll Number / Register Number</label>
             <input required className="input-cyber" placeholder="e.g. 712524205001" value={leader.student_id} onChange={(e) => setLeader({ ...leader, student_id: e.target.value })} />
           </div>
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">College Name</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">College Name</label>
             <input required className="input-cyber" placeholder="PPG Institute of Technology" value={leader.college} onChange={(e) => setLeader({ ...leader, college: e.target.value })} />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Degree</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Degree</label>
             <select className="input-cyber" value={leader.degree} onChange={(e) => setLeader({ ...leader, degree: e.target.value })}>
               {DEGREE_OPTIONS.map((d) => (
                 <option key={d} value={d}>{d}</option>
@@ -449,11 +435,11 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
             </select>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Department</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Department</label>
             <input required className="input-cyber" placeholder="Information Technology, CSE..." value={leader.department} onChange={(e) => setLeader({ ...leader, department: e.target.value })} />
           </div>
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Year of Study</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Year of Study</label>
             <select className="input-cyber" value={leader.year_of_study} onChange={(e) => setLeader({ ...leader, year_of_study: e.target.value })}>
               {YEAR_OPTIONS.map((y) => (
                 <option key={y} value={y}>{y}</option>
@@ -465,13 +451,13 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
 
       {/* Step 3: Team Members (auto-matched to Team Size 2..5) */}
       {participationType === 'team' && extraMembers.length > 0 && (
-        <div className="space-y-4 rounded-xl border border-[#2F3545] bg-[#08090E]/55 p-4 sm:p-5">
-          <h2 className="badge-mono text-[#E2E8F0]">
+        <div className="space-y-4 rounded-xl border border-[#1E3A5F] bg-[#060B14]/55 p-4 sm:p-5">
+          <h2 className="badge-mono text-[#F0F9FF]">
             3. Additional Team Members ({extraMembers.length} more · Total {teamSize} / 5)
           </h2>
           {extraMembers.map((m, idx) => (
-            <div key={idx} className="space-y-3 rounded-xl border border-[#2F3545] bg-[#0F131D]/75 p-4">
-              <span className="badge-mono text-[#F5D061]">Member {idx + 2} Details</span>
+            <div key={idx} className="space-y-3 rounded-xl border border-[#1E3A5F] bg-[#0B1322]/75 p-4">
+              <span className="badge-mono text-[#38BDF8]">Member {idx + 2} Details</span>
               <div className="grid gap-3 sm:grid-cols-2">
                 <input required className="input-cyber text-xs" placeholder="Full Name" value={m.full_name} onChange={(e) => updateMember(idx, 'full_name', e.target.value)} />
                 <input required type="email" className="input-cyber text-xs" placeholder="Email Address" value={m.email} onChange={(e) => updateMember(idx, 'email', e.target.value)} />
@@ -512,9 +498,9 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
 export function ForgotPasswordForm() {
   return (
     <div className="glass-card mx-auto max-w-md space-y-4 rounded-2xl p-6 text-center sm:p-8">
-      <KeyRound className="mx-auto h-8 w-8 text-[#F5D061]" />
-      <h1 className="text-xl font-bold text-[#F1F5F9]">Admin-Managed Access</h1>
-      <p className="text-xs text-[#CBD5E1]">
+      <KeyRound className="mx-auto h-8 w-8 text-[#38BDF8]" />
+      <h1 className="text-xl font-bold text-[#FFFFFF]">Admin-Managed Access</h1>
+      <p className="text-xs text-[#E0F2FE]">
         Self-service password resets are disabled. Participants can register directly without an account.
       </p>
       <a href="/register" className="btn-primary w-full">

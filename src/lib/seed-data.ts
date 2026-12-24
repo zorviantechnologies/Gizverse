@@ -304,7 +304,7 @@ export function buildSeedDatabase(): GizverseDatabase {
     { id: 'tl-13', round: 'round_2_offline', title: 'Final Submission', description: 'Hard code freeze! Upload final GitHub repo, demo video, and presentation deck to the portal.', instructions: 'Late submissions after 04:00 PM will not be considered by judges.', event_date: 'Mar 06, 2027', event_time: '04:00 PM IST', status: 'upcoming', sort_order: 13, is_visible: true },
     { id: 'tl-14', round: 'round_2_offline', title: 'Judging and Evaluation', description: 'Live prototype demonstrations and technical Q&A before jury panels. Evaluation portal locks at 05:00 PM.', instructions: '4-minute live demo + 2-minute Q&A per team.', event_date: 'Mar 06, 2027', event_time: '04:00 PM – 05:00 PM', status: 'upcoming', sort_order: 14, is_visible: true },
     { id: 'tl-15', round: 'round_2_offline', title: 'Winner Announcement', description: 'Admin-approved final standings, special awards, and prize distribution after the 8-hour sprint concludes.', instructions: 'All shortlisted teams assemble at Main Auditorium.', event_date: 'Mar 06, 2027', event_time: '05:15 PM IST', status: 'upcoming', sort_order: 15, is_visible: true },
-    { id: 'tl-16', round: 'round_2_offline', title: 'Valedictory Ceremony', description: 'Vote of thanks, certificate distribution, photo session, and closing address by Tech Titans Association (Dept. of IT).', instructions: 'Collect participation certificates from registration desk post ceremony.', event_date: 'Mar 06, 2027', event_time: '05:45 PM IST', status: 'upcoming', sort_order: 16, is_visible: true },
+    { id: 'tl-16', round: 'round_2_offline', title: 'Valedictory Ceremony', description: 'Vote of thanks, certificate distribution, photo session, and closing address by Dept. of IT.', instructions: 'Collect participation certificates from registration desk post ceremony.', event_date: 'Mar 06, 2027', event_time: '05:45 PM IST', status: 'upcoming', sort_order: 16, is_visible: true },
   ];
 
   const evaluation_criteria: GizverseDatabase['evaluation_criteria'] = [
@@ -315,7 +315,7 @@ export function buildSeedDatabase(): GizverseDatabase {
     { id: 'crit-5', name: 'Presentation and Demonstration', description: 'Clarity of storytelling, live demo quality, and Q&A handling.', weight_percent: 15, max_score: 10, sort_order: 5, is_active: true },
   ];
 
-  const adminPasswordHash = hashPassword('ppgit205');
+  const adminPasswordHash = hashPassword('PPG@IT-GIZVERSE');
   const profiles: GizverseDatabase['profiles'] = [
     {
       id: 'u-admin',
@@ -490,9 +490,9 @@ export function buildSeedDatabase(): GizverseDatabase {
   ];
 
   const rooms: GizverseDatabase['rooms'] = [
-    { id: 'rm-1', room_code: 'INB-301', name: 'AI Innovation Lab', building: 'Innovation Block C', floor: '3rd Floor', capacity: 4, status: 'available', created_at: now, updated_at: now },
-    { id: 'rm-2', room_code: 'INB-302', name: 'Cloud & Systems Studio', building: 'Innovation Block C', floor: '3rd Floor', capacity: 4, status: 'available', created_at: now, updated_at: now },
-    { id: 'rm-3', room_code: 'INB-204', name: 'IoT & Robotics Bay', building: 'Innovation Block C', floor: '2nd Floor', capacity: 3, status: 'available', created_at: now, updated_at: now },
+    { id: 'rm-1', room_code: 'INB-301', name: 'AI Innovation Lab', building: 'Main Block', floor: '3rd Floor', capacity: 4, status: 'available', created_at: now, updated_at: now },
+    { id: 'rm-2', room_code: 'INB-302', name: 'Cloud & Systems Studio', building: 'Main Block', floor: '3rd Floor', capacity: 4, status: 'available', created_at: now, updated_at: now },
+    { id: 'rm-3', room_code: 'INB-204', name: 'IoT & Robotics Bay', building: 'Main Block', floor: '2nd Floor', capacity: 3, status: 'available', created_at: now, updated_at: now },
     { id: 'rm-4', room_code: 'AUD-HALL', name: 'Grand Finale Arena', building: 'Main Auditorium', floor: 'Ground Floor', capacity: 12, status: 'maintenance', created_at: now, updated_at: now },
   ];
 
@@ -606,9 +606,9 @@ export function buildSeedDatabase(): GizverseDatabase {
     hero_description: 'Step into the future of technology. Collaborate with brilliant minds, solve real-world challenges, and transform your ideas into impactful solutions.',
     college_name: 'PPG Institute of Technology',
     department_name: 'Department of Information Technology',
-    association_name: 'Tech Titans Association',
+    association_name: 'Tech Titans',
     college_logo_url: '',
-    registration_deadline: '2027-02-15T23:59:59+05:30',
+    registration_deadline: '2027-01-28T23:59:00+05:30',
     hackathon_start_date: '2027-03-06T09:00:00+05:30',
     hackathon_end_date: '2027-03-06T17:00:00+05:30',
     hackathon_duration_hours: 8,
@@ -649,8 +649,8 @@ export function buildSeedDatabase(): GizverseDatabase {
     contact_info: {
       email: 'gizverse@techtitans.edu',
       phone: '+91 98450 20260',
-      address: 'Innovation Block C, PPG Institute of Technology, Saravanampatti, Coimbatore, Tamil Nadu 641035',
-      mapsEmbedUrl: 'https://www.openstreetmap.org/export/embed.html?bbox=76.98%2C11.06%2C77.04%2C11.11&layer=mapnik',
+      address: 'PPG Institute of Technology, Saravanampatti, Coimbatore, Tamil Nadu 641035',
+      mapsEmbedUrl: 'https://maps.google.com/maps?q=PPG+Institute+of+Technology,Coimbatore&t=&z=15&ie=UTF8&iwloc=&output=embed',
       socials: {
         github: 'https://github.com/techtitans-gizverse',
         linkedin: 'https://linkedin.com/company/techtitans-gizverse',
@@ -660,8 +660,8 @@ export function buildSeedDatabase(): GizverseDatabase {
       coordinators: [
         { role: 'Faculty Coordinator', name: 'Dr. Kavitha Raman', designation: 'Associate Professor, IT', email: 'kavitha.r@techtitans.edu', phone: '+91 98450 11101', isPublic: true },
         { role: 'Event Coordinator', name: 'Prof. Arvind Menon', designation: 'Assistant Professor, IT', email: 'arvind.m@techtitans.edu', phone: '+91 98450 11102', isPublic: true },
-        { role: 'Student Lead', name: 'Rohan Kulkarni', designation: 'President, Tech Titans Association', email: 'rohan.k@techtitans.edu', phone: '+91 98450 22201', isPublic: true },
-        { role: 'Operations Lead', name: 'Ananya Iyer', designation: 'Secretary, Tech Titans Association', email: 'ananya.i@techtitans.edu', phone: '+91 98450 22202', isPublic: true },
+        { role: 'Student Lead', name: 'Rohan Kulkarni', designation: 'President, Tech Titans', email: 'rohan.k@techtitans.edu', phone: '+91 98450 22201', isPublic: true },
+        { role: 'Operations Lead', name: 'Ananya Iyer', designation: 'Secretary, Tech Titans', email: 'ananya.i@techtitans.edu', phone: '+91 98450 22202', isPublic: true },
         { role: 'Security Liaison (Internal)', name: 'Rakesh M', designation: 'Campus Security Head', email: 'security-private@niae.edu', phone: '+91 98450 99999', isPublic: false },
       ],
     },

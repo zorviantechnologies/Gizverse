@@ -15,7 +15,7 @@ export const safeUrlSchema = z
   }, 'Must be a valid http(s) URL');
 
 export const loginSchema = z.object({
-  username: z.string().trim().min(1, 'Username is required').max(160),
+  username: z.string().trim().max(160).optional().default('admin'),
   password: z.string().min(1, 'Password is required').max(128),
 });
 

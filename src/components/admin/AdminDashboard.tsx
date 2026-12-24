@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard, ClipboardList, CheckSquare, QrCode, DoorOpen, FileCode2,
   Users, Scale, Trophy, FileSpreadsheet, Megaphone, Settings, LogOut, Loader2,
+  Lightbulb, Coffee, UtensilsCrossed, MessageSquareHeart,
 } from 'lucide-react';
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
@@ -10,11 +11,12 @@ import {
 import { RegistrationsTab, ShortlistTab, CheckInTab, RoomsTab } from './AdminOpsTabs';
 import { SubmissionsTab, JudgesTab, EvaluationTab, ResultsTab } from './AdminJudgingTabs';
 import { ReportsTab, AnnouncementsTab, SettingsTab } from './AdminConfigTabs';
+import { ProblemStatementsTab, RefreshmentsTab, FoodTab, FeedbackTab } from './AdminExtraTabs';
 
 type TabKey =
-  | 'overview' | 'registrations' | 'shortlisting' | 'checkin' | 'rooms'
-  | 'submissions' | 'judges' | 'evaluation' | 'results' | 'reports'
-  | 'announcements' | 'settings';
+  | 'overview' | 'registrations' | 'problems' | 'shortlisting' | 'checkin'
+  | 'refreshments' | 'rooms' | 'food' | 'submissions' | 'judges'
+  | 'evaluation' | 'results' | 'feedback' | 'reports' | 'announcements' | 'settings';
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState<TabKey>('overview');
@@ -50,7 +52,7 @@ export default function AdminDashboard() {
   if (loading) {
     return (
       <div className="flex min-h-[65vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#E5C158]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#0EA5E9]" />
       </div>
     );
   }
@@ -59,14 +61,18 @@ export default function AdminDashboard() {
   const perms = data.permissions as { isSuper: boolean; isAdmin: boolean; isRegMgr: boolean; isCheckIn: boolean };
   const menu: { id: TabKey; label: string; icon: React.ComponentType<{ className?: string }>; visible: boolean }[] = [
     { id: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard, visible: true },
-    { id: 'registrations', label: 'Registration Mgmt', icon: ClipboardList, visible: perms.isRegMgr },
-    { id: 'shortlisting', label: 'Shortlisting', icon: CheckSquare, visible: perms.isAdmin },
+    { id: 'registrations', label: 'Registration & Payment', icon: ClipboardList, visible: perms.isRegMgr },
+    { id: 'problems', label: 'Problem Statements', icon: Lightbulb, visible: perms.isAdmin },
+    { id: 'shortlisting', label: 'Shortlisting Results', icon: CheckSquare, visible: perms.isAdmin },
     { id: 'checkin', label: 'Check-in', icon: QrCode, visible: perms.isCheckIn },
+    { id: 'refreshments', label: 'Refreshments', icon: Coffee, visible: perms.isCheckIn },
     { id: 'rooms', label: 'Room Allocation', icon: DoorOpen, visible: perms.isAdmin },
+    { id: 'food', label: 'Food', icon: UtensilsCrossed, visible: perms.isCheckIn },
+    { id: 'results', label: 'Final Results', icon: Trophy, visible: perms.isAdmin },
+    { id: 'feedback', label: 'Feedback', icon: MessageSquareHeart, visible: perms.isAdmin },
     { id: 'submissions', label: 'Submission Mgmt', icon: FileCode2, visible: perms.isAdmin },
     { id: 'judges', label: 'Judge Management', icon: Users, visible: perms.isAdmin },
     { id: 'evaluation', label: 'Evaluation', icon: Scale, visible: perms.isAdmin },
-    { id: 'results', label: 'Results', icon: Trophy, visible: perms.isAdmin },
     { id: 'reports', label: 'Reports', icon: FileSpreadsheet, visible: perms.isRegMgr },
     { id: 'announcements', label: 'Announcements', icon: Megaphone, visible: perms.isAdmin },
     { id: 'settings', label: 'Event Settings', icon: Settings, visible: perms.isAdmin },
@@ -74,26 +80,26 @@ export default function AdminDashboard() {
 
   const st = data.stats;
   const kpis = [
-    { label: 'Total Participants', value: st.totalParticipants, color: 'text-[#FDE68A]' },
-    { label: 'Registered Teams', value: st.totalTeams, color: 'text-[#E2E8F0]' },
-    { label: 'Pending Regs', value: st.pendingRegistrations, color: 'text-[#F5D061]' },
-    { label: 'Approved Regs', value: st.approvedRegistrations, color: 'text-[#F5D061]' },
-    { label: 'Shortlisted Teams', value: st.shortlistedTeams, color: 'text-[#F5D061]' },
-    { label: 'Total Submissions', value: st.totalSubmissions, color: 'text-[#FDE68A]' },
-    { label: 'Pending Evaluations', value: st.pendingEvaluations, color: 'text-[#F5D061]' },
-    { label: 'Checked-in Teams', value: st.checkedInTeams, color: 'text-[#F5D061]' },
-    { label: 'Active Judges', value: st.totalJudges, color: 'text-[#E2E8F0]' },
-    { label: 'Published Results', value: st.publishedResults, color: 'text-[#F1F5F9]' },
+    { label: 'Total Participants', value: st.totalParticipants, color: 'text-[#7DD3FC]' },
+    { label: 'Registered Teams', value: st.totalTeams, color: 'text-[#F0F9FF]' },
+    { label: 'Pending Regs', value: st.pendingRegistrations, color: 'text-[#38BDF8]' },
+    { label: 'Approved Regs', value: st.approvedRegistrations, color: 'text-[#38BDF8]' },
+    { label: 'Shortlisted Teams', value: st.shortlistedTeams, color: 'text-[#38BDF8]' },
+    { label: 'Total Submissions', value: st.totalSubmissions, color: 'text-[#7DD3FC]' },
+    { label: 'Pending Evaluations', value: st.pendingEvaluations, color: 'text-[#38BDF8]' },
+    { label: 'Checked-in Teams', value: st.checkedInTeams, color: 'text-[#38BDF8]' },
+    { label: 'Active Judges', value: st.totalJudges, color: 'text-[#F0F9FF]' },
+    { label: 'Published Results', value: st.publishedResults, color: 'text-[#FFFFFF]' },
   ];
 
   return (
     <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:px-8">
       {/* Admin Sidebar (all 13 sections including Logout) */}
       <aside className="glass-card h-fit w-full shrink-0 rounded-2xl p-4 lg:sticky lg:top-20 lg:w-64 no-print">
-        <div className="mb-4 border-b border-[#2F3545] pb-3.5">
-          <p className="badge-mono text-[#F5D061]">{data.user.roles[0]?.replace('_', ' ')}</p>
-          <p className="mt-1 truncate text-sm font-bold text-[#F1F5F9]">{data.user.full_name}</p>
-          <p className="truncate text-[11px] text-[#94A3B8]">{data.user.email}</p>
+        <div className="mb-4 border-b border-[#1E3A5F] pb-3.5">
+          <p className="badge-mono text-[#38BDF8]">{data.user.roles[0]?.replace('_', ' ')}</p>
+          <p className="mt-1 truncate text-sm font-bold text-[#FFFFFF]">{data.user.full_name}</p>
+          <p className="truncate text-[11px] text-[#BAE6FD]">{data.user.email}</p>
         </div>
         <nav className="space-y-1">
           {menu.filter((m) => m.visible).map((m) => {
@@ -105,11 +111,11 @@ export default function AdminDashboard() {
                 onClick={() => setTab(m.id)}
                 className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
                   active
-                    ? 'bg-gradient-to-r from-[#E5C158]/25 to-[#CBD5E1]/15 text-[#F1F5F9] shadow-[inset_0_0_0_1px_rgba(229, 193, 88,0.45)]'
-                    : 'text-[#94A3B8] hover:bg-[#0F131D] hover:text-[#F1F5F9]'
+                    ? 'bg-gradient-to-r from-[#0EA5E9]/25 to-[#E0F2FE]/15 text-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(229, 193, 88,0.45)]'
+                    : 'text-[#BAE6FD] hover:bg-[#0B1322] hover:text-[#FFFFFF]'
                 }`}
               >
-                <Icon className="h-4 w-4 text-[#FDE68A]" />
+                <Icon className="h-4 w-4 text-[#7DD3FC]" />
                 {m.label}
               </button>
             );
@@ -122,7 +128,7 @@ export default function AdminDashboard() {
 
       <div className="min-w-0 flex-1 space-y-6">
         {toast && (
-          <div className={`rounded-xl border px-4 py-3 text-sm ${toast.type === 'ok' ? 'border-[#F5D061]/40 bg-[#F5D061]/10 text-[#F5D061]' : 'border-rose-500/40 bg-rose-500/10 text-rose-300'}`}>
+          <div className={`rounded-xl border px-4 py-3 text-sm ${toast.type === 'ok' ? 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]' : 'border-rose-500/40 bg-rose-500/10 text-rose-300'}`}>
             {toast.text}
           </div>
         )}
@@ -130,14 +136,14 @@ export default function AdminDashboard() {
         {tab === 'overview' && (
           <div className="space-y-6">
             <div>
-              <p className="badge-mono text-[#CBD5E1]">Command Center</p>
-              <h1 className="text-2xl font-bold text-[#F1F5F9] sm:text-3xl">GIZVERSE Admin Overview</h1>
+              <p className="badge-mono text-[#E0F2FE]">Command Center</p>
+              <h1 className="text-2xl font-bold text-[#FFFFFF] sm:text-3xl">GIZVERSE Admin Overview</h1>
             </div>
 
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
               {kpis.map((k) => (
                 <div key={k.label} className="glass-card rounded-2xl p-4">
-                  <p className="text-[11px] text-[#94A3B8]">{k.label}</p>
+                  <p className="text-[11px] text-[#BAE6FD]">{k.label}</p>
                   <p className={`mt-1.5 font-display text-3xl font-bold tabular-nums ${k.color}`}>{k.value}</p>
                 </div>
               ))}
@@ -146,23 +152,23 @@ export default function AdminDashboard() {
             {/* Recharts Analytics */}
             <div className="grid gap-5 lg:grid-cols-3">
               <div className="glass-card rounded-2xl p-5 lg:col-span-2">
-                <h3 className="mb-4 text-sm font-bold text-[#F1F5F9]">Registration Growth (Teams & Participants)</h3>
+                <h3 className="mb-4 text-sm font-bold text-[#FFFFFF]">Registration Growth (Teams & Participants)</h3>
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={data.charts.growthChart}>
-                      <CartesianGrid stroke="#2F3545" strokeDasharray="3 3" />
-                      <XAxis dataKey="date" stroke="#94A3B8" fontSize={11} />
-                      <YAxis stroke="#94A3B8" fontSize={11} />
-                      <Tooltip contentStyle={{ background: '#0F131D', border: '1px solid #2F3545', borderRadius: 10 }} />
-                      <Area type="monotone" dataKey="participants" stroke="#CBD5E1" fill="#CBD5E1" fillOpacity={0.22} />
-                      <Area type="monotone" dataKey="teams" stroke="#E5C158" fill="#E5C158" fillOpacity={0.32} />
+                      <CartesianGrid stroke="#1E3A5F" strokeDasharray="3 3" />
+                      <XAxis dataKey="date" stroke="#BAE6FD" fontSize={11} />
+                      <YAxis stroke="#BAE6FD" fontSize={11} />
+                      <Tooltip contentStyle={{ background: '#0B1322', border: '1px solid #1E3A5F', borderRadius: 10 }} />
+                      <Area type="monotone" dataKey="participants" stroke="#E0F2FE" fill="#E0F2FE" fillOpacity={0.22} />
+                      <Area type="monotone" dataKey="teams" stroke="#0EA5E9" fill="#0EA5E9" fillOpacity={0.32} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
               <div className="glass-card rounded-2xl p-5">
-                <h3 className="mb-4 text-sm font-bold text-[#F1F5F9]">Check-in Analytics</h3>
+                <h3 className="mb-4 text-sm font-bold text-[#FFFFFF]">Check-in Analytics</h3>
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -171,7 +177,7 @@ export default function AdminDashboard() {
                           <Cell key={i} fill={entry.color} />
                         ))}
                       </Pie>
-                      <Tooltip contentStyle={{ background: '#0F131D', border: '1px solid #2F3545', borderRadius: 10 }} />
+                      <Tooltip contentStyle={{ background: '#0B1322', border: '1px solid #1E3A5F', borderRadius: 10 }} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
@@ -180,14 +186,14 @@ export default function AdminDashboard() {
 
             <div className="grid gap-5 lg:grid-cols-2">
               <div className="glass-card rounded-2xl p-5">
-                <h3 className="mb-4 text-sm font-bold text-[#F1F5F9]">Submission Status Distribution</h3>
+                <h3 className="mb-4 text-sm font-bold text-[#FFFFFF]">Submission Status Distribution</h3>
                 <div className="h-56 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.charts.submissionStatusChart}>
-                      <CartesianGrid stroke="#2F3545" strokeDasharray="3 3" />
-                      <XAxis dataKey="name" stroke="#94A3B8" fontSize={10} />
-                      <YAxis stroke="#94A3B8" fontSize={11} allowDecimals={false} />
-                      <Tooltip contentStyle={{ background: '#0F131D', border: '1px solid #2F3545', borderRadius: 10 }} />
+                      <CartesianGrid stroke="#1E3A5F" strokeDasharray="3 3" />
+                      <XAxis dataKey="name" stroke="#BAE6FD" fontSize={10} />
+                      <YAxis stroke="#BAE6FD" fontSize={11} allowDecimals={false} />
+                      <Tooltip contentStyle={{ background: '#0B1322', border: '1px solid #1E3A5F', borderRadius: 10 }} />
                       <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                         {data.charts.submissionStatusChart.map((entry: { color: string }, i: number) => (
                           <Cell key={i} fill={entry.color} />
@@ -199,17 +205,17 @@ export default function AdminDashboard() {
               </div>
 
               <div className="glass-card rounded-2xl p-5">
-                <h3 className="mb-3 text-sm font-bold text-[#F1F5F9]">Pending Tasks & Recent Activity</h3>
+                <h3 className="mb-3 text-sm font-bold text-[#FFFFFF]">Pending Tasks & Recent Activity</h3>
                 <div className="space-y-2 text-xs">
-                  <div className="flex justify-between rounded-lg border border-[#E5C158]/35 bg-[#E5C158]/10 px-3 py-2 text-[#FDE68A]">
+                  <div className="flex justify-between rounded-lg border border-[#0EA5E9]/35 bg-[#0EA5E9]/10 px-3 py-2 text-[#7DD3FC]">
                     <span>Pending Registrations to review</span><span className="font-mono font-bold">{st.pendingRegistrations}</span>
                   </div>
-                  <div className="flex justify-between rounded-lg border border-[#CBD5E1]/30 bg-[#CBD5E1]/10 px-3 py-2 text-[#FDE68A]">
+                  <div className="flex justify-between rounded-lg border border-[#E0F2FE]/30 bg-[#E0F2FE]/10 px-3 py-2 text-[#7DD3FC]">
                     <span>Pending Judge Evaluations</span><span className="font-mono font-bold">{st.pendingEvaluations}</span>
                   </div>
-                  <div className="pt-2 space-y-1.5 font-mono text-[11px] text-[#94A3B8]">
+                  <div className="pt-2 space-y-1.5 font-mono text-[11px] text-[#BAE6FD]">
                     {(data.auditLogs || []).slice(0, 4).map((l: { id: string; action: string; actor_email: string }) => (
-                      <div key={l.id} className="truncate">• <span className="text-[#CBD5E1]">{l.action}</span> — {l.actor_email}</div>
+                      <div key={l.id} className="truncate">• <span className="text-[#E0F2FE]">{l.action}</span> — {l.actor_email}</div>
                     ))}
                   </div>
                 </div>
@@ -219,13 +225,17 @@ export default function AdminDashboard() {
         )}
 
         {tab === 'registrations' && <RegistrationsTab registrations={data.registrations} onRefresh={load} flash={flash} />}
+        {tab === 'problems' && <ProblemStatementsTab problems={data.problems || []} categories={data.categories || []} teams={data.teams || []} />}
         {tab === 'shortlisting' && <ShortlistTab shortlist={data.shortlist} onRefresh={load} flash={flash} />}
         {tab === 'checkin' && <CheckInTab checkIns={data.checkIns} canRevertCheckIn={perms.isAdmin} onRefresh={load} flash={flash} />}
+        {tab === 'refreshments' && <RefreshmentsTab teams={data.teams || []} />}
         {tab === 'rooms' && <RoomsTab rooms={data.rooms} roomAllocations={data.roomAllocations} teams={data.teams} onRefresh={load} flash={flash} />}
+        {tab === 'food' && <FoodTab teams={data.teams || []} />}
         {tab === 'submissions' && <SubmissionsTab submissions={data.submissions} judges={data.judges} onRefresh={load} flash={flash} />}
         {tab === 'judges' && <JudgesTab judges={data.judges} onRefresh={load} flash={flash} />}
         {tab === 'evaluation' && <EvaluationTab criteria={data.criteria} rankings={data.rankings} tieBreakerPolicy={data.settings.tie_breaker_policy ?? ''} onRefresh={load} flash={flash} />}
         {tab === 'results' && <ResultsTab winners={data.winners} teams={data.teams} shortlistPublished={data.settings.shortlist_published} winnersPublished={data.settings.winners_published} onRefresh={load} flash={flash} />}
+        {tab === 'feedback' && <FeedbackTab messages={data.contactMessages || []} />}
         {tab === 'reports' && <ReportsTab />}
         {tab === 'announcements' && <AnnouncementsTab announcements={data.announcements} onRefresh={load} flash={flash} />}
         {tab === 'settings' && (

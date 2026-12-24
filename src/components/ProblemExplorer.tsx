@@ -20,9 +20,9 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 const DIFF_COLORS: Record<string, string> = {
-  Beginner: 'border-[#F5D061]/40 bg-[#F5D061]/10 text-[#FDE68A]',
-  Intermediate: 'border-[#CBD5E1]/45 bg-[#CBD5E1]/10 text-[#E2E8F0]',
-  Advanced: 'border-[#E5C158]/45 bg-[#E5C158]/10 text-[#FDE68A]',
+  Beginner: 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#7DD3FC]',
+  Intermediate: 'border-[#E0F2FE]/45 bg-[#E0F2FE]/10 text-[#F0F9FF]',
+  Advanced: 'border-[#0EA5E9]/45 bg-[#0EA5E9]/10 text-[#7DD3FC]',
 };
 
 const PAGE_SIZE = 6;
@@ -79,11 +79,11 @@ export default function ProblemExplorer({ categories, problems }: Props) {
       {/* Category Cards */}
       <div>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-[#F1F5F9]">Innovation Categories</h2>
+          <h2 className="text-xl font-bold text-[#FFFFFF]">Innovation Categories</h2>
           {selectedCategory !== 'all' && (
             <button
               onClick={() => { setSelectedCategory('all'); setPage(1); }}
-              className="cursor-pointer font-mono text-xs text-[#CBD5E1] hover:underline"
+              className="cursor-pointer font-mono text-xs text-[#E0F2FE] hover:underline"
             >
               Reset Filter
             </button>
@@ -102,7 +102,7 @@ export default function ProblemExplorer({ categories, problems }: Props) {
                   setPage(1);
                 }}
                 className={`glass-card glass-card-hover cursor-pointer rounded-xl p-4 text-left ${
-                  active ? 'border-[#E5C158] ring-1 ring-[#E5C158]/60' : ''
+                  active ? 'border-[#0EA5E9] ring-1 ring-[#0EA5E9]/60' : ''
                 }`}
               >
                 <div className="mb-2.5 flex items-center justify-between">
@@ -112,10 +112,10 @@ export default function ProblemExplorer({ categories, problems }: Props) {
                   >
                     <Icon className="h-4.5 w-4.5" />
                   </div>
-                  <span className="badge-mono text-[#94A3B8]">{count}</span>
+                  <span className="badge-mono text-[#BAE6FD]">{count}</span>
                 </div>
-                <h3 className="text-sm font-semibold text-[#F1F5F9]">{cat.name}</h3>
-                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#94A3B8]">
+                <h3 className="text-sm font-semibold text-[#FFFFFF]">{cat.name}</h3>
+                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#BAE6FD]">
                   {cat.description}
                 </p>
               </button>
@@ -127,7 +127,7 @@ export default function ProblemExplorer({ categories, problems }: Props) {
       {/* Filters Toolbar */}
       <div className="glass-card flex flex-col gap-3 rounded-2xl p-4 md:flex-row md:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7DD3FC]" />
           <input
             type="text"
             value={search}
@@ -137,7 +137,7 @@ export default function ProblemExplorer({ categories, problems }: Props) {
           />
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-1.5 text-xs text-[#94A3B8]">
+          <div className="flex items-center gap-1.5 text-xs text-[#BAE6FD]">
             <SlidersHorizontal className="h-3.5 w-3.5" />
           </div>
           <select
@@ -164,10 +164,10 @@ export default function ProblemExplorer({ categories, problems }: Props) {
       </div>
 
       {/* Results Count */}
-      <div className="flex items-center justify-between text-xs text-[#94A3B8]">
+      <div className="flex items-center justify-between text-xs text-[#BAE6FD]">
         <span>
-          Showing <strong className="text-[#F1F5F9]">{paged.length}</strong> of{' '}
-          <strong className="text-[#F1F5F9]">{filtered.length}</strong> problem statements
+          Showing <strong className="text-[#FFFFFF]">{paged.length}</strong> of{' '}
+          <strong className="text-[#FFFFFF]">{filtered.length}</strong> problem statements
         </span>
         <span className="font-mono">Page {safePage} / {totalPages}</span>
       </div>
@@ -175,8 +175,8 @@ export default function ProblemExplorer({ categories, problems }: Props) {
       {/* Problem Grid */}
       {paged.length === 0 ? (
         <div className="glass-card rounded-2xl p-12 text-center">
-          <p className="text-lg font-semibold text-[#F1F5F9]">No matching problem statements</p>
-          <p className="mt-1 text-sm text-[#94A3B8]">Try clearing your search or selecting a different category.</p>
+          <p className="text-lg font-semibold text-[#FFFFFF]">No matching problem statements</p>
+          <p className="mt-1 text-sm text-[#BAE6FD]">Try clearing your search or selecting a different category.</p>
         </div>
       ) : (
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -185,7 +185,7 @@ export default function ProblemExplorer({ categories, problems }: Props) {
             return (
               <article key={p.id} className="glass-card glass-card-hover flex flex-col rounded-2xl p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <span className="badge-mono rounded-md border border-[#2F3545] bg-[#08090E] px-2 py-0.5 text-[#FDE68A]">
+                  <span className="badge-mono rounded-md border border-[#1E3A5F] bg-[#060B14] px-2 py-0.5 text-[#7DD3FC]">
                     {p.problem_code}
                   </span>
                   <span className={`badge-mono rounded-full border px-2.5 py-0.5 ${DIFF_COLORS[p.difficulty] ?? ''}`}>
@@ -193,11 +193,11 @@ export default function ProblemExplorer({ categories, problems }: Props) {
                   </span>
                 </div>
 
-                <p className="mb-1 text-xs font-medium" style={{ color: cat?.accent_color ?? '#E5C158' }}>
+                <p className="mb-1 text-xs font-medium" style={{ color: cat?.accent_color ?? '#0EA5E9' }}>
                   {cat?.name ?? 'Track'}
                 </p>
-                <h3 className="mb-2 text-lg font-bold leading-snug text-[#F1F5F9]">{p.title}</h3>
-                <p className="mb-4 flex-1 text-sm leading-relaxed text-[#94A3B8] line-clamp-3">
+                <h3 className="mb-2 text-lg font-bold leading-snug text-[#FFFFFF]">{p.title}</h3>
+                <p className="mb-4 flex-1 text-sm leading-relaxed text-[#BAE6FD] line-clamp-3">
                   {p.short_description}
                 </p>
 
@@ -205,25 +205,25 @@ export default function ProblemExplorer({ categories, problems }: Props) {
                   {p.technologies.slice(0, 4).map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-md border border-[#2F3545] bg-[#0F131D] px-2 py-0.5 font-mono text-[10px] text-[#CBD5E1]"
+                      className="rounded-md border border-[#1E3A5F] bg-[#0B1322] px-2 py-0.5 font-mono text-[10px] text-[#E0F2FE]"
                     >
                       {tech}
                     </span>
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[#2F3545]/80 pt-3.5">
+                <div className="flex items-center justify-between border-t border-[#1E3A5F]/80 pt-3.5">
                   <div className="flex items-center gap-2 text-xs">
                     <span
-                      className={`h-2 w-2 rounded-full ${p.is_available ? 'bg-[#F5D061]' : 'bg-rose-500'}`}
+                      className={`h-2 w-2 rounded-full ${p.is_available ? 'bg-[#38BDF8]' : 'bg-rose-500'}`}
                     />
-                    <span className="text-[#94A3B8]">
+                    <span className="text-[#BAE6FD]">
                       {p.is_available ? `${p.selected_count}${p.max_teams ? `/${p.max_teams}` : ''} teams` : 'Closed'}
                     </span>
                   </div>
                   <a
                     href={`/problems/${p.id}`}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#FDE68A] transition hover:text-[#F5D061]"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#7DD3FC] transition hover:text-[#38BDF8]"
                   >
                     View Details
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -251,8 +251,8 @@ export default function ProblemExplorer({ categories, problems }: Props) {
               onClick={() => setPage(idx + 1)}
               className={`h-9 w-9 cursor-pointer rounded-lg font-mono text-xs font-semibold transition ${
                 safePage === idx + 1
-                  ? 'bg-[#E5C158] text-white'
-                  : 'border border-[#2F3545] bg-[#0F131D] text-[#94A3B8] hover:text-white'
+                  ? 'bg-[#0EA5E9] text-white'
+                  : 'border border-[#1E3A5F] bg-[#0B1322] text-[#BAE6FD] hover:text-white'
               }`}
             >
               {idx + 1}

@@ -26,30 +26,30 @@ const deadlineFormatted = problem.submission_deadline
 
 <BaseLayout title={`${problem.problem_code} — ${problem.title}`}>
   <div class="mx-auto max-w-5xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
-    <a href="/problems" class="inline-flex items-center gap-1.5 font-mono text-xs text-[#FDE68A] hover:underline">
+    <a href="/problems" class="inline-flex items-center gap-1.5 font-mono text-xs text-[#7DD3FC] hover:underline">
       ← Back to Problem Statements
     </a>
 
     <header class="glass-card glow-border space-y-5 rounded-3xl p-7 sm:p-10">
       <div class="flex flex-wrap items-center gap-2.5">
-        <span class="badge-mono rounded-md border border-[#2F3545] bg-[#08090E] px-2.5 py-1 text-[#FDE68A]">
+        <span class="badge-mono rounded-md border border-[#1E3A5F] bg-[#060B14] px-2.5 py-1 text-[#7DD3FC]">
           {problem.problem_code}
         </span>
-        <span class="badge-mono rounded-full border border-[#E5C158]/40 bg-[#E5C158]/15 px-3 py-1 text-[#E2E8F0]">
+        <span class="badge-mono rounded-full border border-[#0EA5E9]/40 bg-[#0EA5E9]/15 px-3 py-1 text-[#F0F9FF]">
           {category?.name ?? 'Track'}
         </span>
-        <span class="badge-mono rounded-full border border-[#F5D061]/40 bg-[#F5D061]/10 px-3 py-1 text-[#F5D061]">
+        <span class="badge-mono rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-1 text-[#38BDF8]">
           {problem.difficulty}
         </span>
       </div>
 
-      <h1 class="text-3xl font-bold text-[#F1F5F9] sm:text-4xl">{problem.title}</h1>
-      <p class="text-base leading-relaxed text-[#CBD5E1]">{problem.short_description}</p>
+      <h1 class="text-3xl font-bold text-[#FFFFFF] sm:text-4xl">{problem.title}</h1>
+      <p class="text-base leading-relaxed text-[#E0F2FE]">{problem.short_description}</p>
 
-      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[#2F3545] pt-5">
-        <div class="space-y-1 text-xs text-[#94A3B8]">
-          <p>Submission Deadline: <strong class="font-mono text-[#F1F5F9]">{deadlineFormatted}</strong></p>
-          <p>Status: <strong class={problem.is_available ? 'text-[#F5D061]' : 'text-rose-400'}>{problem.is_available ? 'Open for Selection' : 'Closed'}</strong></p>
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[#1E3A5F] pt-5">
+        <div class="space-y-1 text-xs text-[#BAE6FD]">
+          <p>Submission Deadline: <strong class="font-mono text-[#FFFFFF]">{deadlineFormatted}</strong></p>
+          <p>Status: <strong class={problem.is_available ? 'text-[#38BDF8]' : 'text-rose-400'}>{problem.is_available ? 'Open for Selection' : 'Closed'}</strong></p>
         </div>
         <SelectProblemButton
           client:load
@@ -63,50 +63,50 @@ const deadlineFormatted = problem.submission_deadline
 
     <div class="grid gap-6 md:grid-cols-2">
       <section class="glass-card rounded-2xl p-6 space-y-3">
-        <h2 class="text-lg font-bold text-[#F1F5F9]">Background</h2>
-        <p class="text-sm leading-relaxed text-[#94A3B8]">{problem.background}</p>
+        <h2 class="text-lg font-bold text-[#FFFFFF]">Background</h2>
+        <p class="text-sm leading-relaxed text-[#BAE6FD]">{problem.background}</p>
       </section>
       <section class="glass-card rounded-2xl p-6 space-y-3">
-        <h2 class="text-lg font-bold text-[#F1F5F9]">Problem Description</h2>
-        <p class="text-sm leading-relaxed text-[#94A3B8]">{problem.problem_description}</p>
+        <h2 class="text-lg font-bold text-[#FFFFFF]">Problem Description</h2>
+        <p class="text-sm leading-relaxed text-[#BAE6FD]">{problem.problem_description}</p>
       </section>
     </div>
 
     <section class="glass-card rounded-2xl p-6 space-y-3">
-      <h2 class="text-lg font-bold text-[#FDE68A]">Expected Solution</h2>
-      <p class="text-sm leading-relaxed text-[#CBD5E1]">{problem.expected_solution}</p>
+      <h2 class="text-lg font-bold text-[#7DD3FC]">Expected Solution</h2>
+      <p class="text-sm leading-relaxed text-[#E0F2FE]">{problem.expected_solution}</p>
     </section>
 
     <div class="grid gap-6 md:grid-cols-2">
       <section class="glass-card rounded-2xl p-6">
-        <h2 class="mb-3 text-lg font-bold text-[#F1F5F9]">Existing Challenges</h2>
-        <ul class="space-y-2 text-sm text-[#94A3B8]">
+        <h2 class="mb-3 text-lg font-bold text-[#FFFFFF]">Existing Challenges</h2>
+        <ul class="space-y-2 text-sm text-[#BAE6FD]">
           {problem.existing_challenges.map((c) => (
-            <li class="flex gap-2"><span class="text-[#E5C158]">▹</span>{c}</li>
+            <li class="flex gap-2"><span class="text-[#0EA5E9]">▹</span>{c}</li>
           ))}
         </ul>
       </section>
       <section class="glass-card rounded-2xl p-6">
-        <h2 class="mb-3 text-lg font-bold text-[#F1F5F9]">Required Deliverables</h2>
-        <ul class="space-y-2 text-sm text-[#94A3B8]">
+        <h2 class="mb-3 text-lg font-bold text-[#FFFFFF]">Required Deliverables</h2>
+        <ul class="space-y-2 text-sm text-[#BAE6FD]">
           {problem.deliverables.map((d) => (
-            <li class="flex gap-2"><span class="text-[#F5D061]">✓</span>{d}</li>
+            <li class="flex gap-2"><span class="text-[#38BDF8]">✓</span>{d}</li>
           ))}
         </ul>
       </section>
       <section class="glass-card rounded-2xl p-6">
-        <h2 class="mb-3 text-lg font-bold text-[#F1F5F9]">Technical Requirements</h2>
-        <ul class="space-y-2 text-sm text-[#94A3B8]">
+        <h2 class="mb-3 text-lg font-bold text-[#FFFFFF]">Technical Requirements</h2>
+        <ul class="space-y-2 text-sm text-[#BAE6FD]">
           {problem.technical_requirements.map((t) => (
-            <li class="flex gap-2"><span class="text-[#CBD5E1]">•</span>{t}</li>
+            <li class="flex gap-2"><span class="text-[#E0F2FE]">•</span>{t}</li>
           ))}
         </ul>
       </section>
       <section class="glass-card rounded-2xl p-6">
-        <h2 class="mb-3 text-lg font-bold text-[#F1F5F9]">Evaluation Criteria</h2>
-        <ul class="space-y-2 text-sm text-[#94A3B8]">
+        <h2 class="mb-3 text-lg font-bold text-[#FFFFFF]">Evaluation Criteria</h2>
+        <ul class="space-y-2 text-sm text-[#BAE6FD]">
           {problem.evaluation_criteria.map((e) => (
-            <li class="flex gap-2"><span class="text-[#F5D061]">★</span>{e}</li>
+            <li class="flex gap-2"><span class="text-[#38BDF8]">★</span>{e}</li>
           ))}
         </ul>
       </section>
@@ -114,25 +114,25 @@ const deadlineFormatted = problem.submission_deadline
 
     <div class="grid gap-6 md:grid-cols-2">
       <section class="glass-card rounded-2xl p-6">
-        <h2 class="mb-3 text-lg font-bold text-[#F1F5F9]">Suggested Technologies</h2>
+        <h2 class="mb-3 text-lg font-bold text-[#FFFFFF]">Suggested Technologies</h2>
         <div class="flex flex-wrap gap-2">
           {problem.technologies.map((tech) => (
-            <span class="rounded-lg border border-[#2F3545] bg-[#08090E] px-3 py-1 font-mono text-xs text-[#FDE68A]">
+            <span class="rounded-lg border border-[#1E3A5F] bg-[#060B14] px-3 py-1 font-mono text-xs text-[#7DD3FC]">
               {tech}
             </span>
           ))}
         </div>
       </section>
       <section class="glass-card rounded-2xl p-6">
-        <h2 class="mb-3 text-lg font-bold text-[#F1F5F9]">Reference Resources</h2>
+        <h2 class="mb-3 text-lg font-bold text-[#FFFFFF]">Reference Resources</h2>
         <ul class="space-y-2 text-sm">
           {problem.reference_resources.length > 0 ? problem.reference_resources.map((r) => (
             <li>
-              <a href={r.url} target="_blank" rel="noreferrer" class="text-[#FDE68A] hover:underline">
+              <a href={r.url} target="_blank" rel="noreferrer" class="text-[#7DD3FC] hover:underline">
                 {r.label} ↗
               </a>
             </li>
-          )) : <li class="text-[#94A3B8]">No external references specified.</li>}
+          )) : <li class="text-[#BAE6FD]">No external references specified.</li>}
         </ul>
       </section>
     </div>

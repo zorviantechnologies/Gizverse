@@ -38,8 +38,8 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="glass-card space-y-4 rounded-2xl p-6 sm:p-8">
-      <h2 className="text-xl font-bold text-[#F1F5F9]">Send Us a Message</h2>
-      <p className="text-xs text-[#94A3B8]">
+      <h2 className="text-xl font-bold text-[#FFFFFF]">Send Us a Message</h2>
+      <p className="text-xs text-[#BAE6FD]">
         Questions about eligibility, submissions, or sponsorship? Drop a note and our coordinators will reply shortly.
       </p>
 
@@ -57,7 +57,7 @@ export default function ContactForm() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Full Name</label>
+          <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Full Name</label>
           <input
             required
             className="input-cyber"
@@ -67,7 +67,7 @@ export default function ContactForm() {
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Email Address</label>
+          <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Email Address</label>
           <input
             required
             type="email"
@@ -80,7 +80,7 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Subject</label>
+        <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Subject</label>
         <input
           required
           className="input-cyber"
@@ -91,7 +91,7 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Message</label>
+        <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Message</label>
         <textarea
           required
           rows={5}
@@ -106,7 +106,7 @@ export default function ContactForm() {
         <div
           className={`flex items-start gap-2 rounded-xl border p-3 text-xs ${
             status.type === 'ok'
-              ? 'border-[#F5D061]/40 bg-[#F5D061]/10 text-[#F5D061]'
+              ? 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]'
               : 'border-rose-500/40 bg-rose-500/10 text-rose-300'
           }`}
         >

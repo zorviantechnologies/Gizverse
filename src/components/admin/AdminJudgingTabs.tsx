@@ -60,7 +60,7 @@ export function SubmissionsTab({ submissions, judges, onRefresh, flash }: Pick<A
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-[#F1F5F9]">Submission Management</h2>
+        <h2 className="text-xl font-bold text-[#FFFFFF]">Submission Management</h2>
         <div className="flex flex-wrap gap-2">
           <select className="input-cyber !w-auto !py-1.5 text-xs" value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="all">All Statuses</option>
@@ -78,24 +78,24 @@ export function SubmissionsTab({ submissions, judges, onRefresh, flash }: Pick<A
           <div key={s.id} className="glass-card rounded-2xl p-5 space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <span className="badge-mono text-[#FDE68A]">{s.team?.team_code} · {s.problem?.problem_code} · {s.category?.name}</span>
-                <h3 className="text-lg font-bold text-[#F1F5F9]">{s.project_title} <span className="text-xs font-normal text-[#94A3B8]">by {s.team?.name}</span></h3>
+                <span className="badge-mono text-[#7DD3FC]">{s.team?.team_code} · {s.problem?.problem_code} · {s.category?.name}</span>
+                <h3 className="text-lg font-bold text-[#FFFFFF]">{s.project_title} <span className="text-xs font-normal text-[#BAE6FD]">by {s.team?.name}</span></h3>
                 <div className="mt-1 flex flex-wrap gap-3 text-xs">
-                  {s.github_url && <a href={s.github_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#FDE68A] hover:underline">GitHub <ExternalLink className="h-3 w-3" /></a>}
-                  {s.demo_video_url && <a href={s.demo_video_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#F5D061] hover:underline">Demo <ExternalLink className="h-3 w-3" /></a>}
-                  {s.files.map((f) => <a key={f.id} href={`/api/files/${f.id}`} className="inline-flex items-center gap-1 text-[#E2E8F0] hover:underline"><Download className="h-3 w-3" /> {f.original_name}</a>)}
+                  {s.github_url && <a href={s.github_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#7DD3FC] hover:underline">GitHub <ExternalLink className="h-3 w-3" /></a>}
+                  {s.demo_video_url && <a href={s.demo_video_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#38BDF8] hover:underline">Demo <ExternalLink className="h-3 w-3" /></a>}
+                  {s.files.map((f) => <a key={f.id} href={`/api/files/${f.id}`} className="inline-flex items-center gap-1 text-[#F0F9FF] hover:underline"><Download className="h-3 w-3" /> {f.original_name}</a>)}
                 </div>
               </div>
-              <span className="badge-mono rounded-full border border-[#E5C158]/40 bg-[#E5C158]/15 px-2.5 py-0.5 text-[#E2E8F0]">{s.status.replace('_', ' ')}</span>
+              <span className="badge-mono rounded-full border border-[#0EA5E9]/40 bg-[#0EA5E9]/15 px-2.5 py-0.5 text-[#F0F9FF]">{s.status.replace('_', ' ')}</span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2F3545]/70 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1E3A5F]/70 pt-3">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-[#94A3B8]">Assigned Judges:</span>
+                <span className="text-[#BAE6FD]">Assigned Judges:</span>
                 {s.assignedJudgeIds.map((jid) => {
                   const j = judges.find((x) => x.id === jid);
                   return (
-                    <span key={jid} className="inline-flex items-center gap-1 rounded bg-[#08090E] px-2 py-0.5 text-[#CBD5E1]">
+                    <span key={jid} className="inline-flex items-center gap-1 rounded bg-[#060B14] px-2 py-0.5 text-[#E0F2FE]">
                       {j?.full_name ?? jid}
                       <button onClick={() => act({ action: 'unassign_judge', submission_id: s.id, judge_id: jid }, 'Judge unassigned.')} className="cursor-pointer text-rose-400">×</button>
                     </span>
@@ -120,7 +120,7 @@ export function SubmissionsTab({ submissions, judges, onRefresh, flash }: Pick<A
                   const n = prompt('Internal note:', s.internal_notes);
                   if (n !== null) act({ action: 'update_notes', submission_id: s.id, internal_notes: n }, 'Note saved.');
                 }}
-                className="cursor-pointer text-xs text-[#FDE68A] hover:underline"
+                className="cursor-pointer text-xs text-[#7DD3FC] hover:underline"
               >
                 {s.internal_notes ? 'Edit Note' : 'Add Note'}
               </button>
@@ -168,32 +168,32 @@ export function JudgesTab({ judges, onRefresh, flash }: Pick<AdminJudgingProps, 
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-bold text-[#F1F5F9]">Judge Management</h2>
+      <h2 className="text-xl font-bold text-[#FFFFFF]">Judge Management</h2>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {judges.map((j) => (
           <div key={j.id} className="glass-card rounded-2xl p-5 space-y-2.5">
             <div className="flex items-start justify-between">
               <div>
-                <span className="badge-mono text-[#FDE68A]">{j.judge_code}</span>
-                <h3 className="text-base font-bold text-[#F1F5F9]">{j.full_name}</h3>
-                <p className="text-xs text-[#94A3B8]">{j.designation} · {j.organization}</p>
-                <p className="text-xs text-[#CBD5E1]">{j.email}</p>
+                <span className="badge-mono text-[#7DD3FC]">{j.judge_code}</span>
+                <h3 className="text-base font-bold text-[#FFFFFF]">{j.full_name}</h3>
+                <p className="text-xs text-[#BAE6FD]">{j.designation} · {j.organization}</p>
+                <p className="text-xs text-[#E0F2FE]">{j.email}</p>
               </div>
               <button onClick={() => remove(j.id)} className="cursor-pointer text-rose-400 hover:text-rose-300"><Trash2 className="h-4 w-4" /></button>
             </div>
             <div className="flex flex-wrap gap-1">
-              {j.expertise.map((ex) => <span key={ex} className="rounded bg-[#08090E] px-2 py-0.5 text-[10px] text-[#E2E8F0]">{ex}</span>)}
+              {j.expertise.map((ex) => <span key={ex} className="rounded bg-[#060B14] px-2 py-0.5 text-[10px] text-[#F0F9FF]">{ex}</span>)}
             </div>
-            <div className="border-t border-[#2F3545]/70 pt-2.5 text-xs font-mono text-[#94A3B8]">
-              Evaluation Progress: <strong className="text-[#F5D061]">{j.completedCount} / {j.assignedCount}</strong>
+            <div className="border-t border-[#1E3A5F]/70 pt-2.5 text-xs font-mono text-[#BAE6FD]">
+              Evaluation Progress: <strong className="text-[#38BDF8]">{j.completedCount} / {j.assignedCount}</strong>
             </div>
           </div>
         ))}
       </div>
 
       <form onSubmit={create} className="glass-card space-y-3 rounded-2xl p-5">
-        <h3 className="flex items-center gap-2 text-base font-bold text-[#F1F5F9]"><Plus className="h-4 w-4 text-[#F5D061]" /> Add New Judge</h3>
+        <h3 className="flex items-center gap-2 text-base font-bold text-[#FFFFFF]"><Plus className="h-4 w-4 text-[#38BDF8]" /> Add New Judge</h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <input required className="input-cyber" placeholder="Full Name" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
           <input required type="email" className="input-cyber" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
@@ -226,8 +226,8 @@ export function EvaluationTab({ criteria, rankings, tieBreakerPolicy, onRefresh,
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-xl font-bold text-[#F1F5F9]"><Scale className="h-5 w-5 text-[#CBD5E1]" /> Evaluation Rubric & Rankings</h2>
-        <span className={`badge-mono rounded-full border px-3 py-1 ${Math.abs(totalWeight - 100) < 0.01 ? 'border-[#F5D061]/40 text-[#F5D061]' : 'border-rose-500/40 text-rose-300'}`}>
+        <h2 className="flex items-center gap-2 text-xl font-bold text-[#FFFFFF]"><Scale className="h-5 w-5 text-[#E0F2FE]" /> Evaluation Rubric & Rankings</h2>
+        <span className={`badge-mono rounded-full border px-3 py-1 ${Math.abs(totalWeight - 100) < 0.01 ? 'border-[#38BDF8]/40 text-[#38BDF8]' : 'border-rose-500/40 text-rose-300'}`}>
           Weight Sum: {totalWeight}% (Must = 100%)
         </span>
       </div>
@@ -247,17 +247,17 @@ export function EvaluationTab({ criteria, rankings, tieBreakerPolicy, onRefresh,
           </div>
         ))}
         <div>
-          <label className="mb-1 block text-xs text-[#94A3B8]">Tie-Breaking Configuration</label>
+          <label className="mb-1 block text-xs text-[#BAE6FD]">Tie-Breaking Configuration</label>
           <input className="input-cyber text-xs" value={policy} onChange={(e) => setPolicy(e.target.value)} />
         </div>
         <button onClick={saveCriteria} className="btn-primary cursor-pointer !py-2">Save Criteria & Policy</button>
       </div>
 
       <div className="glass-card overflow-hidden rounded-2xl">
-        <div className="border-b border-[#2F3545] px-5 py-3 text-sm font-bold text-[#F1F5F9]">Computed Team Rankings (Draft — Never Auto-Published)</div>
+        <div className="border-b border-[#1E3A5F] px-5 py-3 text-sm font-bold text-[#FFFFFF]">Computed Team Rankings (Draft — Never Auto-Published)</div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#0F131D]/80 uppercase text-[#94A3B8]">
+            <thead className="bg-[#0B1322]/80 uppercase text-[#BAE6FD]">
               <tr>
                 <th className="px-4 py-3">Rank</th>
                 <th className="px-4 py-3">Team</th>
@@ -267,15 +267,15 @@ export function EvaluationTab({ criteria, rankings, tieBreakerPolicy, onRefresh,
                 <th className="px-4 py-3">Weighted Score</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#2F3545]/60">
+            <tbody className="divide-y divide-[#1E3A5F]/60">
               {rankings.map((r, i) => (
                 <tr key={r.submission_id}>
-                  <td className="px-4 py-3 font-mono font-bold text-[#FDE68A]">#{i + 1}</td>
-                  <td className="px-4 py-3 font-semibold text-[#F1F5F9]">{r.team_name}</td>
-                  <td className="px-4 py-3 text-[#CBD5E1]">{r.project_title}</td>
-                  <td className="px-4 py-3 text-[#94A3B8]">{r.category_name}</td>
+                  <td className="px-4 py-3 font-mono font-bold text-[#7DD3FC]">#{i + 1}</td>
+                  <td className="px-4 py-3 font-semibold text-[#FFFFFF]">{r.team_name}</td>
+                  <td className="px-4 py-3 text-[#E0F2FE]">{r.project_title}</td>
+                  <td className="px-4 py-3 text-[#BAE6FD]">{r.category_name}</td>
                   <td className="px-4 py-3 font-mono">{r.evaluation_count}</td>
-                  <td className="px-4 py-3 font-mono text-sm font-bold text-[#F5D061]">{r.average_score.toFixed(2)}</td>
+                  <td className="px-4 py-3 font-mono text-sm font-bold text-[#38BDF8]">{r.average_score.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
@@ -316,14 +316,14 @@ export function ResultsTab({ winners, teams, shortlistPublished, winnersPublishe
 
   return (
     <div className="space-y-6">
-      <h2 className="flex items-center gap-2 text-xl font-bold text-[#F1F5F9]"><Trophy className="h-5 w-5 text-[#F5D061]" /> Results & Publication Controls</h2>
+      <h2 className="flex items-center gap-2 text-xl font-bold text-[#FFFFFF]"><Trophy className="h-5 w-5 text-[#38BDF8]" /> Results & Publication Controls</h2>
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="glass-card flex items-center justify-between gap-4 rounded-2xl p-5">
           <div>
-            <p className="badge-mono text-[#CBD5E1]">Shortlisted Teams</p>
-            <p className="mt-1 flex items-center gap-1.5 text-sm font-bold text-[#F1F5F9]">
-              {shortlistPublished ? <><CheckCircle2 className="h-4 w-4 text-[#F5D061]" /> Live Publicly</> : <><Lock className="h-4 w-4 text-[#F5D061]" /> Hidden (Admin Only)</>}
+            <p className="badge-mono text-[#E0F2FE]">Shortlisted Teams</p>
+            <p className="mt-1 flex items-center gap-1.5 text-sm font-bold text-[#FFFFFF]">
+              {shortlistPublished ? <><CheckCircle2 className="h-4 w-4 text-[#38BDF8]" /> Live Publicly</> : <><Lock className="h-4 w-4 text-[#38BDF8]" /> Hidden (Admin Only)</>}
             </p>
           </div>
           <button onClick={() => publish('publish_shortlist', !shortlistPublished)} className={`${shortlistPublished ? 'btn-secondary' : 'btn-primary'} cursor-pointer !py-2 text-xs`}>
@@ -333,9 +333,9 @@ export function ResultsTab({ winners, teams, shortlistPublished, winnersPublishe
 
         <div className="glass-card flex items-center justify-between gap-4 rounded-2xl p-5">
           <div>
-            <p className="badge-mono text-[#F5D061]">Final Winners</p>
-            <p className="mt-1 flex items-center gap-1.5 text-sm font-bold text-[#F1F5F9]">
-              {winnersPublished ? <><CheckCircle2 className="h-4 w-4 text-[#F5D061]" /> Live Publicly</> : <><Lock className="h-4 w-4 text-[#F5D061]" /> Hidden (Admin Only)</>}
+            <p className="badge-mono text-[#38BDF8]">Final Winners</p>
+            <p className="mt-1 flex items-center gap-1.5 text-sm font-bold text-[#FFFFFF]">
+              {winnersPublished ? <><CheckCircle2 className="h-4 w-4 text-[#38BDF8]" /> Live Publicly</> : <><Lock className="h-4 w-4 text-[#38BDF8]" /> Hidden (Admin Only)</>}
             </p>
           </div>
           <button onClick={() => publish('publish_winners', !winnersPublished)} className={`${winnersPublished ? 'btn-secondary' : 'btn-primary'} cursor-pointer !py-2 text-xs`}>
@@ -350,18 +350,18 @@ export function ResultsTab({ winners, teams, shortlistPublished, winnersPublishe
           return (
             <div key={w.id} className="glass-card rounded-2xl p-5 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="badge-mono text-[#F5D061]">{w.award_title}</span>
-                <span className="font-mono text-xs text-[#FDE68A]">{w.prize_amount}</span>
+                <span className="badge-mono text-[#38BDF8]">{w.award_title}</span>
+                <span className="font-mono text-xs text-[#7DD3FC]">{w.prize_amount}</span>
               </div>
-              <h3 className="text-lg font-bold text-[#F1F5F9]">{team?.name ?? w.team_id}</h3>
-              <p className="text-xs text-[#94A3B8]">{w.project_description}</p>
+              <h3 className="text-lg font-bold text-[#FFFFFF]">{team?.name ?? w.team_id}</h3>
+              <p className="text-xs text-[#BAE6FD]">{w.project_description}</p>
             </div>
           );
         })}
       </div>
 
       <form onSubmit={upsert} className="glass-card space-y-3 rounded-2xl p-5">
-        <h3 className="text-base font-bold text-[#F1F5F9]">Assign / Update Winner Award</h3>
+        <h3 className="text-base font-bold text-[#FFFFFF]">Assign / Update Winner Award</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <select className="input-cyber" value={form.team_id} onChange={(e) => setForm({ ...form, team_id: e.target.value })}>
             {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}

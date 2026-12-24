@@ -109,29 +109,29 @@ export default function ResultsView({
       {/* Live Evaluation Window Status Banner */}
       <div className="glass-card glow-border flex flex-col items-start justify-between gap-4 rounded-2xl p-6 md:flex-row md:items-center">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E5C158]/40 bg-[#E5C158]/10 text-[#F5D061]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#0EA5E9]/40 bg-[#0EA5E9]/10 text-[#38BDF8]">
             {evaluationWindow.isOpen ? <Clock className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
           </div>
           <div>
-            <p className="badge-mono text-[#F5D061]">
+            <p className="badge-mono text-[#38BDF8]">
               {evaluationWindow.state === 'open'
                 ? `Evaluation Portal Open (${evaluationWindow.durationHours}H Live Event)`
                 : evaluationWindow.state === 'not_started'
                   ? 'Evaluation Portal Locked — Opens on Event Start Date'
                   : 'Evaluation Window Ended'}
             </p>
-            <p className="mt-1 text-sm text-[#E2E8F0]">{evaluationWindow.message}</p>
-            <p className="mt-1 font-mono text-xs text-[#94A3B8]">
+            <p className="mt-1 text-sm text-[#F0F9FF]">{evaluationWindow.message}</p>
+            <p className="mt-1 font-mono text-xs text-[#BAE6FD]">
               Window: {startFormatted} → {endFormatted} ({timezone})
             </p>
           </div>
         </div>
         {evaluationWindow.state !== 'ended' && (
-          <div className="rounded-xl border border-[#E5C158]/35 bg-[#08090E]/80 px-4 py-2.5 text-center">
-            <p className="badge-mono text-[#CBD5E1]">
+          <div className="rounded-xl border border-[#0EA5E9]/35 bg-[#060B14]/80 px-4 py-2.5 text-center">
+            <p className="badge-mono text-[#E0F2FE]">
               {evaluationWindow.state === 'not_started' ? 'Opens In' : 'Closes In'}
             </p>
-            <p className="mt-0.5 font-mono text-lg font-bold tabular-nums text-[#FDE68A]">
+            <p className="mt-0.5 font-mono text-lg font-bold tabular-nums text-[#7DD3FC]">
               {countdownText || '—'}
             </p>
           </div>
@@ -141,17 +141,17 @@ export default function ResultsView({
       {/* Winners Podium */}
       <section>
         <div className="mb-6 flex items-center gap-2.5">
-          <Trophy className="h-6 w-6 text-[#F5D061]" />
-          <h2 className="text-2xl font-bold text-[#F1F5F9] sm:text-3xl">Winners Showcase</h2>
+          <Trophy className="h-6 w-6 text-[#38BDF8]" />
+          <h2 className="text-2xl font-bold text-[#FFFFFF] sm:text-3xl">Winners Showcase</h2>
         </div>
 
         {!winnersPublished ? (
           <div className="glass-card flex flex-col items-center justify-center gap-3 rounded-2xl p-12 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#2F3545] bg-[#0F131D] text-[#E5C158]">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#1E3A5F] bg-[#0B1322] text-[#0EA5E9]">
               <Lock className="h-6 w-6" />
             </div>
-            <h3 className="text-xl font-bold text-[#F1F5F9]">Final Winners Not Published Yet</h3>
-            <p className="max-w-lg text-sm text-[#94A3B8]">
+            <h3 className="text-xl font-bold text-[#FFFFFF]">Final Winners Not Published Yet</h3>
+            <p className="max-w-lg text-sm text-[#BAE6FD]">
               Final evaluation results require explicit administrator authorization before being published here.
               Check back after the judging and valedictory ceremony!
             </p>
@@ -161,18 +161,18 @@ export default function ResultsView({
             <div className="grid items-end gap-6 lg:grid-cols-3">
               {/* 2nd Prize */}
               {second && (
-                <div className="glass-card order-2 rounded-2xl border-[#CBD5E1]/45 p-6 lg:order-1">
+                <div className="glass-card order-2 rounded-2xl border-[#E0F2FE]/45 p-6 lg:order-1">
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="badge-mono inline-flex items-center gap-1 text-[#FDE68A]">
+                    <span className="badge-mono inline-flex items-center gap-1 text-[#7DD3FC]">
                       <Medal className="h-4 w-4" /> Second Prize
                     </span>
-                    <span className="font-mono text-sm font-bold text-[#F1F5F9]">{second.prize_amount}</span>
+                    <span className="font-mono text-sm font-bold text-[#FFFFFF]">{second.prize_amount}</span>
                   </div>
-                  <h3 className="text-xl font-bold text-[#F1F5F9]">{second.team_name}</h3>
-                  <p className="text-xs text-[#94A3B8]">{second.college}</p>
-                  <p className="mt-3 text-sm font-semibold text-[#E2E8F0]">{second.project_title}</p>
-                  <p className="mt-2 text-xs leading-relaxed text-[#94A3B8]">{second.project_description}</p>
-                  <p className="mt-3 font-mono text-[11px] text-[#64748B]">
+                  <h3 className="text-xl font-bold text-[#FFFFFF]">{second.team_name}</h3>
+                  <p className="text-xs text-[#BAE6FD]">{second.college}</p>
+                  <p className="mt-3 text-sm font-semibold text-[#F0F9FF]">{second.project_title}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-[#BAE6FD]">{second.project_description}</p>
+                  <p className="mt-3 font-mono text-[11px] text-[#7DD3FC]">
                     Team: {second.team_members.join(', ')}
                   </p>
                 </div>
@@ -182,16 +182,16 @@ export default function ResultsView({
               {first && (
                 <div className="glass-card glow-border order-1 rounded-2xl p-7 lg:order-2 lg:-translate-y-4">
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="badge-mono inline-flex items-center gap-1 text-[#F5D061]">
+                    <span className="badge-mono inline-flex items-center gap-1 text-[#38BDF8]">
                       <Trophy className="h-4 w-4" /> First Prize
                     </span>
-                    <span className="font-mono text-base font-bold text-[#F5D061]">{first.prize_amount}</span>
+                    <span className="font-mono text-base font-bold text-[#38BDF8]">{first.prize_amount}</span>
                   </div>
                   <h3 className="text-gradient-brand text-2xl font-bold">{first.team_name}</h3>
-                  <p className="text-xs text-[#CBD5E1]">{first.college}</p>
-                  <p className="mt-3 text-base font-semibold text-[#FDE68A]">{first.project_title}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-[#CBD5E1]">{first.project_description}</p>
-                  <p className="mt-4 font-mono text-[11px] text-[#94A3B8]">
+                  <p className="text-xs text-[#E0F2FE]">{first.college}</p>
+                  <p className="mt-3 text-base font-semibold text-[#7DD3FC]">{first.project_title}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[#E0F2FE]">{first.project_description}</p>
+                  <p className="mt-4 font-mono text-[11px] text-[#BAE6FD]">
                     Team: {first.team_members.join(', ')}
                   </p>
                 </div>
@@ -199,18 +199,18 @@ export default function ResultsView({
 
               {/* 3rd Prize */}
               {third && (
-                <div className="glass-card order-3 rounded-2xl border-[#D4AF37]/45 p-6">
+                <div className="glass-card order-3 rounded-2xl border-[#0284C7]/45 p-6">
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="badge-mono inline-flex items-center gap-1 text-[#E2E8F0]">
+                    <span className="badge-mono inline-flex items-center gap-1 text-[#F0F9FF]">
                       <Award className="h-4 w-4" /> Third Prize
                     </span>
-                    <span className="font-mono text-sm font-bold text-[#F1F5F9]">{third.prize_amount}</span>
+                    <span className="font-mono text-sm font-bold text-[#FFFFFF]">{third.prize_amount}</span>
                   </div>
-                  <h3 className="text-xl font-bold text-[#F1F5F9]">{third.team_name}</h3>
-                  <p className="text-xs text-[#94A3B8]">{third.college}</p>
-                  <p className="mt-3 text-sm font-semibold text-[#FDE68A]">{third.project_title}</p>
-                  <p className="mt-2 text-xs leading-relaxed text-[#94A3B8]">{third.project_description}</p>
-                  <p className="mt-3 font-mono text-[11px] text-[#64748B]">
+                  <h3 className="text-xl font-bold text-[#FFFFFF]">{third.team_name}</h3>
+                  <p className="text-xs text-[#BAE6FD]">{third.college}</p>
+                  <p className="mt-3 text-sm font-semibold text-[#7DD3FC]">{third.project_title}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-[#BAE6FD]">{third.project_description}</p>
+                  <p className="mt-3 font-mono text-[11px] text-[#7DD3FC]">
                     Team: {third.team_members.join(', ')}
                   </p>
                 </div>
@@ -222,16 +222,16 @@ export default function ResultsView({
                 {specials.map((s) => (
                   <div key={s.id} className="glass-card rounded-2xl p-5">
                     <div className="mb-2 flex items-center justify-between">
-                      <span className="badge-mono inline-flex items-center gap-1 text-[#F5D061]">
+                      <span className="badge-mono inline-flex items-center gap-1 text-[#38BDF8]">
                         <Sparkles className="h-3.5 w-3.5" /> {s.award_title}
                       </span>
-                      <span className="font-mono text-xs font-bold text-[#F5D061]">{s.prize_amount}</span>
+                      <span className="font-mono text-xs font-bold text-[#38BDF8]">{s.prize_amount}</span>
                     </div>
-                    <h4 className="text-lg font-bold text-[#F1F5F9]">
-                      {s.team_name} <span className="text-xs font-normal text-[#94A3B8]">· {s.college}</span>
+                    <h4 className="text-lg font-bold text-[#FFFFFF]">
+                      {s.team_name} <span className="text-xs font-normal text-[#BAE6FD]">· {s.college}</span>
                     </h4>
-                    <p className="mt-1 text-sm font-medium text-[#FDE68A]">{s.project_title}</p>
-                    <p className="mt-1.5 text-xs text-[#94A3B8]">{s.project_description}</p>
+                    <p className="mt-1 text-sm font-medium text-[#7DD3FC]">{s.project_title}</p>
+                    <p className="mt-1.5 text-xs text-[#BAE6FD]">{s.project_description}</p>
                   </div>
                 ))}
               </div>
@@ -243,11 +243,11 @@ export default function ResultsView({
       {/* Shortlisted Teams */}
       <section>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-2xl font-bold text-[#F1F5F9]">Shortlisted Teams</h2>
+          <h2 className="text-2xl font-bold text-[#FFFFFF]">Shortlisted Teams</h2>
           {shortlistPublished && (
             <div className="flex flex-wrap gap-2">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7DD3FC]" />
                 <input
                   type="text"
                   value={search}
@@ -272,17 +272,17 @@ export default function ResultsView({
 
         {!shortlistPublished ? (
           <div className="glass-card flex flex-col items-center gap-2.5 rounded-2xl p-10 text-center">
-            <Lock className="h-5 w-5 text-[#CBD5E1]" />
-            <p className="font-semibold text-[#F1F5F9]">Preliminary Shortlist Under Review</p>
-            <p className="max-w-md text-xs text-[#94A3B8]">
-              Shortlisted teams will appear here once approved and published by the Tech Titans Association administrators.
+            <Lock className="h-5 w-5 text-[#E0F2FE]" />
+            <p className="font-semibold text-[#FFFFFF]">Preliminary Shortlist Under Review</p>
+            <p className="max-w-md text-xs text-[#BAE6FD]">
+              Shortlisted teams will appear here once approved and published by the event administrators.
             </p>
           </div>
         ) : (
           <div className="glass-card overflow-hidden rounded-2xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[#2F3545] bg-[#0F131D]/80 text-xs uppercase text-[#94A3B8]">
+                <thead className="border-b border-[#1E3A5F] bg-[#0B1322]/80 text-xs uppercase text-[#BAE6FD]">
                   <tr>
                     <th className="px-4 py-3 font-mono">Team ID</th>
                     <th className="px-4 py-3">Team Name</th>
@@ -292,16 +292,16 @@ export default function ResultsView({
                     <th className="px-4 py-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#2F3545]/60">
+                <tbody className="divide-y divide-[#1E3A5F]/60">
                   {filteredShortlist.map((row) => (
-                    <tr key={row.id} className="hover:bg-[#161B29]/50">
-                      <td className="px-4 py-3 font-mono text-xs text-[#FDE68A]">{row.team_code}</td>
-                      <td className="px-4 py-3 font-semibold text-[#F1F5F9]">{row.team_name}</td>
-                      <td className="px-4 py-3 text-[#CBD5E1]">{row.college}</td>
-                      <td className="px-4 py-3 text-[#CBD5E1]">{row.project_title}</td>
-                      <td className="px-4 py-3 text-xs text-[#94A3B8]">{row.category_name}</td>
+                    <tr key={row.id} className="hover:bg-[#0F1B2E]/50">
+                      <td className="px-4 py-3 font-mono text-xs text-[#7DD3FC]">{row.team_code}</td>
+                      <td className="px-4 py-3 font-semibold text-[#FFFFFF]">{row.team_name}</td>
+                      <td className="px-4 py-3 text-[#E0F2FE]">{row.college}</td>
+                      <td className="px-4 py-3 text-[#E0F2FE]">{row.project_title}</td>
+                      <td className="px-4 py-3 text-xs text-[#BAE6FD]">{row.category_name}</td>
                       <td className="px-4 py-3">
-                        <span className="badge-mono rounded-full border border-[#F5D061]/40 bg-[#F5D061]/10 px-2.5 py-0.5 text-[#F5D061]">
+                        <span className="badge-mono rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-2.5 py-0.5 text-[#38BDF8]">
                           {row.status}
                         </span>
                       </td>
@@ -309,7 +309,7 @@ export default function ResultsView({
                   ))}
                   {filteredShortlist.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-4 py-8 text-center text-[#94A3B8]">
+                      <td colSpan={6} className="px-4 py-8 text-center text-[#BAE6FD]">
                         No shortlisted teams match your filter.
                       </td>
                     </tr>

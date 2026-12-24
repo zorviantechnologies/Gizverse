@@ -62,17 +62,17 @@ export default function SelectProblemButton({
       <button
         onClick={handleSelect}
         disabled={loading}
-        className={`${selected ? 'btn-secondary border-[#F5D061]/60 text-[#F5D061]' : 'btn-primary'} cursor-pointer`}
+        className={`${selected ? 'btn-secondary border-[#38BDF8]/60 text-[#38BDF8]' : 'btn-primary'} cursor-pointer`}
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : selected ? (
-          <CheckCircle2 className="h-4 w-4 text-[#F5D061]" />
+          <CheckCircle2 className="h-4 w-4 text-[#38BDF8]" />
         ) : null}
         {selected ? 'Selected as Active Track' : 'Select Problem for My Team'}
       </button>
       {message && (
-        <p className={`text-xs ${message.type === 'ok' ? 'text-[#F5D061]' : 'text-rose-400'}`}>
+        <p className={`text-xs ${message.type === 'ok' ? 'text-[#38BDF8]' : 'text-rose-400'}`}>
           {message.text}
         </p>
       )}

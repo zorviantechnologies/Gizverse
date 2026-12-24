@@ -1,44 +1,37 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import CyberGlobe from '@/components/CyberGlobe';
 import CountdownTimer from '@/components/CountdownTimer';
-import { getPublicStats, getStore } from '@/lib/store';
+import { getStore } from '@/lib/store';
 
 const db = getStore();
 const settings = db.event_settings;
-const stats = getPublicStats(db);
 
 const highlights = [
-  { title: 'Innovation', desc: 'Tackle frontier tracks spanning AI, Cybersecurity, IoT, AgriTech, Healthcare, and Sustainability.', accent: '#E5C158', icon: '⚡' },
-  { title: 'Team Collaboration', desc: 'Build cross-departmental teams of 2–4 minds and ship real prototypes in a focused 8-hour sprint.', accent: '#D4AF37', icon: '🤝' },
-  { title: 'Technical Excellence', desc: 'Clean engineering, scalable architecture, security hygiene, and verifiable live demos rewarded by experts.', accent: '#F5D061', icon: '🧠' },
-  { title: 'Industry Mentorship', desc: 'Two structured mentoring checkpoints with senior architects, AI scientists, and alumni founders.', accent: '#FDE68A', icon: '🎯' },
-  { title: 'Exciting Prizes', desc: `Compete for ${settings.prize_pool_label} in cash awards, special recognition tracks, trophies, and swags.`, accent: '#F59E0B', icon: '🏆' },
-  { title: 'Real-World Impact', desc: 'Solve authentic civic, campus, healthcare, and sustainability problems designed for actual deployment.', accent: '#EC4899', icon: '🌍' },
+  { title: 'Innovation', desc: 'Tackle frontier tracks spanning AI, Cybersecurity, IoT, AgriTech, Healthcare, and Sustainability.', accent: '#38BDF8', icon: '⚡' },
+  { title: 'Team Collaboration', desc: 'Build cross-departmental teams of 2–4 minds and ship real prototypes in a focused 8-hour sprint.', accent: '#7DD3FC', icon: '🤝' },
+  { title: 'Technical Excellence', desc: 'Clean engineering, scalable architecture, security hygiene, and verifiable live demos rewarded by experts.', accent: '#0EA5E9', icon: '🧠' },
+  { title: 'Industry Mentorship', desc: 'Two structured mentoring checkpoints with senior architects, AI scientists, and alumni founders.', accent: '#BAE6FD', icon: '🎯' },
+  { title: 'Exciting Prizes', desc: `Compete for ${settings.prize_pool_label} in cash awards, special recognition tracks, trophies, and swags.`, accent: '#38BDF8', icon: '🏆' },
+  { title: 'Real-World Impact', desc: 'Solve authentic civic, campus, healthcare, and sustainability problems designed for actual deployment.', accent: '#7DD3FC', icon: '🌍' },
 ];
 ---
 
 <BaseLayout>
   <!-- Hero Banner -->
   <section class="relative overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20">
-    <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-      <div class="space-y-6 lg:col-span-7">
-        <div class="inline-flex items-center gap-2 rounded-full border border-[#E5C158]/40 bg-[#161B29]/80 px-4 py-1.5 backdrop-blur">
-          <span class="h-2 w-2 rounded-full bg-[#F5D061] shadow-[0_0_10px_#F5D061]"></span>
-          <span class="badge-mono text-[#CBD5E1]">{settings.association_name} · {settings.college_name.split(' ').slice(0, 3).join(' ')}</span>
-        </div>
-
+    <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+      <div class="space-y-6">
         <h1 class="text-gradient-brand text-5xl font-bold leading-[1.06] tracking-tight sm:text-6xl lg:text-7xl">
           {settings.event_title}
         </h1>
-        <p class="font-display text-xl font-medium text-[#FDE68A] sm:text-2xl">
+        <p class="font-display text-xl font-medium text-[#7DD3FC] sm:text-2xl">
           {settings.hero_subheading}
         </p>
-        <p class="max-w-xl text-base leading-relaxed text-[#94A3B8] sm:text-lg">
+        <p class="mx-auto max-w-2xl text-xs leading-relaxed text-[#E0F2FE] sm:text-sm">
           {settings.hero_description}
         </p>
 
-        <div class="flex flex-wrap gap-3.5 pt-2">
+        <div class="flex flex-wrap justify-center gap-3.5 pt-2">
           <a href="/register" class="btn-primary px-7 py-3.5 text-base">
             Register Now
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -47,16 +40,6 @@ const highlights = [
             Explore Challenges
           </a>
         </div>
-
-        <div class="flex flex-wrap items-center gap-6 pt-4 text-xs text-[#94A3B8]">
-          <span class="font-mono"><strong class="text-[#FDE68A]">Round 1:</strong> Online Idea Screening</span>
-          <span class="font-mono"><strong class="text-[#FDE68A]">Round 2:</strong> 8H Offline Finale</span>
-          <span class="font-mono"><strong class="text-[#E2E8F0]">Team Size:</strong> {settings.min_team_size}–{settings.max_team_size} Members</span>
-        </div>
-      </div>
-
-      <div class="lg:col-span-5">
-        <CyberGlobe client:load />
       </div>
     </div>
   </section>
@@ -73,58 +56,32 @@ const highlights = [
     </div>
   </section>
 
-  <!-- Dynamic Event Statistics -->
-  <section class="px-4 pb-20 sm:px-6 lg:px-8">
-    <div class="mx-auto grid max-w-7xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="glass-card glass-card-hover rounded-2xl p-6">
-        <p class="badge-mono text-[#CBD5E1]">Registered Participants</p>
-        <p class="mt-2 font-display text-4xl font-bold tabular-nums text-[#F1F5F9]">{stats.participants}</p>
-        <p class="mt-1 text-xs text-[#94A3B8]">Live database count</p>
-      </div>
-      <div class="glass-card glass-card-hover rounded-2xl p-6">
-        <p class="badge-mono text-[#E2E8F0]">Registered Teams</p>
-        <p class="mt-2 font-display text-4xl font-bold tabular-nums text-[#F1F5F9]">{stats.teams}</p>
-        <p class="mt-1 text-xs text-[#94A3B8]">Across partner colleges</p>
-      </div>
-      <div class="glass-card glass-card-hover rounded-2xl p-6">
-        <p class="badge-mono text-[#F5D061]">Problem Categories</p>
-        <p class="mt-2 font-display text-4xl font-bold tabular-nums text-[#F1F5F9]">{stats.categories}</p>
-        <p class="mt-1 text-xs text-[#94A3B8]">{stats.problems} active challenges</p>
-      </div>
-      <div class="glass-card glass-card-hover rounded-2xl p-6">
-        <p class="badge-mono text-[#F5D061]">Available Prize Pool</p>
-        <p class="mt-2 font-display text-4xl font-bold text-[#F1F5F9]">{stats.prizePool}</p>
-        <p class="mt-1 text-xs text-[#94A3B8]">Cash prizes & special awards</p>
-      </div>
-    </div>
-  </section>
-
   <!-- About Preview -->
   <section class="px-4 pb-20 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-7xl">
       <div class="glass-card glow-border grid gap-8 rounded-3xl p-8 md:grid-cols-12 md:p-12">
         <div class="space-y-4 md:col-span-7">
-          <span class="badge-mono text-[#E5C158]">About {settings.event_title}</span>
-          <h2 class="text-3xl font-bold text-[#F1F5F9] sm:text-4xl">
+          <span class="badge-mono text-[#38BDF8]">About {settings.event_title}</span>
+          <h2 class="text-3xl font-bold text-white sm:text-4xl">
             Where Campus Talent Meets National-Scale Engineering
           </h2>
-          <p class="text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
-            Organized by the <strong>{settings.association_name}</strong> under the {settings.department_name}, {settings.event_title} unites student builders, designers, and researchers for a rigorous two-stage hackathon. Move from bold concept to verified working prototype mentored by industry practitioners.
+          <p class="text-sm leading-relaxed text-[#E0F2FE] sm:text-base">
+            Organized by the <strong class="text-white">{settings.department_name}</strong> at {settings.college_name}, {settings.event_title} unites student builders, designers, and researchers for a rigorous two-stage hackathon. Move from bold concept to verified working prototype mentored by industry practitioners.
           </p>
           <div class="pt-2">
             <a href="/about" class="btn-secondary">Learn More About Rules & Format</a>
           </div>
         </div>
         <div class="grid gap-3 md:col-span-5">
-          <div class="rounded-xl border border-[#2F3545] bg-[#08090E]/70 p-4">
-            <p class="badge-mono text-[#FDE68A]">Stage 01 · Online</p>
-            <p class="mt-1 text-sm font-semibold text-[#F1F5F9]">Abstract & Architecture Screening</p>
-            <p class="mt-1 text-xs text-[#94A3B8]">Submit your pitch deck, proposed solution, and technical roadmap through the Participant Dashboard.</p>
+          <div class="rounded-xl border border-[#1E3A5F] bg-[#060B14]/75 p-4">
+            <p class="badge-mono text-[#7DD3FC]">Stage 01 · Online</p>
+            <p class="mt-1 text-sm font-semibold text-white">Abstract & Architecture Screening</p>
+            <p class="mt-1 text-xs text-[#BAE6FD]">Submit your pitch deck, proposed solution, and technical roadmap through the Participant Dashboard.</p>
           </div>
-          <div class="rounded-xl border border-[#2F3545] bg-[#08090E]/70 p-4">
-            <p class="badge-mono text-[#F5D061]">Stage 02 · Offline</p>
-            <p class="mt-1 text-sm font-semibold text-[#F1F5F9]">8-Hour Build Sprint & Jury Pitch</p>
-            <p class="mt-1 text-xs text-[#94A3B8]">Check in with your signed QR pass, collaborate in assigned labs, and demo live before our jury panel.</p>
+          <div class="rounded-xl border border-[#1E3A5F] bg-[#060B14]/75 p-4">
+            <p class="badge-mono text-[#38BDF8]">Stage 02 · Offline</p>
+            <p class="mt-1 text-sm font-semibold text-white">8-Hour Build Sprint & Jury Pitch</p>
+            <p class="mt-1 text-xs text-[#BAE6FD]">Check in with your signed QR pass, collaborate in assigned labs, and demo live before our jury panel.</p>
           </div>
         </div>
       </div>
@@ -135,20 +92,20 @@ const highlights = [
   <section class="px-4 pb-20 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-7xl">
       <div class="mb-10 text-center">
-        <span class="badge-mono text-[#CBD5E1]">Why Participate</span>
-        <h2 class="mt-2 text-3xl font-bold text-[#F1F5F9] sm:text-4xl">Event Highlights</h2>
+        <span class="badge-mono text-[#7DD3FC]">Why Participate</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">Event Highlights</h2>
       </div>
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {highlights.map((h) => (
           <div class="glass-card glass-card-hover rounded-2xl p-6">
             <div
-              class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 text-xl"
-              style={`background:${h.accent}20;`}
+              class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 text-xl"
+              style={`background:${h.accent}22;`}
             >
               {h.icon}
             </div>
-            <h3 class="text-lg font-bold text-[#F1F5F9]">{h.title}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[#94A3B8]">{h.desc}</p>
+            <h3 class="text-lg font-bold text-white">{h.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[#E0F2FE]">{h.desc}</p>
           </div>
         ))}
       </div>
@@ -159,12 +116,12 @@ const highlights = [
   <section class="px-4 pb-8 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-5xl">
       <div class="glass-card relative overflow-hidden rounded-3xl p-10 text-center sm:p-14">
-        <div class="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-[#E5C158]/25 blur-[90px]"></div>
-        <div class="pointer-events-none absolute -bottom-20 -right-20 h-64 w-64 rounded-full bg-[#CBD5E1]/25 blur-[90px]"></div>
+        <div class="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-[#38BDF8]/25 blur-[90px]"></div>
+        <div class="pointer-events-none absolute -bottom-20 -right-20 h-64 w-64 rounded-full bg-white/15 blur-[90px]"></div>
         <div class="relative z-10 space-y-5">
-          <span class="badge-mono text-[#F5D061]">{settings.event_tagline}</span>
+          <span class="badge-mono text-[#7DD3FC]">{settings.event_tagline}</span>
           <h2 class="text-gradient-brand text-3xl font-bold sm:text-5xl">Ready to Build the Future?</h2>
-          <p class="mx-auto max-w-xl text-sm text-[#CBD5E1] sm:text-base">
+          <p class="mx-auto max-w-xl text-sm text-[#E0F2FE] sm:text-base">
             Assemble your dream team, pick a high-impact problem statement, and claim your spot in {settings.event_title}.
           </p>
           <div class="flex flex-wrap items-center justify-center gap-3 pt-2">

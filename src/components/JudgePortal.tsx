@@ -143,7 +143,7 @@ export default function JudgePortal() {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#CBD5E1]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#E0F2FE]" />
       </div>
     );
   }
@@ -152,13 +152,13 @@ export default function JudgePortal() {
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div className="glass-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CBD5E1]/20 text-[#FDE68A]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E0F2FE]/20 text-[#7DD3FC]">
             <Scale className="h-6 w-6" />
           </div>
           <div>
-            <p className="badge-mono text-[#CBD5E1]">Judge Evaluation Portal</p>
-            <h1 className="text-xl font-bold text-[#F1F5F9]">{judge?.full_name ?? 'Evaluation Console'}</h1>
-            <p className="text-xs text-[#94A3B8]">
+            <p className="badge-mono text-[#E0F2FE]">Judge Evaluation Portal</p>
+            <h1 className="text-xl font-bold text-[#FFFFFF]">{judge?.full_name ?? 'Evaluation Console'}</h1>
+            <p className="text-xs text-[#BAE6FD]">
               {judge ? `${judge.designation} · ${judge.organization}` : 'Viewing assigned submissions only'}
             </p>
           </div>
@@ -169,34 +169,34 @@ export default function JudgePortal() {
       </div>
 
       {toast && (
-        <div className={`rounded-xl border px-4 py-3 text-sm ${toast.type === 'ok' ? 'border-[#F5D061]/40 bg-[#F5D061]/10 text-[#F5D061]' : 'border-rose-500/40 bg-rose-500/10 text-rose-300'}`}>
+        <div className={`rounded-xl border px-4 py-3 text-sm ${toast.type === 'ok' ? 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]' : 'border-rose-500/40 bg-rose-500/10 text-rose-300'}`}>
           {toast.text}
         </div>
       )}
 
       {announcements.length > 0 && (
-        <div className="glass-card rounded-2xl border-[#E5C158]/35 p-4 text-xs text-[#CBD5E1]">
-          <strong className="badge-mono text-[#F5D061]">Notice:</strong> {announcements[0].title} — {announcements[0].body}
+        <div className="glass-card rounded-2xl border-[#0EA5E9]/35 p-4 text-xs text-[#E0F2FE]">
+          <strong className="badge-mono text-[#38BDF8]">Notice:</strong> {announcements[0].title} — {announcements[0].body}
         </div>
       )}
 
       {evalWindow && (
-        <div className={`glass-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 ${evalWindow.isOpen ? 'border-[#E5C158]/50' : 'border-[#3A4154]'}`}>
+        <div className={`glass-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 ${evalWindow.isOpen ? 'border-[#0EA5E9]/50' : 'border-[#3A4154]'}`}>
           <div className="flex items-start gap-3">
-            {evalWindow.isOpen ? <Clock className="mt-0.5 h-5 w-5 text-[#F5D061]" /> : <Lock className="mt-0.5 h-5 w-5 text-[#CBD5E1]" />}
+            {evalWindow.isOpen ? <Clock className="mt-0.5 h-5 w-5 text-[#38BDF8]" /> : <Lock className="mt-0.5 h-5 w-5 text-[#E0F2FE]" />}
             <div>
-              <p className="badge-mono text-[#F5D061]">
+              <p className="badge-mono text-[#38BDF8]">
                 {evalWindow.state === 'open'
                   ? `Evaluation Live (${evalWindow.durationHours}H Event Window)`
                   : evalWindow.state === 'not_started'
                     ? 'Evaluation Locked Until Event Start Date'
                     : 'Evaluation Window Ended'}
               </p>
-              <p className="mt-0.5 text-xs text-[#CBD5E1]">{evalWindow.message}</p>
+              <p className="mt-0.5 text-xs text-[#E0F2FE]">{evalWindow.message}</p>
             </div>
           </div>
           {evalWindow.state !== 'ended' && (
-            <span className="rounded-lg border border-[#E5C158]/40 bg-[#08090E]/80 px-3 py-1.5 font-mono text-sm font-bold text-[#FDE68A]">
+            <span className="rounded-lg border border-[#0EA5E9]/40 bg-[#060B14]/80 px-3 py-1.5 font-mono text-sm font-bold text-[#7DD3FC]">
               {evalWindow.state === 'not_started' ? 'Opens in: ' : 'Closes in: '}
               {remainingText || '—'}
             </span>
@@ -206,13 +206,13 @@ export default function JudgePortal() {
 
       {evalWindow && !evalWindow.isOpen && assignments.length === 0 ? (
         <div className="glass-card flex flex-col items-center gap-3 rounded-2xl p-12 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E5C158]/40 bg-[#E5C158]/10 text-[#F5D061]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#0EA5E9]/40 bg-[#0EA5E9]/10 text-[#38BDF8]">
             <Lock className="h-6 w-6" />
           </div>
-          <h2 className="text-xl font-bold text-[#F1F5F9]">
+          <h2 className="text-xl font-bold text-[#FFFFFF]">
             {evalWindow.state === 'not_started' ? 'Evaluation Portal Opens on Event Start Date' : 'Evaluation Portal Has Closed'}
           </h2>
-          <p className="max-w-lg text-sm text-[#CBD5E1]">
+          <p className="max-w-lg text-sm text-[#E0F2FE]">
             Assigned submissions and rubric scoring are strictly accessible during the live {evalWindow.durationHours}-hour hackathon event window ({new Date(evalWindow.startIso).toLocaleString('en-IN')} – {new Date(evalWindow.endIso).toLocaleString('en-IN')}).
           </p>
         </div>
@@ -220,9 +220,9 @@ export default function JudgePortal() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Assigned Submissions List */}
         <div className="space-y-3 lg:col-span-4">
-          <h2 className="badge-mono text-[#94A3B8]">Assigned Submissions ({assignments.length})</h2>
+          <h2 className="badge-mono text-[#BAE6FD]">Assigned Submissions ({assignments.length})</h2>
           {assignments.length === 0 ? (
-            <div className="glass-card rounded-2xl p-6 text-sm text-[#94A3B8]">
+            <div className="glass-card rounded-2xl p-6 text-sm text-[#BAE6FD]">
               No submissions are assigned to your judge account yet.
             </div>
           ) : (
@@ -231,23 +231,23 @@ export default function JudgePortal() {
                 key={item.id}
                 onClick={() => selectItem(item)}
                 className={`glass-card w-full cursor-pointer rounded-xl p-4 text-left transition ${
-                  activeId === item.id ? 'border-[#E5C158] ring-1 ring-[#E5C158]/50' : ''
+                  activeId === item.id ? 'border-[#0EA5E9] ring-1 ring-[#0EA5E9]/50' : ''
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="badge-mono text-[#FDE68A]">{item.team_code}</span>
+                  <span className="badge-mono text-[#7DD3FC]">{item.team_code}</span>
                   {item.evaluation?.status === 'finalized' ? (
-                    <span className="badge-mono inline-flex items-center gap-1 text-[#F5D061]">
+                    <span className="badge-mono inline-flex items-center gap-1 text-[#38BDF8]">
                       <CheckCircle2 className="h-3 w-3" /> {item.evaluation.weighted_total}%
                     </span>
                   ) : item.evaluation ? (
-                    <span className="badge-mono text-[#F5D061]">Draft ({item.evaluation.weighted_total}%)</span>
+                    <span className="badge-mono text-[#38BDF8]">Draft ({item.evaluation.weighted_total}%)</span>
                   ) : (
-                    <span className="badge-mono text-[#94A3B8]">Pending</span>
+                    <span className="badge-mono text-[#BAE6FD]">Pending</span>
                   )}
                 </div>
-                <p className="mt-1 font-bold text-[#F1F5F9]">{item.project_title}</p>
-                <p className="text-xs text-[#94A3B8]">{item.team_name} · {item.category_name}</p>
+                <p className="mt-1 font-bold text-[#FFFFFF]">{item.project_title}</p>
+                <p className="text-xs text-[#BAE6FD]">{item.team_name} · {item.category_name}</p>
               </button>
             ))
           )}
@@ -259,34 +259,34 @@ export default function JudgePortal() {
             <div className="glass-card space-y-6 rounded-2xl p-6">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="badge-mono text-[#E2E8F0]">{active.problem_code} · {active.category_name}</span>
+                  <span className="badge-mono text-[#F0F9FF]">{active.problem_code} · {active.category_name}</span>
                   {active.evaluation?.status === 'finalized' && (
-                    <span className="badge-mono inline-flex items-center gap-1 rounded-full border border-[#F5D061]/40 bg-[#F5D061]/10 px-2.5 py-0.5 text-[#F5D061]">
+                    <span className="badge-mono inline-flex items-center gap-1 rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-2.5 py-0.5 text-[#38BDF8]">
                       <Lock className="h-3 w-3" /> Finalized
                     </span>
                   )}
                 </div>
-                <h2 className="mt-1 text-2xl font-bold text-[#F1F5F9]">{active.project_title}</h2>
-                <p className="text-xs text-[#94A3B8]">{active.team_name} ({active.college})</p>
+                <h2 className="mt-1 text-2xl font-bold text-[#FFFFFF]">{active.project_title}</h2>
+                <p className="text-xs text-[#BAE6FD]">{active.team_name} ({active.college})</p>
               </div>
 
-              <div className="grid gap-3 rounded-xl border border-[#2F3545] bg-[#08090E]/70 p-4 text-sm text-[#CBD5E1]">
-                <div><strong className="badge-mono text-[#94A3B8]">Abstract</strong><p className="mt-1">{active.abstract}</p></div>
-                <div><strong className="badge-mono text-[#94A3B8]">Proposed Solution</strong><p className="mt-1">{active.proposed_solution}</p></div>
-                <div><strong className="badge-mono text-[#94A3B8]">Tech Stack</strong><p className="mt-1 font-mono text-xs text-[#FDE68A]">{active.tech_stack}</p></div>
+              <div className="grid gap-3 rounded-xl border border-[#1E3A5F] bg-[#060B14]/70 p-4 text-sm text-[#E0F2FE]">
+                <div><strong className="badge-mono text-[#BAE6FD]">Abstract</strong><p className="mt-1">{active.abstract}</p></div>
+                <div><strong className="badge-mono text-[#BAE6FD]">Proposed Solution</strong><p className="mt-1">{active.proposed_solution}</p></div>
+                <div><strong className="badge-mono text-[#BAE6FD]">Tech Stack</strong><p className="mt-1 font-mono text-xs text-[#7DD3FC]">{active.tech_stack}</p></div>
                 <div className="flex flex-wrap gap-3 pt-1">
                   {active.github_url && (
-                    <a href={active.github_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-[#FDE68A] hover:underline">
+                    <a href={active.github_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-[#7DD3FC] hover:underline">
                       GitHub Repo <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                   {active.demo_video_url && (
-                    <a href={active.demo_video_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-[#F5D061] hover:underline">
+                    <a href={active.demo_video_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-[#38BDF8] hover:underline">
                       Demo Video <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                   {active.files.map((f) => (
-                    <a key={f.id} href={`/api/files/${f.id}`} className="inline-flex items-center gap-1 text-xs text-[#E2E8F0] hover:underline">
+                    <a key={f.id} href={`/api/files/${f.id}`} className="inline-flex items-center gap-1 text-xs text-[#F0F9FF] hover:underline">
                       <Download className="h-3 w-3" /> {f.original_name}
                     </a>
                   ))}
@@ -296,8 +296,8 @@ export default function JudgePortal() {
               {/* Rubric Scoring */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-bold text-[#F1F5F9]">Scoring Rubric</h3>
-                  <div className="rounded-xl border border-[#E5C158]/50 bg-[#E5C158]/15 px-4 py-1.5 font-mono text-lg font-bold text-[#F5D061]">
+                  <h3 className="text-lg font-bold text-[#FFFFFF]">Scoring Rubric</h3>
+                  <div className="rounded-xl border border-[#0EA5E9]/50 bg-[#0EA5E9]/15 px-4 py-1.5 font-mono text-lg font-bold text-[#38BDF8]">
                     {previewTotal.toFixed(2)} / 100
                   </div>
                 </div>
@@ -305,13 +305,13 @@ export default function JudgePortal() {
                 {criteria.map((c) => {
                   const locked = active.evaluation?.status === 'finalized';
                   return (
-                    <div key={c.id} className="rounded-xl border border-[#2F3545] bg-[#08090E]/75 p-4 space-y-2">
+                    <div key={c.id} className="rounded-xl border border-[#1E3A5F] bg-[#060B14]/75 p-4 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <p className="text-sm font-semibold text-[#F1F5F9]">{c.name}</p>
-                          <p className="text-[11px] text-[#94A3B8]">{c.description}</p>
+                          <p className="text-sm font-semibold text-[#FFFFFF]">{c.name}</p>
+                          <p className="text-[11px] text-[#BAE6FD]">{c.description}</p>
                         </div>
-                        <span className="badge-mono text-[#FDE68A]">{c.weight_percent}%</span>
+                        <span className="badge-mono text-[#7DD3FC]">{c.weight_percent}%</span>
                       </div>
                       <div className="flex items-center gap-3">
                         <input
@@ -322,9 +322,9 @@ export default function JudgePortal() {
                           disabled={locked}
                           value={scores[c.id] ?? 0}
                           onChange={(e) => setScores({ ...scores, [c.id]: Number(e.target.value) })}
-                          className="flex-1 accent-[#E5C158]"
+                          className="flex-1 accent-[#0EA5E9]"
                         />
-                        <span className="w-16 text-right font-mono text-sm font-bold text-[#F1F5F9]">
+                        <span className="w-16 text-right font-mono text-sm font-bold text-[#FFFFFF]">
                           {scores[c.id] ?? 0} / {c.max_score}
                         </span>
                       </div>
@@ -340,7 +340,7 @@ export default function JudgePortal() {
                 })}
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#CBD5E1]">Overall Judge Feedback</label>
+                  <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Overall Judge Feedback</label>
                   <textarea
                     rows={3}
                     disabled={active.evaluation?.status === 'finalized'}
@@ -364,7 +364,7 @@ export default function JudgePortal() {
               </div>
             </div>
           ) : (
-            <div className="glass-card rounded-2xl p-12 text-center text-sm text-[#94A3B8]">
+            <div className="glass-card rounded-2xl p-12 text-center text-sm text-[#BAE6FD]">
               Select an assigned submission from the left to begin evaluation.
             </div>
           )}

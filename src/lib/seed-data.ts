@@ -649,8 +649,8 @@ export function buildSeedDatabase(): GizverseDatabase {
     contact_info: {
       email: 'gizverse@techtitans.edu',
       phone: '+91 98450 20260',
-      address: 'PPG Institute of Technology, Saravanampatti, Coimbatore, Tamil Nadu 641035',
-      mapsEmbedUrl: 'https://maps.google.com/maps?q=PPG+Institute+of+Technology,Coimbatore&t=&z=15&ie=UTF8&iwloc=&output=embed',
+      address: 'PPG Institute of Technology, RATHNAGIRI ROAD, Viswasapuram, Saravanampatti, Coimbatore, Tamil Nadu 641035, India',
+      mapsEmbedUrl: 'https://maps.google.com/maps?q=PPG+Institute+of+Technology,+RATHNAGIRI+ROAD,+Viswasapuram,+Saravanampatti,+Coimbatore,+Tamil+Nadu+641035,+India&t=&z=15&ie=UTF8&iwloc=&output=embed',
       socials: {
         github: 'https://github.com/techtitans-gizverse',
         linkedin: 'https://linkedin.com/company/techtitans-gizverse',

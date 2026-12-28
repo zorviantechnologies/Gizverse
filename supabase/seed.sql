@@ -51,8 +51,8 @@ INSERT INTO public.event_settings (
   '{
     "email": "gizverse@techtitans.edu",
     "phone": "+91 98450 20260",
-    "address": "Department of Information Technology, PPG Institute of Technology, Saravanampatti, Coimbatore, Tamil Nadu 641035",
-    "mapsEmbedUrl": "https://www.openstreetmap.org/export/embed.html?bbox=76.98%2C11.06%2C77.04%2C11.11&layer=mapnik",
+    "address": "PPG Institute of Technology, RATHNAGIRI ROAD, Viswasapuram, Saravanampatti, Coimbatore, Tamil Nadu 641035, India",
+    "mapsEmbedUrl": "https://maps.google.com/maps?q=PPG+Institute+of+Technology,+RATHNAGIRI+ROAD,+Viswasapuram,+Saravanampatti,+Coimbatore,+Tamil+Nadu+641035,+India&t=&z=15&ie=UTF8&iwloc=&output=embed",
     "socials": {
       "github": "https://github.com/techtitans-gizverse",
       "linkedin": "https://linkedin.com/company/techtitans-gizverse",

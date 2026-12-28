@@ -13,10 +13,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   let body: {
-    action: 'update_status' | 'bulk_status' | 'update_team';
+    action: 'update_status' | 'bulk_status' | 'update_team' | 'verify_payment';
     registration_id?: string;
     registration_ids?: string[];
     status?: RegistrationStatus;
+    payment_verified?: boolean;
     reviewer_notes?: string;
     team_name?: string;
     college?: string;
@@ -32,6 +33,19 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const now = new Date().toISOString();
   const validStatuses: RegistrationStatus[] = ['pending', 'approved', 'rejected', 'correction_requested'];
 
+  if (body.action === 'verify_payment' && body.registration_id) {
+    const reg = db.registrations.find((r) => r.id === body.registration_id);
+    if (!reg) return jsonResponse({ error: 'Registration not found.' }, 404);
+    reg.payment_verified = body.payment_verified ?? !reg.payment_verified;
+    reg.updated_at = now;
+    logAudit(db, user, reg.payment_verified ? 'PAYMENT_VERIFIED' : 'PAYMENT_UNVERIFIED', 'registrations', reg.id, {
+      code: reg.registration_code,
+      upi: reg.upi_transaction_id ?? '',
+    });
+    persistStore(db);
+    return jsonResponse({ ok: true, registration: reg });
+  }
+
   if (body.action === 'update_status' && body.registration_id && body.status) {
     if (!validStatuses.includes(body.status)) return jsonResponse({ error: 'Invalid status.' }, 400);
     if (isSupabaseConfigured()) {
@@ -43,18 +57,38 @@ export const POST: APIRoute = async ({ request, locals }) => {
       }
     }
     const reg = db.registrations.find((r) => r.id === body.registration_id);
+    let emailNotification: { to: string; subject: string; message: string } | null = null;
+
     if (reg) {
       reg.status = body.status;
       if (body.reviewer_notes !== undefined) reg.reviewer_notes = String(body.reviewer_notes).slice(0, 600);
+      if (body.status === 'approved') {
+        reg.payment_verified = true;
+        reg.email_sent = true;
+        reg.email_sent_at = now;
+        const leader = db.team_members.find((m) => m.team_id === reg.team_id && m.is_leader);
+        if (leader?.email) {
+          emailNotification = {
+            to: leader.email,
+            subject: 'GIZVERSE 2027 — Registration Completed Successfully',
+            message: 'Your registration completed successfully.',
+          };
+        }
+      }
       reg.reviewed_by = user.id;
       reg.reviewed_at = now;
       reg.updated_at = now;
       logAudit(db, user, `REGISTRATION_${body.status.toUpperCase()}`, 'registrations', reg.id, {
         code: reg.registration_code,
+        emailSentTo: emailNotification?.to ?? '',
       });
       persistStore(db);
     }
-    return jsonResponse({ ok: true, registration: reg ?? { id: body.registration_id, status: body.status } });
+    return jsonResponse({
+      ok: true,
+      registration: reg ?? { id: body.registration_id, status: body.status },
+      emailNotification,
+    });
   }
 
   if (body.action === 'bulk_status' && Array.isArray(body.registration_ids) && body.status) {
@@ -73,6 +107,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
       const reg = db.registrations.find((r) => r.id === id);
       if (reg) {
         reg.status = body.status;
+        if (body.status === 'approved') {
+          reg.payment_verified = true;
+          reg.email_sent = true;
+          reg.email_sent_at = now;
+        }
         reg.reviewed_by = user.id;
         reg.reviewed_at = now;
         reg.updated_at = now;

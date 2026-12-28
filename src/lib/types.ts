@@ -102,6 +102,11 @@ export interface Registration {
   team_id: string;
   submitted_by: string;
   status: RegistrationStatus;
+  payment_amount?: number;
+  upi_transaction_id?: string;
+  payment_verified?: boolean;
+  email_sent?: boolean;
+  email_sent_at?: string | null;
   reviewer_notes: string;
   reviewed_by?: string | null;
   reviewed_at?: string | null;

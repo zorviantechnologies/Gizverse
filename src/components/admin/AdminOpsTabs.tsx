@@ -11,6 +11,10 @@ export interface AdminOpsProps {
     registration_code: string;
     team_id: string;
     status: string;
+    payment_amount?: number;
+    upi_transaction_id?: string;
+    payment_verified?: boolean;
+    email_sent?: boolean;
     reviewer_notes: string;
     created_at: string;
     team?: Team;
@@ -20,6 +24,10 @@ export interface AdminOpsProps {
     id: string;
     team_id: string;
     status: string;
+    payment_amount?: number;
+    upi_transaction_id?: string;
+    payment_verified?: boolean;
+    email_sent?: boolean;
     reviewer_notes: string;
     is_published: boolean;
     team?: Team;
@@ -62,26 +70,24 @@ export function RegistrationsTab({ registrations, onRefresh, flash }: Pick<Admin
   const [collegeFilter, setCollegeFilter] = useState('all');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [inspectReg, setInspectReg] = useState<AdminOpsProps['registrations'][number] | null>(null);
-  const [paymentVerified, setPaymentVerified] = useState<Record<string, boolean>>(() => {
-    try {
-      const saved = typeof window !== 'undefined' ? localStorage.getItem('gizverse_payment_verified_v1') : null;
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
 
-  const togglePayment = (regId: string, currentStatus: string) => {
-    setPaymentVerified((prev) => {
-      const current = prev[regId] ?? currentStatus === 'approved';
-      const next = { ...prev, [regId]: !current };
-      try {
-        localStorage.setItem('gizverse_payment_verified_v1', JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
+  const togglePayment = async (regId: string, currentVerified: boolean) => {
+    const res = await fetch('/api/admin/registrations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'verify_payment',
+        registration_id: regId,
+        payment_verified: !currentVerified,
+      }),
     });
+    const j = await res.json();
+    if (!res.ok) {
+      flash('err', j.error || 'Payment verification update failed.');
+    } else {
+      flash('ok', !currentVerified ? 'Payment marked as Verified.' : 'Payment marked as Pending.');
+      await onRefresh();
+    }
   };
 
   const colleges = useMemo(
@@ -113,7 +119,11 @@ export function RegistrationsTab({ registrations, onRefresh, flash }: Pick<Admin
     const j = await res.json();
     if (!res.ok) flash('err', j.error || 'Update failed.');
     else {
-      flash('ok', `Registration updated to ${status}.`);
+      if (status === 'approved' && j.emailNotification?.to) {
+        flash('ok', `Approved! Email sent to ${j.emailNotification.to}: "Your registration completed successfully."`);
+      } else {
+        flash('ok', `Registration updated to ${status}.`);
+      }
       await onRefresh();
     }
   };
@@ -206,19 +216,26 @@ export function RegistrationsTab({ registrations, onRefresh, flash }: Pick<Admin
                   <td className="px-3 py-3 font-mono">{r.members.length}</td>
                   <td className="px-3 py-3">
                     {(() => {
-                      const isPaid = paymentVerified[r.id] ?? r.status === 'approved';
+                      const isPaid = Boolean(r.payment_verified) || r.status === 'approved';
                       return (
-                        <button
-                          type="button"
-                          onClick={() => togglePayment(r.id, r.status)}
-                          className={`badge-mono cursor-pointer rounded-full border px-2.5 py-0.5 transition ${
-                            isPaid
-                              ? 'border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#38BDF8]'
-                              : 'border-[#1E3A5F] bg-[#060B14] text-[#BAE6FD] hover:border-[#38BDF8]/40'
-                          }`}
-                        >
-                          {isPaid ? 'Verified' : 'Verify Pay'}
-                        </button>
+                        <div className="space-y-1">
+                          <button
+                            type="button"
+                            onClick={() => togglePayment(r.id, isPaid)}
+                            className={`badge-mono cursor-pointer rounded-full border px-2.5 py-0.5 transition ${
+                              isPaid
+                                ? 'border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#38BDF8]'
+                                : 'border-[#1E3A5F] bg-[#060B14] text-[#BAE6FD] hover:border-[#38BDF8]/40'
+                            }`}
+                          >
+                            {isPaid ? 'Verified' : 'Verify Pay'}
+                          </button>
+                          {r.upi_transaction_id && (
+                            <span className="block font-mono text-[10px] text-[#7DD3FC]">
+                              UPI: {r.upi_transaction_id}
+                            </span>
+                          )}
+                        </div>
                       );
                     })()}
                   </td>

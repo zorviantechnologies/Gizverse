@@ -20,35 +20,24 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-  participation_type: z.enum(['solo', 'team']).default('team'),
-  team_size: z.number().int().min(1).max(5).optional().default(1),
-  team_name: z.string().trim().max(80).optional().default(''),
-  problem_statement_id: z.string().trim().optional().default(''),
-  custom_problem: z.string().trim().max(240).optional().default(''),
-  full_name: z.string().trim().min(2, 'Full name is required').max(120),
-  email: z.string().trim().email('Enter a valid email address').max(160),
-  phone: z.string().trim().min(8, 'Enter a valid phone number').max(20),
+  team_name: z.string().trim().min(2, 'Team name is required').max(80),
   college: z.string().trim().min(2, 'College name is required').max(180),
-  degree: z.string().trim().min(2, 'Degree is required').max(80),
   department: z.string().trim().min(2, 'Department is required').max(120),
   year_of_study: z.string().trim().min(1, 'Year of study is required').max(30),
-  student_id: z.string().trim().min(2, 'Roll / Register number is required').max(60),
+  full_name: z.string().trim().min(2, 'Team leader name is required').max(120),
+  phone: z.string().trim().min(8, 'Enter a valid team leader mobile number').max(20),
+  email: z.string().trim().email('Enter a valid team leader email address').max(160),
+  upi_transaction_id: z.string().trim().min(6, 'Valid UPI Transaction ID is required').max(100),
   members: z
     .array(
       z.object({
-        full_name: z.string().trim().min(2, 'Member name is required').max(120),
-        email: z.string().trim().email('Enter a valid member email').max(160),
-        phone: z.string().trim().min(8, 'Enter a valid member phone').max(20),
-        college: z.string().trim().max(180).optional().default(''),
-        degree: z.string().trim().max(80).optional().default(''),
-        department: z.string().trim().max(120).optional().default(''),
-        year_of_study: z.string().trim().max(30).optional().default('3rd Year'),
-        student_id: z.string().trim().min(2, 'Member roll / register number is required').max(60),
+        full_name: z.string().trim().min(2, 'Participant name is required').max(120),
+        phone: z.string().trim().min(8, 'Enter a valid participant mobile number').max(20),
+        email: z.string().trim().email('Enter a valid participant email').max(160),
       }),
     )
-    .max(4)
-    .optional()
-    .default([]),
+    .min(2, 'Participant 2 and Participant 3 details are required')
+    .max(3, 'Maximum 3 additional participants (4 total including leader)'),
 });
 
 export const teamCreateSchema = z.object({

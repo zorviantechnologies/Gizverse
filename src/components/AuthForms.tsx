@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
-import { Loader2, LogIn, UserPlus, CheckCircle2, Printer, Users, User, ShieldCheck, KeyRound, ArrowRight } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
+import {
+  Loader2, LogIn, UserPlus, CheckCircle2, Printer, Users,
+  ShieldCheck, KeyRound, ArrowRight, ArrowLeft, QrCode, ExternalLink, Mail,
+} from 'lucide-react';
 
 /**
- * Admin-Only Login Form.
- * Participant/Judge/Staff logins and signup links have been completely removed.
+ * Password-Only Admin Login Form.
  */
 export function LoginForm({ nextUrl = '' }: { nextUrl?: string; showDemoHint?: boolean }) {
   const [password, setPassword] = useState('');
@@ -86,121 +89,116 @@ interface RegisterFormProps {
   eventTitle?: string;
 }
 
-interface MemberDraft {
+interface ParticipantDraft {
   full_name: string;
-  email: string;
   phone: string;
-  college: string;
-  degree: string;
-  department: string;
-  year_of_study: string;
-  student_id: string;
+  email: string;
 }
 
 interface RegistrationSuccess {
-  participation_type: 'solo' | 'team';
   registration_code: string;
   team_code: string;
   team_name: string;
+  college: string;
+  department: string;
+  year_of_study: string;
   leader_name: string;
   leader_email: string;
-  degree: string;
-  department: string;
-  student_id: string;
   members_count: number;
-  selected_problem: string | null;
+  upi_transaction_id: string;
+  payment_amount: number;
   qr_token: string;
   qrDataUrl: string | null;
-  synced_to_supabase?: boolean;
 }
 
-const DEGREE_OPTIONS = ['B.E.', 'B.Tech', 'M.E.', 'M.Tech', 'B.Sc', 'M.Sc', 'BCA', 'MCA', 'Other'];
-const YEAR_OPTIONS = ['1st Year', '2nd Year', '3rd Year', '4th Year', 'Postgraduate'];
+const YEAR_OPTIONS = ['1', '2', '3', '4'];
+const UPI_PAYMENT_URI = 'upi://pay?pa=ppgit.gizverse@okaxis&pn=GIZVERSE%202027&am=300&cu=INR&tn=Team%20Registration';
+const GROUP_JOIN_LINK = 'https://chat.whatsapp.com/GIZVERSE2027';
 
-function makeEmptyMember(defaults: Partial<MemberDraft> = {}): MemberDraft {
-  return {
-    full_name: '',
-    email: '',
-    phone: '',
-    college: defaults.college ?? '',
-    degree: defaults.degree ?? 'B.Tech',
-    department: defaults.department ?? '',
-    year_of_study: defaults.year_of_study ?? '3rd Year',
-    student_id: '',
-  };
-}
-
-/**
- * Direct Event Registration Form (Solo or Team up to 5 members).
- * ZERO signup, ZERO login, ZERO password required!
- */
-export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: RegisterFormProps) {
-  const [participationType, setParticipationType] = useState<'solo' | 'team'>('team');
-  const [teamSize, setTeamSize] = useState<number>(2);
+export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps) {
+  const [step, setStep] = useState<'details' | 'payment'>('details');
   const [teamName, setTeamName] = useState('');
-  const [problemId, setProblemId] = useState(problems[0]?.id ?? '');
-  const [customProblem, setCustomProblem] = useState('');
+  const [college, setCollege] = useState('');
+  const [department, setDepartment] = useState('');
+  const [yearOfStudy, setYearOfStudy] = useState('1');
 
-  const [leader, setLeader] = useState<MemberDraft>({
-    full_name: '',
-    email: '',
-    phone: '',
-    college: '',
-    degree: 'B.Tech',
-    department: '',
-    year_of_study: '3rd Year',
-    student_id: '',
-  });
+  const [leader, setLeader] = useState<ParticipantDraft>({ full_name: '', phone: '', email: '' });
+  const [participant2, setParticipant2] = useState<ParticipantDraft>({ full_name: '', phone: '', email: '' });
+  const [participant3, setParticipant3] = useState<ParticipantDraft>({ full_name: '', phone: '', email: '' });
+  const [participant4, setParticipant4] = useState<ParticipantDraft>({ full_name: '', phone: '', email: '' });
 
-  const [extraMembers, setExtraMembers] = useState<MemberDraft[]>([makeEmptyMember()]);
+  const [upiTransactionId, setUpiTransactionId] = useState('');
+  const [paymentQrUrl, setPaymentQrUrl] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [confirmation, setConfirmation] = useState<RegistrationSuccess | null>(null);
 
-  const handleSelectType = (type: 'solo' | 'team') => {
-    setParticipationType(type);
-    if (type === 'solo') {
-      setTeamSize(1);
-    } else {
-      const nextSize = Math.max(2, Math.min(5, teamSize || 2));
-      setTeamSize(nextSize);
-      const needed = nextSize - 1;
-      setExtraMembers((prev) => {
-        const copy = prev.slice(0, needed);
-        while (copy.length < needed) copy.push(makeEmptyMember(leader));
-        return copy;
-      });
-    }
-  };
+  useEffect(() => {
+    QRCode.toDataURL(UPI_PAYMENT_URI, {
+      width: 220,
+      margin: 1,
+      color: { dark: '#060B14', light: '#FFFFFF' },
+    })
+      .then((url) => setPaymentQrUrl(url))
+      .catch(() => setPaymentQrUrl(''));
+  }, []);
 
-  const handleTeamSizeChange = (size: number) => {
-    const clamped = Math.max(2, Math.min(5, size));
-    setTeamSize(clamped);
-    const needed = clamped - 1;
-    setExtraMembers((prev) => {
-      const copy = prev.slice(0, needed);
-      while (copy.length < needed) copy.push(makeEmptyMember(leader));
-      return copy;
-    });
-  };
-
-  const updateMember = (idx: number, field: keyof MemberDraft, value: string) => {
-    setExtraMembers((prev) => prev.map((m, i) => (i === idx ? { ...m, [field]: value } : m)));
-  };
-
-  const submit = async (e: React.FormEvent) => {
+  const handleProceedToPayment = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
+    if (!teamName.trim() || !college.trim() || !department.trim()) {
+      setError('Please fill in Team Name, College Name, and Department.');
+      return;
+    }
+    if (!leader.full_name.trim() || !leader.phone.trim() || !leader.email.trim()) {
+      setError('Please complete Team Leader details.');
+      return;
+    }
+    if (!participant2.full_name.trim() || !participant2.phone.trim() || !participant2.email.trim()) {
+      setError('Participant 2 details are required.');
+      return;
+    }
+    if (!participant3.full_name.trim() || !participant3.phone.trim() || !participant3.email.trim()) {
+      setError('Participant 3 details are required.');
+      return;
+    }
+    const p4HasAny =
+      participant4.full_name.trim() || participant4.phone.trim() || participant4.email.trim();
+    if (
+      p4HasAny &&
+      (!participant4.full_name.trim() || !participant4.phone.trim() || !participant4.email.trim())
+    ) {
+      setError('If adding Participant 4, please fill Name, Mobile Number, and Email ID.');
+      return;
+    }
+    setStep('payment');
+  };
+
+  const submitRegistration = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (!upiTransactionId.trim() || upiTransactionId.trim().length < 6) {
+      setError('Please enter a valid UPI Transaction ID.');
+      return;
+    }
+
+    const members: ParticipantDraft[] = [participant2, participant3];
+    if (participant4.full_name.trim() && participant4.phone.trim() && participant4.email.trim()) {
+      members.push(participant4);
+    }
+
+    setLoading(true);
     try {
       const payload = {
-        participation_type: participationType,
-        team_size: participationType === 'solo' ? 1 : teamSize,
-        team_name: participationType === 'team' ? teamName : '',
-        problem_statement_id: problemId === '__custom__' ? '' : problemId,
-        custom_problem: problemId === '__custom__' ? customProblem : customProblem,
-        ...leader,
-        members: participationType === 'team' ? extraMembers : [],
+        team_name: teamName.trim(),
+        college: college.trim(),
+        department: department.trim(),
+        year_of_study: yearOfStudy,
+        full_name: leader.full_name.trim(),
+        phone: leader.phone.trim(),
+        email: leader.email.trim(),
+        upi_transaction_id: upiTransactionId.trim(),
+        members,
       };
       const res = await fetch('/api/auth/register', {
         method: 'POST',
@@ -227,13 +225,8 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
           <CheckCircle2 className="h-8 w-8" />
         </div>
         <div>
-          <p className="badge-mono text-[#38BDF8]">{eventTitle} · Registration Confirmed</p>
-          <h1 className="text-gradient-brand mt-1 text-3xl font-bold">Successfully Registered!</h1>
-          <p className="mt-1.5 text-sm text-[#E0F2FE]">
-            {confirmation.synced_to_supabase
-              ? 'Stored directly in Supabase PostgreSQL ✓. Save or print your Registration ID & QR Pass for event-day check-in.'
-              : 'Your details have been saved. Save or print your Registration ID & QR Pass for event-day check-in.'}
-          </p>
+          <p className="badge-mono text-[#38BDF8]">{eventTitle} · Registration Submitted</p>
+          <h1 className="text-gradient-brand mt-1 text-3xl font-bold">Registration Completed!</h1>
         </div>
 
         <div className="grid gap-3 rounded-2xl border border-[#1E3A5F] bg-[#060B14]/80 p-5 text-left sm:grid-cols-2">
@@ -242,33 +235,44 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
             <p className="mt-1 font-mono text-lg font-bold text-[#38BDF8]">{confirmation.registration_code}</p>
           </div>
           <div>
-            <p className="badge-mono text-[#BAE6FD]">Team / Entry Code</p>
-            <p className="mt-1 font-mono text-lg font-bold text-[#F0F9FF]">{confirmation.team_code}</p>
+            <p className="badge-mono text-[#BAE6FD]">Team Code</p>
+            <p className="mt-1 font-mono text-lg font-bold text-white">{confirmation.team_code}</p>
           </div>
           <div>
-            <p className="badge-mono text-[#BAE6FD]">
-              {confirmation.participation_type === 'solo' ? 'Participant' : 'Team Name'}
-            </p>
-            <p className="mt-1 text-sm font-semibold text-[#FFFFFF]">{confirmation.team_name}</p>
+            <p className="badge-mono text-[#BAE6FD]">Team Name</p>
+            <p className="mt-1 text-sm font-semibold text-white">{confirmation.team_name}</p>
           </div>
           <div>
-            <p className="badge-mono text-[#BAE6FD]">Type &amp; Members</p>
-            <p className="mt-1 text-sm font-semibold text-[#FFFFFF] uppercase">
-              {confirmation.participation_type} · {confirmation.members_count}
+            <p className="badge-mono text-[#BAE6FD]">Members &amp; Year</p>
+            <p className="mt-1 text-sm font-semibold text-white">
+              {confirmation.members_count} Members · Year {confirmation.year_of_study}
             </p>
           </div>
-          <div className="sm:col-span-2">
-            <p className="badge-mono text-[#BAE6FD]">Academic Info</p>
-            <p className="mt-1 text-xs text-[#E0F2FE]">
-              {confirmation.leader_name} · {confirmation.degree} ({confirmation.department}) · Roll/Reg No: {confirmation.student_id}
-            </p>
+          <div>
+            <p className="badge-mono text-[#BAE6FD]">UPI Transaction ID</p>
+            <p className="mt-1 font-mono text-xs text-[#7DD3FC]">{confirmation.upi_transaction_id}</p>
           </div>
-          {confirmation.selected_problem && (
-            <div className="sm:col-span-2">
-              <p className="badge-mono text-[#BAE6FD]">Problem Statement</p>
-              <p className="mt-1 text-xs font-medium text-[#7DD3FC]">{confirmation.selected_problem}</p>
-            </div>
-          )}
+          <div>
+            <p className="badge-mono text-[#BAE6FD]">Amount Paid</p>
+            <p className="mt-1 font-mono text-xs font-bold text-white">₹{confirmation.payment_amount} (Verification Pending)</p>
+          </div>
+        </div>
+
+        {/* Join Group Link */}
+        <div className="rounded-2xl border border-[#38BDF8]/40 bg-[#0B1322] p-5 space-y-3">
+          <p className="text-sm font-semibold text-white">Join Official Hackathon Group</p>
+          <a
+            href={GROUP_JOIN_LINK}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-primary inline-flex items-center gap-2 !px-6 !py-2.5"
+          >
+            Join Group <ExternalLink className="h-4 w-4" />
+          </a>
+          <p className="flex items-center justify-center gap-2 pt-1 text-xs font-medium text-[#7DD3FC]">
+            <Mail className="h-4 w-4 shrink-0 text-[#38BDF8]" />
+            After registration is complete, Team Leader please check your Email ID ({confirmation.leader_email}).
+          </p>
         </div>
 
         {confirmation.qrDataUrl && (
@@ -276,30 +280,15 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
             <img
               src={confirmation.qrDataUrl}
               alt="Event Check-in QR Pass"
-              className="h-44 w-44 rounded-xl bg-[#FFFFFF] p-2"
+              className="h-40 w-40 rounded-xl bg-white p-2"
             />
             <p className="badge-mono mt-3 text-[#7DD3FC]">{confirmation.qr_token}</p>
           </div>
         )}
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2 no-print">
-          <button type="button" onClick={() => window.print()} className="btn-primary cursor-pointer">
+          <button type="button" onClick={() => window.print()} className="btn-secondary cursor-pointer">
             <Printer className="h-4 w-4" /> Print / Save Pass
-          </button>
-          <a href="/problems" className="btn-secondary">Explore Problem Statements</a>
-          <button
-            type="button"
-            onClick={() => {
-              setConfirmation(null);
-              setTeamName('');
-              setCustomProblem('');
-              setLeader(makeEmptyMember());
-              setExtraMembers([makeEmptyMember()]);
-              setTeamSize(2);
-            }}
-            className="btn-secondary cursor-pointer"
-          >
-            Register Another
           </button>
         </div>
       </div>
@@ -307,191 +296,283 @@ export function RegisterForm({ problems = [], eventTitle = 'GIZVERSE 2027' }: Re
   }
 
   return (
-    <form onSubmit={submit} className="glass-card glow-border mx-auto max-w-3xl space-y-6 rounded-2xl p-6 sm:p-8">
+    <div className="glass-card glow-border mx-auto max-w-3xl space-y-6 rounded-2xl p-6 sm:p-8">
       <div className="text-center">
-        <p className="badge-mono text-[#38BDF8]">{eventTitle} · Direct Registration</p>
+        <p className="badge-mono text-[#38BDF8]">{eventTitle}</p>
         <h1 className="text-gradient-brand mt-1 text-3xl font-bold">Register Now</h1>
-        <p className="mt-1.5 text-xs text-[#E0F2FE]">
-          No sign-up or sign-in required. Choose Solo or Team, fill in your details, and submit directly into the database.
-        </p>
       </div>
 
-      {/* Step 1: Solo or Team Selector */}
-      <div className="space-y-4 rounded-xl border border-[#1E3A5F] bg-[#060B14]/55 p-4 sm:p-5">
-        <h2 className="badge-mono text-[#7DD3FC]">1. Participation Type</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => handleSelectType('solo')}
-            className={`flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border px-4 py-4 text-sm font-bold transition ${
-              participationType === 'solo'
-                ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8] shadow-[0_0_20px_-6px_rgba(245,208,97,0.45)]'
-                : 'border-[#1E3A5F] bg-[#0B1322]/80 text-[#E0F2FE] hover:border-[#0EA5E9]/50'
-            }`}
-          >
-            <User className="h-5 w-5" /> Solo Participant
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSelectType('team')}
-            className={`flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border px-4 py-4 text-sm font-bold transition ${
-              participationType === 'team'
-                ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8] shadow-[0_0_20px_-6px_rgba(245,208,97,0.45)]'
-                : 'border-[#1E3A5F] bg-[#0B1322]/80 text-[#E0F2FE] hover:border-[#0EA5E9]/50'
-            }`}
-          >
-            <Users className="h-5 w-5" /> Team (Max 5)
-          </button>
+      {/* Step indicator */}
+      <div className="grid grid-cols-2 gap-3 text-center font-mono text-xs">
+        <div className={`rounded-xl border px-3 py-2 ${step === 'details' ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-white' : 'border-[#1E3A5F] text-[#BAE6FD]'}`}>
+          1. Team &amp; Member Details
         </div>
-
-        {/* Team Options when Team is selected */}
-        {participationType === 'team' && (
-          <div className="grid gap-4 pt-2 sm:grid-cols-2">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Number of Team Members (Max 5)</label>
-              <select
-                className="input-cyber"
-                value={teamSize}
-                onChange={(e) => handleTeamSizeChange(Number(e.target.value))}
-              >
-                <option value={2}>2 Members (Leader + 1)</option>
-                <option value={3}>3 Members (Leader + 2)</option>
-                <option value={4}>4 Members (Leader + 3)</option>
-                <option value={5}>5 Members (Leader + 4)</option>
-              </select>
-            </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Team Name</label>
-              <input
-                required
-                className="input-cyber"
-                placeholder="e.g. Titan Builders"
-                value={teamName}
-                onChange={(e) => setTeamName(e.target.value)}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Problem Statement */}
-        <div className="space-y-2 pt-1">
-          <label className="block text-xs font-medium text-[#E0F2FE]">Problem Statement</label>
-          <select
-            className="input-cyber"
-            value={problemId}
-            onChange={(e) => setProblemId(e.target.value)}
-          >
-            {problems.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} — {p.title}
-              </option>
-            ))}
-            <option value="__custom__">Enter Custom Problem Statement</option>
-          </select>
-          {problemId === '__custom__' && (
-            <input
-              required
-              className="input-cyber"
-              placeholder="Enter your problem statement title or topic"
-              value={customProblem}
-              onChange={(e) => setCustomProblem(e.target.value)}
-            />
-          )}
+        <div className={`rounded-xl border px-3 py-2 ${step === 'payment' ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-white' : 'border-[#1E3A5F] text-[#BAE6FD]'}`}>
+          2. Payment (₹300 / Team)
         </div>
       </div>
 
-      {/* Step 2: Team Leader / Solo Participant Details */}
-      <div className="space-y-4 rounded-xl border border-[#1E3A5F] bg-[#060B14]/55 p-4 sm:p-5">
-        <h2 className="badge-mono text-[#7DD3FC]">
-          {participationType === 'solo' ? '2. Participant Details' : '2. Team Leader Details (Member 1)'}
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Full Name</label>
-            <input required className="input-cyber" value={leader.full_name} onChange={(e) => setLeader({ ...leader, full_name: e.target.value })} />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Email Address</label>
-            <input required type="email" className="input-cyber" placeholder="you@college.edu" value={leader.email} onChange={(e) => setLeader({ ...leader, email: e.target.value })} />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Phone Number</label>
-            <input required className="input-cyber" placeholder="+91 98450 00000" value={leader.phone} onChange={(e) => setLeader({ ...leader, phone: e.target.value })} />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Roll Number / Register Number</label>
-            <input required className="input-cyber" placeholder="e.g. 712524205001" value={leader.student_id} onChange={(e) => setLeader({ ...leader, student_id: e.target.value })} />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">College Name</label>
-            <input required className="input-cyber" placeholder="PPG Institute of Technology" value={leader.college} onChange={(e) => setLeader({ ...leader, college: e.target.value })} />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Degree</label>
-            <select className="input-cyber" value={leader.degree} onChange={(e) => setLeader({ ...leader, degree: e.target.value })}>
-              {DEGREE_OPTIONS.map((d) => (
-                <option key={d} value={d}>{d}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Department</label>
-            <input required className="input-cyber" placeholder="Information Technology, CSE..." value={leader.department} onChange={(e) => setLeader({ ...leader, department: e.target.value })} />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Year of Study</label>
-            <select className="input-cyber" value={leader.year_of_study} onChange={(e) => setLeader({ ...leader, year_of_study: e.target.value })}>
-              {YEAR_OPTIONS.map((y) => (
-                <option key={y} value={y}>{y}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Step 3: Team Members (auto-matched to Team Size 2..5) */}
-      {participationType === 'team' && extraMembers.length > 0 && (
-        <div className="space-y-4 rounded-xl border border-[#1E3A5F] bg-[#060B14]/55 p-4 sm:p-5">
-          <h2 className="badge-mono text-[#F0F9FF]">
-            3. Additional Team Members ({extraMembers.length} more · Total {teamSize} / 5)
-          </h2>
-          {extraMembers.map((m, idx) => (
-            <div key={idx} className="space-y-3 rounded-xl border border-[#1E3A5F] bg-[#0B1322]/75 p-4">
-              <span className="badge-mono text-[#38BDF8]">Member {idx + 2} Details</span>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <input required className="input-cyber text-xs" placeholder="Full Name" value={m.full_name} onChange={(e) => updateMember(idx, 'full_name', e.target.value)} />
-                <input required type="email" className="input-cyber text-xs" placeholder="Email Address" value={m.email} onChange={(e) => updateMember(idx, 'email', e.target.value)} />
-                <input required className="input-cyber text-xs" placeholder="Phone Number" value={m.phone} onChange={(e) => updateMember(idx, 'phone', e.target.value)} />
-                <input required className="input-cyber text-xs" placeholder="Roll / Register Number" value={m.student_id} onChange={(e) => updateMember(idx, 'student_id', e.target.value)} />
-                <input className="input-cyber text-xs" placeholder={`College (${leader.college || 'same as leader'})`} value={m.college} onChange={(e) => updateMember(idx, 'college', e.target.value)} />
-                <select className="input-cyber text-xs" value={m.degree} onChange={(e) => updateMember(idx, 'degree', e.target.value)}>
-                  {DEGREE_OPTIONS.map((d) => (
-                    <option key={d} value={d}>{d}</option>
-                  ))}
-                </select>
-                <input className="input-cyber text-xs" placeholder={`Department (${leader.department || 'same as leader'})`} value={m.department} onChange={(e) => updateMember(idx, 'department', e.target.value)} />
-                <select className="input-cyber text-xs" value={m.year_of_study} onChange={(e) => updateMember(idx, 'year_of_study', e.target.value)}>
+      {step === 'details' ? (
+        <form onSubmit={handleProceedToPayment} className="space-y-6">
+          {/* Team & College Info */}
+          <div className="space-y-4 rounded-xl border border-[#1E3A5F] bg-[#060B14]/55 p-4 sm:p-5">
+            <h2 className="badge-mono flex items-center gap-2 text-[#7DD3FC]">
+              <Users className="h-4 w-4" /> Team &amp; Academic Details
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Team Name *</label>
+                <input
+                  required
+                  type="text"
+                  className="input-cyber"
+                  placeholder="Enter team name"
+                  value={teamName}
+                  onChange={(e) => setTeamName(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">College Name *</label>
+                <input
+                  required
+                  type="text"
+                  className="input-cyber"
+                  placeholder="Enter college name"
+                  value={college}
+                  onChange={(e) => setCollege(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Department *</label>
+                <input
+                  required
+                  type="text"
+                  className="input-cyber"
+                  placeholder="e.g. IT, CSE, AI & DS"
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Select Year of Study *</label>
+                <select
+                  required
+                  className="input-cyber"
+                  value={yearOfStudy}
+                  onChange={(e) => setYearOfStudy(e.target.value)}
+                >
                   {YEAR_OPTIONS.map((y) => (
-                    <option key={y} value={y}>{y}</option>
+                    <option key={y} value={y}>Year {y}</option>
                   ))}
                 </select>
               </div>
             </div>
-          ))}
-        </div>
-      )}
+          </div>
 
-      {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
-          {error}
-        </div>
-      )}
+          {/* Team Leader */}
+          <div className="space-y-4 rounded-xl border border-[#1E3A5F] bg-[#060B14]/55 p-4 sm:p-5">
+            <h2 className="badge-mono text-[#38BDF8]">Team Leader Details *</h2>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#E0F2FE]">Team Leader Name *</label>
+                <input
+                  required
+                  type="text"
+                  className="input-cyber"
+                  placeholder="Full name"
+                  value={leader.full_name}
+                  onChange={(e) => setLeader({ ...leader, full_name: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#E0F2FE]">Mobile Number *</label>
+                <input
+                  required
+                  type="tel"
+                  className="input-cyber"
+                  placeholder="+91 98765 43210"
+                  value={leader.phone}
+                  onChange={(e) => setLeader({ ...leader, phone: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#E0F2FE]">Email ID *</label>
+                <input
+                  required
+                  type="email"
+                  className="input-cyber"
+                  placeholder="leader@college.edu"
+                  value={leader.email}
+                  onChange={(e) => setLeader({ ...leader, email: e.target.value })}
+                />
+              </div>
+            </div>
+          </div>
 
-      <button type="submit" disabled={loading} className="btn-primary w-full cursor-pointer py-3.5 text-base">
-        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
-        {loading ? 'Submitting Registration...' : `Register ${participationType === 'solo' ? 'Now' : `Team (${teamSize} Members)`}`}
-      </button>
-    </form>
+          {/* Team Members */}
+          <div className="space-y-4 rounded-xl border border-[#1E3A5F] bg-[#060B14]/55 p-4 sm:p-5">
+            <h2 className="badge-mono text-[#7DD3FC]">Team Member Details</h2>
+
+            {/* Participant 2 (Required) */}
+            <div className="space-y-2 rounded-xl border border-[#1E3A5F]/80 bg-[#0B1322]/60 p-3.5">
+              <p className="text-xs font-semibold text-white">Participant 2 (Required) *</p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <input
+                  required
+                  type="text"
+                  className="input-cyber text-xs"
+                  placeholder="Participant 2 Name *"
+                  value={participant2.full_name}
+                  onChange={(e) => setParticipant2({ ...participant2, full_name: e.target.value })}
+                />
+                <input
+                  required
+                  type="tel"
+                  className="input-cyber text-xs"
+                  placeholder="Mobile Number *"
+                  value={participant2.phone}
+                  onChange={(e) => setParticipant2({ ...participant2, phone: e.target.value })}
+                />
+                <input
+                  required
+                  type="email"
+                  className="input-cyber text-xs"
+                  placeholder="Email ID *"
+                  value={participant2.email}
+                  onChange={(e) => setParticipant2({ ...participant2, email: e.target.value })}
+                />
+              </div>
+            </div>
+
+            {/* Participant 3 (Required) */}
+            <div className="space-y-2 rounded-xl border border-[#1E3A5F]/80 bg-[#0B1322]/60 p-3.5">
+              <p className="text-xs font-semibold text-white">Participant 3 (Required) *</p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <input
+                  required
+                  type="text"
+                  className="input-cyber text-xs"
+                  placeholder="Participant 3 Name *"
+                  value={participant3.full_name}
+                  onChange={(e) => setParticipant3({ ...participant3, full_name: e.target.value })}
+                />
+                <input
+                  required
+                  type="tel"
+                  className="input-cyber text-xs"
+                  placeholder="Mobile Number *"
+                  value={participant3.phone}
+                  onChange={(e) => setParticipant3({ ...participant3, phone: e.target.value })}
+                />
+                <input
+                  required
+                  type="email"
+                  className="input-cyber text-xs"
+                  placeholder="Email ID *"
+                  value={participant3.email}
+                  onChange={(e) => setParticipant3({ ...participant3, email: e.target.value })}
+                />
+              </div>
+            </div>
+
+            {/* Participant 4 (Optional) */}
+            <div className="space-y-2 rounded-xl border border-[#1E3A5F]/60 bg-[#0B1322]/40 p-3.5">
+              <p className="text-xs font-semibold text-[#BAE6FD]">Participant 4 (Optional)</p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <input
+                  type="text"
+                  className="input-cyber text-xs"
+                  placeholder="Participant 4 Name (Optional)"
+                  value={participant4.full_name}
+                  onChange={(e) => setParticipant4({ ...participant4, full_name: e.target.value })}
+                />
+                <input
+                  type="tel"
+                  className="input-cyber text-xs"
+                  placeholder="Mobile Number (Optional)"
+                  value={participant4.phone}
+                  onChange={(e) => setParticipant4({ ...participant4, phone: e.target.value })}
+                />
+                <input
+                  type="email"
+                  className="input-cyber text-xs"
+                  placeholder="Email ID (Optional)"
+                  value={participant4.email}
+                  onChange={(e) => setParticipant4({ ...participant4, email: e.target.value })}
+                />
+              </div>
+            </div>
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+              {error}
+            </div>
+          )}
+
+          <button type="submit" className="btn-primary w-full cursor-pointer py-3.5 text-base">
+            Proceed to Payment (₹300 / Team) <ArrowRight className="h-4 w-4" />
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={submitRegistration} className="space-y-6">
+          <div className="flex flex-col items-center space-y-4 rounded-2xl border border-[#1E3A5F] bg-[#060B14]/75 p-6 text-center">
+            <div className="flex items-center gap-2 text-[#38BDF8]">
+              <QrCode className="h-5 w-5" />
+              <span className="badge-mono">Scan QR &amp; Pay ₹300 per Team</span>
+            </div>
+
+            {paymentQrUrl && (
+              <div className="rounded-2xl border-2 border-[#38BDF8]/60 bg-white p-3 shadow-[0_0_30px_rgba(56,189,248,0.35)]">
+                <img src={paymentQrUrl} alt="UPI Payment QR Code ₹300" className="h-48 w-48" />
+              </div>
+            )}
+
+            <div className="space-y-1">
+              <p className="font-display text-lg font-bold text-white">Amount: ₹300 / Team</p>
+              <p className="font-mono text-xs text-[#7DD3FC]">UPI ID: ppgit.gizverse@okaxis</p>
+            </div>
+
+            <div className="w-full max-w-md pt-2 text-left">
+              <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">
+                Enter Transaction / UPI ID *
+              </label>
+              <input
+                required
+                type="text"
+                className="input-cyber font-mono"
+                placeholder="e.g. 436128945123 / UTR Number"
+                value={upiTransactionId}
+                onChange={(e) => setUpiTransactionId(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+              {error}
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setError('');
+                setStep('details');
+              }}
+              className="btn-secondary cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" /> Back
+            </button>
+            <button type="submit" disabled={loading} className="btn-primary flex-1 cursor-pointer py-3.5 text-base">
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
+              {loading ? 'Submitting Registration...' : 'Submit Registration'}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }
 

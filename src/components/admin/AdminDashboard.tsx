@@ -1,22 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import {
-  LayoutDashboard, ClipboardList, CheckSquare, QrCode, DoorOpen, FileCode2,
-  Users, Scale, Trophy, FileSpreadsheet, Megaphone, Settings, LogOut, Loader2,
+  LayoutDashboard, ClipboardList, QrCode, DoorOpen, LogOut, Loader2,
   Lightbulb, Coffee, UtensilsCrossed, MessageSquareHeart,
 } from 'lucide-react';
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
   BarChart, Bar, PieChart, Pie, Cell,
 } from 'recharts';
-import { RegistrationsTab, ShortlistTab, CheckInTab, RoomsTab } from './AdminOpsTabs';
-import { SubmissionsTab, JudgesTab, EvaluationTab, ResultsTab } from './AdminJudgingTabs';
-import { ReportsTab, AnnouncementsTab, SettingsTab } from './AdminConfigTabs';
+import { RegistrationsTab, CheckInTab, RoomsTab } from './AdminOpsTabs';
 import { ProblemStatementsTab, RefreshmentsTab, FoodTab, FeedbackTab } from './AdminExtraTabs';
 
 type TabKey =
-  | 'overview' | 'registrations' | 'problems' | 'shortlisting' | 'checkin'
-  | 'refreshments' | 'rooms' | 'food' | 'submissions' | 'judges'
-  | 'evaluation' | 'results' | 'feedback' | 'reports' | 'announcements' | 'settings';
+  | 'overview' | 'registrations' | 'problems' | 'checkin'
+  | 'refreshments' | 'rooms' | 'food' | 'feedback';
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState<TabKey>('overview');
@@ -42,10 +38,19 @@ export default function AdminDashboard() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    const onAdminTab = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail as TabKey | undefined;
+      if (detail) setTab(detail);
+    };
+    window.addEventListener('gizverse:admin-tab', onAdminTab);
+    return () => window.removeEventListener('gizverse:admin-tab', onAdminTab);
+  }, []);
 
   const logout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
+    (window as unknown as { __GIZVERSE_SPLASH_SHOWN__?: boolean }).__GIZVERSE_SPLASH_SHOWN__ = false;
     window.location.href = '/';
   };
 
@@ -63,19 +68,11 @@ export default function AdminDashboard() {
     { id: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard, visible: true },
     { id: 'registrations', label: 'Registration & Payment', icon: ClipboardList, visible: perms.isRegMgr },
     { id: 'problems', label: 'Problem Statements', icon: Lightbulb, visible: perms.isAdmin },
-    { id: 'shortlisting', label: 'Shortlisting Results', icon: CheckSquare, visible: perms.isAdmin },
     { id: 'checkin', label: 'Check-in', icon: QrCode, visible: perms.isCheckIn },
     { id: 'refreshments', label: 'Refreshments', icon: Coffee, visible: perms.isCheckIn },
     { id: 'rooms', label: 'Room Allocation', icon: DoorOpen, visible: perms.isAdmin },
     { id: 'food', label: 'Food', icon: UtensilsCrossed, visible: perms.isCheckIn },
-    { id: 'results', label: 'Final Results', icon: Trophy, visible: perms.isAdmin },
     { id: 'feedback', label: 'Feedback', icon: MessageSquareHeart, visible: perms.isAdmin },
-    { id: 'submissions', label: 'Submission Mgmt', icon: FileCode2, visible: perms.isAdmin },
-    { id: 'judges', label: 'Judge Management', icon: Users, visible: perms.isAdmin },
-    { id: 'evaluation', label: 'Evaluation', icon: Scale, visible: perms.isAdmin },
-    { id: 'reports', label: 'Reports', icon: FileSpreadsheet, visible: perms.isRegMgr },
-    { id: 'announcements', label: 'Announcements', icon: Megaphone, visible: perms.isAdmin },
-    { id: 'settings', label: 'Event Settings', icon: Settings, visible: perms.isAdmin },
   ];
 
   const st = data.stats;
@@ -97,9 +94,7 @@ export default function AdminDashboard() {
       {/* Admin Sidebar (all 13 sections including Logout) */}
       <aside className="glass-card h-fit w-full shrink-0 rounded-2xl p-4 lg:sticky lg:top-20 lg:w-64 no-print">
         <div className="mb-4 border-b border-[#1E3A5F] pb-3.5">
-          <p className="badge-mono text-[#38BDF8]">{data.user.roles[0]?.replace('_', ' ')}</p>
-          <p className="mt-1 truncate text-sm font-bold text-[#FFFFFF]">{data.user.full_name}</p>
-          <p className="truncate text-[11px] text-[#BAE6FD]">{data.user.email}</p>
+          <p className="badge-mono text-[#38BDF8]">Admin Console</p>
         </div>
         <nav className="space-y-1">
           {menu.filter((m) => m.visible).map((m) => {
@@ -226,29 +221,11 @@ export default function AdminDashboard() {
 
         {tab === 'registrations' && <RegistrationsTab registrations={data.registrations} onRefresh={load} flash={flash} />}
         {tab === 'problems' && <ProblemStatementsTab problems={data.problems || []} categories={data.categories || []} teams={data.teams || []} />}
-        {tab === 'shortlisting' && <ShortlistTab shortlist={data.shortlist} onRefresh={load} flash={flash} />}
         {tab === 'checkin' && <CheckInTab checkIns={data.checkIns} canRevertCheckIn={perms.isAdmin} onRefresh={load} flash={flash} />}
         {tab === 'refreshments' && <RefreshmentsTab teams={data.teams || []} />}
         {tab === 'rooms' && <RoomsTab rooms={data.rooms} roomAllocations={data.roomAllocations} teams={data.teams} onRefresh={load} flash={flash} />}
         {tab === 'food' && <FoodTab teams={data.teams || []} />}
-        {tab === 'submissions' && <SubmissionsTab submissions={data.submissions} judges={data.judges} onRefresh={load} flash={flash} />}
-        {tab === 'judges' && <JudgesTab judges={data.judges} onRefresh={load} flash={flash} />}
-        {tab === 'evaluation' && <EvaluationTab criteria={data.criteria} rankings={data.rankings} tieBreakerPolicy={data.settings.tie_breaker_policy ?? ''} onRefresh={load} flash={flash} />}
-        {tab === 'results' && <ResultsTab winners={data.winners} teams={data.teams} shortlistPublished={data.settings.shortlist_published} winnersPublished={data.settings.winners_published} onRefresh={load} flash={flash} />}
         {tab === 'feedback' && <FeedbackTab messages={data.contactMessages || []} />}
-        {tab === 'reports' && <ReportsTab />}
-        {tab === 'announcements' && <AnnouncementsTab announcements={data.announcements} onRefresh={load} flash={flash} />}
-        {tab === 'settings' && (
-          <SettingsTab
-            settings={data.settings}
-            contactMessages={data.contactMessages}
-            auditLogs={data.auditLogs}
-            users={data.users}
-            isSuper={perms.isSuper}
-            onRefresh={load}
-            flash={flash}
-          />
-        )}
       </div>
     </div>
   );

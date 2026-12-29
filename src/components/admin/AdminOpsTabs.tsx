@@ -191,13 +191,10 @@ export function RegistrationsTab({ registrations, onRefresh, flash }: Pick<Admin
             <thead className="border-b border-[#1E3A5F] bg-[#0B1322]/90 uppercase text-[#BAE6FD]">
               <tr>
                 <th className="px-3 py-3"><input type="checkbox" checked={filtered.length > 0 && selectedIds.length === filtered.length} onChange={(e) => setSelectedIds(e.target.checked ? filtered.map((x) => x.id) : [])} /></th>
-                <th className="px-3 py-3 font-mono">Reg ID</th>
                 <th className="px-3 py-3">Team</th>
-                <th className="px-3 py-3">College / Dept</th>
+                <th className="px-3 py-3">College</th>
                 <th className="px-3 py-3">Size</th>
                 <th className="px-3 py-3">Payment</th>
-                <th className="px-3 py-3">Status</th>
-                <th className="px-3 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1E3A5F]/60">
@@ -210,15 +207,26 @@ export function RegistrationsTab({ registrations, onRefresh, flash }: Pick<Admin
                       onChange={(e) => setSelectedIds((prev) => e.target.checked ? [...prev, r.id] : prev.filter((x) => x !== r.id))}
                     />
                   </td>
-                  <td className="px-3 py-3 font-mono text-[#7DD3FC]">{r.registration_code}</td>
                   <td className="px-3 py-3 font-semibold text-[#FFFFFF]">{r.team?.name}</td>
-                  <td className="px-3 py-3 text-[#E0F2FE]">{r.team?.college}<span className="block text-[10px] text-[#BAE6FD]">{r.team?.department}</span></td>
-                  <td className="px-3 py-3 font-mono">{r.members.length}</td>
+                  <td className="px-3 py-3 text-[#E0F2FE]">{r.team?.college}</td>
+                  <td className="px-3 py-3 font-mono">
+                    <div className="flex items-center gap-2">
+                      <span>{r.members.length}</span>
+                      <button
+                        type="button"
+                        onClick={() => setInspectReg(r)}
+                        className="cursor-pointer rounded-md border border-[#1E3A5F] p-1 text-[#7DD3FC] hover:border-[#38BDF8] hover:text-white"
+                        title="View Team Members"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </td>
                   <td className="px-3 py-3">
                     {(() => {
                       const isPaid = Boolean(r.payment_verified) || r.status === 'approved';
                       return (
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <button
                             type="button"
                             onClick={() => togglePayment(r.id, isPaid)}
@@ -235,25 +243,27 @@ export function RegistrationsTab({ registrations, onRefresh, flash }: Pick<Admin
                               UPI: {r.upi_transaction_id}
                             </span>
                           )}
+                          <div className="flex items-center gap-1.5 pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => updateOne(r.id, 'approved')}
+                              className="cursor-pointer rounded-md border border-[#38BDF8]/30 p-1.5 text-[#38BDF8] hover:bg-[#38BDF8]/15"
+                              title="Approve"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => updateOne(r.id, 'rejected')}
+                              className="cursor-pointer rounded-md border border-rose-500/30 p-1.5 text-rose-300 hover:bg-rose-500/15"
+                              title="Reject"
+                            >
+                              <XCircle className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </div>
                       );
                     })()}
-                  </td>
-                  <td className="px-3 py-3">
-                    <span className={`badge-mono rounded-full border px-2 py-0.5 ${BADGE[r.status] ?? ''}`}>
-                      {r.status.replace('_', ' ')}
-                    </span>
-                  </td>
-                  <td className="px-3 py-3">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button onClick={() => setInspectReg(r)} className="cursor-pointer rounded-md border border-[#1E3A5F] p-1.5 text-[#E0F2FE] hover:border-[#E0F2FE]" title="View Team"><Eye className="h-3.5 w-3.5" /></button>
-                      <button onClick={() => updateOne(r.id, 'approved')} className="cursor-pointer rounded-md border border-[#38BDF8]/30 p-1.5 text-[#38BDF8] hover:bg-[#38BDF8]/15" title="Approve"><CheckCircle2 className="h-3.5 w-3.5" /></button>
-                      <button onClick={() => {
-                        const n = prompt('Correction note for team:', r.reviewer_notes || '');
-                        if (n !== null) updateOne(r.id, 'correction_requested', n);
-                      }} className="cursor-pointer rounded-md border border-[#0EA5E9]/35 p-1.5 text-[#38BDF8] hover:bg-[#0EA5E9]/15" title="Request Corrections"><AlertTriangle className="h-3.5 w-3.5" /></button>
-                      <button onClick={() => updateOne(r.id, 'rejected')} className="cursor-pointer rounded-md border border-rose-500/30 p-1.5 text-rose-300 hover:bg-rose-500/15" title="Reject"><XCircle className="h-3.5 w-3.5" /></button>
-                    </div>
                   </td>
                 </tr>
               ))}

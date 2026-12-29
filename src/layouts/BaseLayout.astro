@@ -4,7 +4,6 @@ import '../styles/global.css';
 import { getStore } from '@/lib/store';
 import Navbar from '@/components/Navbar';
 import SplashScreen from '@/components/SplashScreen';
-import FeedbackForm from '@/components/FeedbackForm';
 import ppgLogo from '../img/ppg-logo.jpeg';
 import techTitansLogo from '../img/tech-titans.jpeg';
 import gizverseLogo from '../img/gizverse-logo.jpeg';
@@ -52,7 +51,7 @@ const cleanAddress = (settings.contact_info.address || '')
   <body class="flex min-h-screen flex-col">
     <div class="cyber-grid" aria-hidden="true"></div>
 
-    {settings.show_splash_screen && (
+    {settings.show_splash_screen && !currentPath.startsWith('/admin') && !currentPath.startsWith('/login') && (
       <div transition:persist="gizverse-splash">
         <SplashScreen
           client:load
@@ -80,9 +79,7 @@ const cleanAddress = (settings.contact_info.address || '')
     </main>
 
     {!hideFooter && (
-      <section class="mx-auto mt-16 w-full max-w-7xl space-y-16 px-4 sm:px-6 lg:px-8 no-print">
-        <FeedbackForm client:load />
-
+      <section class="mx-auto mt-16 w-full max-w-7xl px-4 sm:px-6 lg:px-8 no-print">
         <div class="glass-card overflow-hidden rounded-3xl p-6 sm:p-8">
           <div class="mb-5">
             <span class="badge-mono text-[#38BDF8]">Venue Location</span>

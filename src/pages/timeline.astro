@@ -2,6 +2,8 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getStore } from '@/lib/store';
 import { TimelineIcon } from '@/lib/timeline-icons';
+import { detectPassEventType } from '@/lib/event-pass-types';
+import EventQrScannerButton from '@/components/EventQrScannerButton';
 
 const db = getStore();
 const visibleEvents = [...db.timeline_events]
@@ -61,6 +63,7 @@ const iconNodeClass = (status: string) => {
         <div class="relative ml-4 space-y-6 border-l-2 border-[#1E3A5F] pl-10 sm:ml-5 sm:pl-12">
           {round1.map((ev) => {
             const step = String(stepIndexMap.get(ev.id) ?? 0).padStart(2, '0');
+            const passType = detectPassEventType(ev.title, ev.icon);
             return (
               <div class="relative">
                 <span
@@ -93,6 +96,9 @@ const iconNodeClass = (status: string) => {
                       <strong class="text-[#38BDF8]">Note:</strong> {ev.instructions}
                     </p>
                   )}
+                  {passType && (
+                    <EventQrScannerButton client:load eventType={passType} eventTitle={ev.title} />
+                  )}
                 </article>
               </div>
             );
@@ -114,6 +120,7 @@ const iconNodeClass = (status: string) => {
         <div class="relative ml-4 space-y-6 border-l-2 border-[#1E3A5F] pl-10 sm:ml-5 sm:pl-12">
           {round2.map((ev) => {
             const step = String(stepIndexMap.get(ev.id) ?? 0).padStart(2, '0');
+            const passType = detectPassEventType(ev.title, ev.icon);
             return (
               <div class="relative">
                 <span
@@ -145,6 +152,9 @@ const iconNodeClass = (status: string) => {
                     <p class="mt-3 rounded-lg border border-[#1E3A5F] bg-[#060B14]/70 px-3 py-2 text-xs text-[#BAE6FD]">
                       <strong class="text-[#7DD3FC]">Instructions:</strong> {ev.instructions}
                     </p>
+                  )}
+                  {passType && (
+                    <EventQrScannerButton client:load eventType={passType} eventTitle={ev.title} />
                   )}
                 </article>
               </div>

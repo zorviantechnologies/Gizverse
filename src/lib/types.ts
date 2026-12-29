@@ -169,6 +169,7 @@ export interface TimelineEvent {
   status: TimelineStatus;
   sort_order: number;
   is_visible: boolean;
+  icon?: string;
 }
 
 export interface SubmissionFile {

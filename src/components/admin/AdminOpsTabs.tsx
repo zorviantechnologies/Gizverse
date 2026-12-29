@@ -4,6 +4,7 @@ import {
   Trash2, DoorOpen, Users, Eye,
 } from 'lucide-react';
 import type { Room, RoomAllocation, Team, TeamMember } from '@/lib/types';
+import { AdminEventQrCard } from './AdminEventQrCard';
 
 export interface AdminOpsProps {
   registrations: {
@@ -415,6 +416,9 @@ export function CheckInTab({ checkIns, canRevertCheckIn, onRefresh, flash }: Pic
         </div>
         <a href="/api/admin/reports?type=attendance&format=csv" className="btn-secondary !py-1.5 !px-3 text-xs"><Download className="h-3.5 w-3.5" /> Export Attendance</a>
       </div>
+
+      {/* Permanent Admin-Only Check-in QR Code */}
+      <AdminEventQrCard type="checkin" />
 
       {/* QR Scanner / Manual Verification */}
       <div className="glass-card glow-border rounded-2xl p-5">

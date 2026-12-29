@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Coffee, UtensilsCrossed, MessageSquareHeart, Lightbulb, CheckCircle2, Circle } from 'lucide-react';
 import type { ProblemCategory, ProblemStatement, Team } from '@/lib/types';
+import { AdminEventQrCard } from './AdminEventQrCard';
 
 export function ProblemStatementsTab({
   problems,
@@ -98,6 +99,9 @@ export function RefreshmentsTab({ teams }: { teams: Team[] }) {
         <span className="badge-mono text-[#7DD3FC]">{teams.length} Teams</span>
       </div>
 
+      {/* Permanent Admin-Only Refreshments QR Code */}
+      <AdminEventQrCard type="refreshments" />
+
       <div className="glass-card overflow-hidden rounded-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -160,6 +164,9 @@ export function FoodTab({ teams }: { teams: Team[] }) {
         </div>
         <span className="badge-mono text-[#7DD3FC]">{teams.length} Teams</span>
       </div>
+
+      {/* Permanent Admin-Only Food QR Code */}
+      <AdminEventQrCard type="food" />
 
       <div className="glass-card overflow-hidden rounded-2xl">
         <div className="overflow-x-auto">

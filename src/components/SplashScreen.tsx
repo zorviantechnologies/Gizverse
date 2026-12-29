@@ -83,7 +83,6 @@ export default function SplashScreen({
 
   useEffect(() => {
     if (!enabled) return;
-    if (window.location.pathname.startsWith('/admin') || window.location.pathname.startsWith('/login')) return;
     // Play on EVERY fresh page open & browser refresh, but NOT on internal ClientRouter navigations
     if (window.__GIZVERSE_SPLASH_SHOWN__) return;
     window.__GIZVERSE_SPLASH_SHOWN__ = true;

@@ -105,29 +105,48 @@ export const POST: APIRoute = async ({ request, locals }) => {
   if (body.action === 'upsert_timeline') {
     const t = body.event as Record<string, unknown>;
     if (!t?.title || !t?.event_date) return jsonResponse({ error: 'Title and date required.' }, 400);
+    const validRound = (r: unknown): TimelineRound =>
+      r === 'round_1_online' || r === 'round_2_offline' ? r : 'round_1_online';
+    const validStatus = (s: unknown): TimelineStatus =>
+      s === 'completed' || s === 'active' || s === 'upcoming' ? s : 'upcoming';
+
     const existing = t.id ? db.timeline_events.find((x) => x.id === t.id) : undefined;
     if (existing) {
-      existing.title = String(t.title);
+      existing.title = String(t.title).trim();
       existing.description = String(t.description ?? existing.description);
       existing.instructions = String(t.instructions ?? existing.instructions);
-      existing.event_date = String(t.event_date);
-      existing.event_time = String(t.event_time ?? existing.event_time);
-      existing.status = (t.status as TimelineStatus) ?? existing.status;
-      existing.round = (t.round as TimelineRound) ?? existing.round;
+      existing.event_date = String(t.event_date).trim();
+      existing.event_time = String(t.event_time ?? existing.event_time).trim();
+      existing.status = t.status ? validStatus(t.status) : existing.status;
+      existing.round = t.round ? validRound(t.round) : existing.round;
+      if (typeof t.sort_order === 'number' && Number.isFinite(t.sort_order)) {
+        existing.sort_order = Math.max(1, Math.round(t.sort_order));
+      }
+      if (typeof t.is_visible === 'boolean') {
+        existing.is_visible = t.is_visible;
+      }
+      if (typeof t.icon === 'string') {
+        existing.icon = t.icon.trim() || existing.icon;
+      }
     } else {
       db.timeline_events.push({
         id: generateId('tl'),
-        round: (t.round as TimelineRound) ?? 'round_1_online',
-        title: String(t.title),
+        round: validRound(t.round),
+        title: String(t.title).trim(),
         description: String(t.description ?? ''),
         instructions: String(t.instructions ?? ''),
-        event_date: String(t.event_date),
-        event_time: String(t.event_time ?? 'TBD'),
-        status: (t.status as TimelineStatus) ?? 'upcoming',
-        sort_order: db.timeline_events.length + 1,
-        is_visible: true,
+        event_date: String(t.event_date).trim(),
+        event_time: String(t.event_time ?? 'TBD').trim(),
+        status: validStatus(t.status),
+        sort_order:
+          typeof t.sort_order === 'number' && Number.isFinite(t.sort_order)
+            ? Math.max(1, Math.round(t.sort_order))
+            : db.timeline_events.reduce((m, e) => Math.max(m, e.sort_order), 0) + 1,
+        is_visible: typeof t.is_visible === 'boolean' ? t.is_visible : true,
+        icon: typeof t.icon === 'string' && t.icon.trim() ? t.icon.trim() : undefined,
       });
     }
+    db.timeline_events.sort((a, b) => a.sort_order - b.sort_order);
     logAudit(db, user, 'TIMELINE_UPDATED', 'timeline_events', String(t.id ?? 'new'), { title: t.title });
     persistStore(db);
     return jsonResponse({ ok: true, timeline: db.timeline_events });
@@ -135,8 +154,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   if (body.action === 'delete_timeline' && typeof body.id === 'string') {
     db.timeline_events = db.timeline_events.filter((e) => e.id !== body.id);
+    logAudit(db, user, 'TIMELINE_DELETED', 'timeline_events', body.id, {});
     persistStore(db);
-    return jsonResponse({ ok: true });
+    return jsonResponse({ ok: true, timeline: db.timeline_events });
   }
 
   if (body.action === 'update_contact_status' && typeof body.id === 'string' && typeof body.status === 'string') {

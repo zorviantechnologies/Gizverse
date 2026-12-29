@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import QRCode from 'qrcode';
+import React, { useState } from 'react';
 import {
-  Loader2, LogIn, UserPlus, CheckCircle2, Printer, Users,
-  ShieldCheck, KeyRound, ArrowRight, ArrowLeft, QrCode, ExternalLink, Mail,
+  Loader2, LogIn, UserPlus, CheckCircle2, Users,
+  ShieldCheck, KeyRound, ArrowRight, ArrowLeft, QrCode, ExternalLink, Mail, Download,
 } from 'lucide-react';
 
 /**
@@ -87,89 +86,105 @@ interface RegisterProblemOption {
 interface RegisterFormProps {
   problems?: RegisterProblemOption[];
   eventTitle?: string;
+  paymentQrUrl?: string;
 }
 
 interface ParticipantDraft {
   full_name: string;
   phone: string;
   email: string;
+  department: string;
+  custom_department: string;
+  year_of_study: string;
 }
 
 interface RegistrationSuccess {
-  registration_code: string;
-  team_code: string;
   team_name: string;
-  college: string;
-  department: string;
-  year_of_study: string;
-  leader_name: string;
   leader_email: string;
-  members_count: number;
-  upi_transaction_id: string;
-  payment_amount: number;
-  qr_token: string;
-  qrDataUrl: string | null;
 }
 
 const YEAR_OPTIONS = ['1', '2', '3', '4'];
-const UPI_PAYMENT_URI = 'upi://pay?pa=ppgit.gizverse@okaxis&pn=GIZVERSE%202027&am=300&cu=INR&tn=Team%20Registration';
-const GROUP_JOIN_LINK = 'https://chat.whatsapp.com/GIZVERSE2027';
+const DEPARTMENT_OPTIONS = [
+  'IT',
+  'CSE',
+  'AIML',
+  'AI & DS',
+  'AGRI',
+  'ECE',
+  'EEE',
+  'MECH',
+  'CIVIL',
+  'Biotechnology',
+  'Cyber Security',
+  'Other',
+];
+const GROUP_JOIN_LINK = 'https://chat.whatsapp.com/JxidNXbLUoKBlnCEpViZBI';
 
-export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps) {
+const sanitizePhone = (val: string) => val.replace(/\D/g, '').slice(0, 10);
+const isValidPhone10 = (val: string) => /^\d{10}$/.test(val.trim());
+const resolveDepartment = (p: ParticipantDraft) =>
+  p.department === 'Other' ? p.custom_department.trim() : p.department.trim();
+
+const makeEmptyParticipant = (): ParticipantDraft => ({
+  full_name: '',
+  phone: '',
+  email: '',
+  department: '',
+  custom_department: '',
+  year_of_study: '',
+});
+
+export function RegisterForm({
+  eventTitle = 'GIZVERSE 2027',
+  paymentQrUrl = '',
+}: RegisterFormProps) {
   const [step, setStep] = useState<'details' | 'payment'>('details');
   const [teamName, setTeamName] = useState('');
   const [college, setCollege] = useState('');
-  const [department, setDepartment] = useState('');
-  const [yearOfStudy, setYearOfStudy] = useState('1');
 
-  const [leader, setLeader] = useState<ParticipantDraft>({ full_name: '', phone: '', email: '' });
-  const [participant2, setParticipant2] = useState<ParticipantDraft>({ full_name: '', phone: '', email: '' });
-  const [participant3, setParticipant3] = useState<ParticipantDraft>({ full_name: '', phone: '', email: '' });
-  const [participant4, setParticipant4] = useState<ParticipantDraft>({ full_name: '', phone: '', email: '' });
+  const [leader, setLeader] = useState<ParticipantDraft>(makeEmptyParticipant());
+  const [participant2, setParticipant2] = useState<ParticipantDraft>(makeEmptyParticipant());
+  const [participant3, setParticipant3] = useState<ParticipantDraft>(makeEmptyParticipant());
+  const [participant4, setParticipant4] = useState<ParticipantDraft>(makeEmptyParticipant());
 
   const [upiTransactionId, setUpiTransactionId] = useState('');
-  const [paymentQrUrl, setPaymentQrUrl] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [confirmation, setConfirmation] = useState<RegistrationSuccess | null>(null);
 
-  useEffect(() => {
-    QRCode.toDataURL(UPI_PAYMENT_URI, {
-      width: 220,
-      margin: 1,
-      color: { dark: '#060B14', light: '#FFFFFF' },
-    })
-      .then((url) => setPaymentQrUrl(url))
-      .catch(() => setPaymentQrUrl(''));
-  }, []);
+  const validateParticipant = (p: ParticipantDraft, label: string): string | null => {
+    if (!p.full_name.trim()) return `${label} Name is required.`;
+    if (!isValidPhone10(p.phone)) return `${label} Mobile Number must be 10 digits.`;
+    if (!p.email.trim()) return `${label} Email ID is required.`;
+    const dept = resolveDepartment(p);
+    if (!dept) return `Please select or enter ${label} Department.`;
+    if (!p.year_of_study) return `Please select ${label} Year.`;
+    return null;
+  };
 
   const handleProceedToPayment = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!teamName.trim() || !college.trim() || !department.trim()) {
-      setError('Please fill in Team Name, College Name, and Department.');
+    if (!teamName.trim() || !college.trim()) {
+      setError('Please fill in Team Name and College Name.');
       return;
     }
-    if (!leader.full_name.trim() || !leader.phone.trim() || !leader.email.trim()) {
-      setError('Please complete Team Leader details.');
-      return;
-    }
-    if (!participant2.full_name.trim() || !participant2.phone.trim() || !participant2.email.trim()) {
-      setError('Participant 2 details are required.');
-      return;
-    }
-    if (!participant3.full_name.trim() || !participant3.phone.trim() || !participant3.email.trim()) {
-      setError('Participant 3 details are required.');
-      return;
-    }
+    const err1 = validateParticipant(leader, 'Team Leader');
+    if (err1) { setError(err1); return; }
+    const err2 = validateParticipant(participant2, 'Participant 2');
+    if (err2) { setError(err2); return; }
+    const err3 = validateParticipant(participant3, 'Participant 3');
+    if (err3) { setError(err3); return; }
+
     const p4HasAny =
-      participant4.full_name.trim() || participant4.phone.trim() || participant4.email.trim();
-    if (
-      p4HasAny &&
-      (!participant4.full_name.trim() || !participant4.phone.trim() || !participant4.email.trim())
-    ) {
-      setError('If adding Participant 4, please fill Name, Mobile Number, and Email ID.');
-      return;
+      participant4.full_name.trim() ||
+      participant4.phone.trim() ||
+      participant4.email.trim() ||
+      participant4.department ||
+      participant4.year_of_study;
+    if (p4HasAny) {
+      const err4 = validateParticipant(participant4, 'Participant 4');
+      if (err4) { setError(err4); return; }
     }
     setStep('payment');
   };
@@ -182,9 +197,30 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
       return;
     }
 
-    const members: ParticipantDraft[] = [participant2, participant3];
-    if (participant4.full_name.trim() && participant4.phone.trim() && participant4.email.trim()) {
-      members.push(participant4);
+    const members = [
+      {
+        full_name: participant2.full_name.trim(),
+        phone: participant2.phone.trim(),
+        email: participant2.email.trim(),
+        department: resolveDepartment(participant2),
+        year_of_study: participant2.year_of_study,
+      },
+      {
+        full_name: participant3.full_name.trim(),
+        phone: participant3.phone.trim(),
+        email: participant3.email.trim(),
+        department: resolveDepartment(participant3),
+        year_of_study: participant3.year_of_study,
+      },
+    ];
+    if (participant4.full_name.trim() && isValidPhone10(participant4.phone) && participant4.email.trim()) {
+      members.push({
+        full_name: participant4.full_name.trim(),
+        phone: participant4.phone.trim(),
+        email: participant4.email.trim(),
+        department: resolveDepartment(participant4) || 'Other',
+        year_of_study: participant4.year_of_study || '1',
+      });
     }
 
     setLoading(true);
@@ -192,11 +228,11 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
       const payload = {
         team_name: teamName.trim(),
         college: college.trim(),
-        department: department.trim(),
-        year_of_study: yearOfStudy,
         full_name: leader.full_name.trim(),
         phone: leader.phone.trim(),
         email: leader.email.trim(),
+        leader_department: resolveDepartment(leader),
+        leader_year: leader.year_of_study,
         upi_transaction_id: upiTransactionId.trim(),
         members,
       };
@@ -209,7 +245,10 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
       if (!res.ok) {
         setError(data.error || 'Registration failed.');
       } else {
-        setConfirmation(data as RegistrationSuccess);
+        setConfirmation({
+          team_name: data.team_name ?? teamName.trim(),
+          leader_email: data.leader_email ?? leader.email.trim(),
+        });
       }
     } catch {
       setError('Network error. Please retry.');
@@ -225,41 +264,11 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
           <CheckCircle2 className="h-8 w-8" />
         </div>
         <div>
-          <p className="badge-mono text-[#38BDF8]">{eventTitle} · Registration Submitted</p>
-          <h1 className="text-gradient-brand mt-1 text-3xl font-bold">Registration Completed!</h1>
-        </div>
-
-        <div className="grid gap-3 rounded-2xl border border-[#1E3A5F] bg-[#060B14]/80 p-5 text-left sm:grid-cols-2">
-          <div>
-            <p className="badge-mono text-[#BAE6FD]">Registration ID</p>
-            <p className="mt-1 font-mono text-lg font-bold text-[#38BDF8]">{confirmation.registration_code}</p>
-          </div>
-          <div>
-            <p className="badge-mono text-[#BAE6FD]">Team Code</p>
-            <p className="mt-1 font-mono text-lg font-bold text-white">{confirmation.team_code}</p>
-          </div>
-          <div>
-            <p className="badge-mono text-[#BAE6FD]">Team Name</p>
-            <p className="mt-1 text-sm font-semibold text-white">{confirmation.team_name}</p>
-          </div>
-          <div>
-            <p className="badge-mono text-[#BAE6FD]">Members &amp; Year</p>
-            <p className="mt-1 text-sm font-semibold text-white">
-              {confirmation.members_count} Members · Year {confirmation.year_of_study}
-            </p>
-          </div>
-          <div>
-            <p className="badge-mono text-[#BAE6FD]">UPI Transaction ID</p>
-            <p className="mt-1 font-mono text-xs text-[#7DD3FC]">{confirmation.upi_transaction_id}</p>
-          </div>
-          <div>
-            <p className="badge-mono text-[#BAE6FD]">Amount Paid</p>
-            <p className="mt-1 font-mono text-xs font-bold text-white">₹{confirmation.payment_amount} (Verification Pending)</p>
-          </div>
+          <h1 className="text-gradient-brand text-3xl font-bold">Registration Completed!</h1>
         </div>
 
         {/* Join Group Link */}
-        <div className="rounded-2xl border border-[#38BDF8]/40 bg-[#0B1322] p-5 space-y-3">
+        <div className="rounded-2xl border border-[#38BDF8]/40 bg-[#0B1322] p-6 space-y-4">
           <p className="text-sm font-semibold text-white">Join Official Hackathon Group</p>
           <a
             href={GROUP_JOIN_LINK}
@@ -269,27 +278,10 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
           >
             Join Group <ExternalLink className="h-4 w-4" />
           </a>
-          <p className="flex items-center justify-center gap-2 pt-1 text-xs font-medium text-[#7DD3FC]">
+          <p className="flex items-center justify-center gap-2 pt-1 text-xs font-bold text-white">
             <Mail className="h-4 w-4 shrink-0 text-[#38BDF8]" />
-            After registration is complete, Team Leader please check your Email ID ({confirmation.leader_email}).
+            <strong>Team Leader please check your Email ID ({confirmation.leader_email}).</strong>
           </p>
-        </div>
-
-        {confirmation.qrDataUrl && (
-          <div className="mx-auto flex w-fit flex-col items-center rounded-2xl border border-[#0EA5E9]/40 bg-[#060B14]/90 p-5">
-            <img
-              src={confirmation.qrDataUrl}
-              alt="Event Check-in QR Pass"
-              className="h-40 w-40 rounded-xl bg-white p-2"
-            />
-            <p className="badge-mono mt-3 text-[#7DD3FC]">{confirmation.qr_token}</p>
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2 no-print">
-          <button type="button" onClick={() => window.print()} className="btn-secondary cursor-pointer">
-            <Printer className="h-4 w-4" /> Print / Save Pass
-          </button>
         </div>
       </div>
     );
@@ -302,14 +294,17 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
         <h1 className="text-gradient-brand mt-1 text-3xl font-bold">Register Now</h1>
       </div>
 
-      {/* Step indicator */}
-      <div className="grid grid-cols-2 gap-3 text-center font-mono text-xs">
-        <div className={`rounded-xl border px-3 py-2 ${step === 'details' ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-white' : 'border-[#1E3A5F] text-[#BAE6FD]'}`}>
-          1. Team &amp; Member Details
-        </div>
-        <div className={`rounded-xl border px-3 py-2 ${step === 'payment' ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-white' : 'border-[#1E3A5F] text-[#BAE6FD]'}`}>
-          2. Payment (₹300 / Team)
-        </div>
+      {/* Step indicator: only show Payment step once moved to next process */}
+      <div className="text-center font-mono text-xs">
+        {step === 'details' ? (
+          <div className="rounded-xl border border-[#38BDF8] bg-[#38BDF8]/15 px-3 py-2 text-white">
+            1. Team &amp; Member Details
+          </div>
+        ) : (
+          <div className="rounded-xl border border-[#38BDF8] bg-[#38BDF8]/15 px-3 py-2 text-white">
+            2. Payment (₹300 / Team)
+          </div>
+        )}
       </div>
 
       {step === 'details' ? (
@@ -317,7 +312,7 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
           {/* Team & College Info */}
           <div className="space-y-4 rounded-xl border border-[#1E3A5F] bg-[#060B14]/55 p-4 sm:p-5">
             <h2 className="badge-mono flex items-center gap-2 text-[#7DD3FC]">
-              <Users className="h-4 w-4" /> Team &amp; Academic Details
+              <Users className="h-4 w-4" /> Team &amp; College Details
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -342,30 +337,6 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
                   onChange={(e) => setCollege(e.target.value)}
                 />
               </div>
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Department *</label>
-                <input
-                  required
-                  type="text"
-                  className="input-cyber"
-                  placeholder="e.g. IT, CSE, AI & DS"
-                  value={department}
-                  onChange={(e) => setDepartment(e.target.value)}
-                />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">Select Year of Study *</label>
-                <select
-                  required
-                  className="input-cyber"
-                  value={yearOfStudy}
-                  onChange={(e) => setYearOfStudy(e.target.value)}
-                >
-                  {YEAR_OPTIONS.map((y) => (
-                    <option key={y} value={y}>Year {y}</option>
-                  ))}
-                </select>
-              </div>
             </div>
           </div>
 
@@ -385,14 +356,17 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#E0F2FE]">Mobile Number *</label>
+                <label className="mb-1 block text-xs font-medium text-[#E0F2FE]">Mobile Number (10 digits) *</label>
                 <input
                   required
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  pattern="\d{10}"
                   className="input-cyber"
-                  placeholder="+91 98765 43210"
+                  placeholder="10-digit mobile number"
                   value={leader.phone}
-                  onChange={(e) => setLeader({ ...leader, phone: e.target.value })}
+                  onChange={(e) => setLeader({ ...leader, phone: sanitizePhone(e.target.value) })}
                 />
               </div>
               <div>
@@ -407,6 +381,49 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
                 />
               </div>
             </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#E0F2FE]">Select Department *</label>
+                <select
+                  required
+                  className="input-cyber"
+                  value={leader.department}
+                  onChange={(e) => setLeader({ ...leader, department: e.target.value })}
+                >
+                  <option value="">Select Department</option>
+                  {DEPARTMENT_OPTIONS.map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#E0F2FE]">Select Year *</label>
+                <select
+                  required
+                  className="input-cyber"
+                  value={leader.year_of_study}
+                  onChange={(e) => setLeader({ ...leader, year_of_study: e.target.value })}
+                >
+                  <option value="">Select Year</option>
+                  {YEAR_OPTIONS.map((y) => (
+                    <option key={y} value={y}>Year {y}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            {leader.department === 'Other' && (
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#E0F2FE]">Enter Department Name *</label>
+                <input
+                  required
+                  type="text"
+                  className="input-cyber"
+                  placeholder="Type your department name"
+                  value={leader.custom_department}
+                  onChange={(e) => setLeader({ ...leader, custom_department: e.target.value })}
+                />
+              </div>
+            )}
           </div>
 
           {/* Team Members */}
@@ -414,7 +431,7 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
             <h2 className="badge-mono text-[#7DD3FC]">Team Member Details</h2>
 
             {/* Participant 2 (Required) */}
-            <div className="space-y-2 rounded-xl border border-[#1E3A5F]/80 bg-[#0B1322]/60 p-3.5">
+            <div className="space-y-3 rounded-xl border border-[#1E3A5F]/80 bg-[#0B1322]/60 p-3.5">
               <p className="text-xs font-semibold text-white">Participant 2 (Required) *</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 <input
@@ -428,10 +445,13 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
                 <input
                   required
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  pattern="\d{10}"
                   className="input-cyber text-xs"
-                  placeholder="Mobile Number *"
+                  placeholder="10-digit Mobile Number *"
                   value={participant2.phone}
-                  onChange={(e) => setParticipant2({ ...participant2, phone: e.target.value })}
+                  onChange={(e) => setParticipant2({ ...participant2, phone: sanitizePhone(e.target.value) })}
                 />
                 <input
                   required
@@ -442,10 +462,44 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
                   onChange={(e) => setParticipant2({ ...participant2, email: e.target.value })}
                 />
               </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <select
+                  required
+                  className="input-cyber text-xs"
+                  value={participant2.department}
+                  onChange={(e) => setParticipant2({ ...participant2, department: e.target.value })}
+                >
+                  <option value="">Select Department *</option>
+                  {DEPARTMENT_OPTIONS.map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+                <select
+                  required
+                  className="input-cyber text-xs"
+                  value={participant2.year_of_study}
+                  onChange={(e) => setParticipant2({ ...participant2, year_of_study: e.target.value })}
+                >
+                  <option value="">Select Year *</option>
+                  {YEAR_OPTIONS.map((y) => (
+                    <option key={y} value={y}>Year {y}</option>
+                  ))}
+                </select>
+              </div>
+              {participant2.department === 'Other' && (
+                <input
+                  required
+                  type="text"
+                  className="input-cyber text-xs"
+                  placeholder="Enter Department Name *"
+                  value={participant2.custom_department}
+                  onChange={(e) => setParticipant2({ ...participant2, custom_department: e.target.value })}
+                />
+              )}
             </div>
 
             {/* Participant 3 (Required) */}
-            <div className="space-y-2 rounded-xl border border-[#1E3A5F]/80 bg-[#0B1322]/60 p-3.5">
+            <div className="space-y-3 rounded-xl border border-[#1E3A5F]/80 bg-[#0B1322]/60 p-3.5">
               <p className="text-xs font-semibold text-white">Participant 3 (Required) *</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 <input
@@ -459,10 +513,13 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
                 <input
                   required
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  pattern="\d{10}"
                   className="input-cyber text-xs"
-                  placeholder="Mobile Number *"
+                  placeholder="10-digit Mobile Number *"
                   value={participant3.phone}
-                  onChange={(e) => setParticipant3({ ...participant3, phone: e.target.value })}
+                  onChange={(e) => setParticipant3({ ...participant3, phone: sanitizePhone(e.target.value) })}
                 />
                 <input
                   required
@@ -473,10 +530,44 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
                   onChange={(e) => setParticipant3({ ...participant3, email: e.target.value })}
                 />
               </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <select
+                  required
+                  className="input-cyber text-xs"
+                  value={participant3.department}
+                  onChange={(e) => setParticipant3({ ...participant3, department: e.target.value })}
+                >
+                  <option value="">Select Department *</option>
+                  {DEPARTMENT_OPTIONS.map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+                <select
+                  required
+                  className="input-cyber text-xs"
+                  value={participant3.year_of_study}
+                  onChange={(e) => setParticipant3({ ...participant3, year_of_study: e.target.value })}
+                >
+                  <option value="">Select Year *</option>
+                  {YEAR_OPTIONS.map((y) => (
+                    <option key={y} value={y}>Year {y}</option>
+                  ))}
+                </select>
+              </div>
+              {participant3.department === 'Other' && (
+                <input
+                  required
+                  type="text"
+                  className="input-cyber text-xs"
+                  placeholder="Enter Department Name *"
+                  value={participant3.custom_department}
+                  onChange={(e) => setParticipant3({ ...participant3, custom_department: e.target.value })}
+                />
+              )}
             </div>
 
             {/* Participant 4 (Optional) */}
-            <div className="space-y-2 rounded-xl border border-[#1E3A5F]/60 bg-[#0B1322]/40 p-3.5">
+            <div className="space-y-3 rounded-xl border border-[#1E3A5F]/60 bg-[#0B1322]/40 p-3.5">
               <p className="text-xs font-semibold text-[#BAE6FD]">Participant 4 (Optional)</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 <input
@@ -488,10 +579,12 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
                 />
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
                   className="input-cyber text-xs"
-                  placeholder="Mobile Number (Optional)"
+                  placeholder="10-digit Mobile Number (Optional)"
                   value={participant4.phone}
-                  onChange={(e) => setParticipant4({ ...participant4, phone: e.target.value })}
+                  onChange={(e) => setParticipant4({ ...participant4, phone: sanitizePhone(e.target.value) })}
                 />
                 <input
                   type="email"
@@ -501,6 +594,38 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
                   onChange={(e) => setParticipant4({ ...participant4, email: e.target.value })}
                 />
               </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <select
+                  className="input-cyber text-xs"
+                  value={participant4.department}
+                  onChange={(e) => setParticipant4({ ...participant4, department: e.target.value })}
+                >
+                  <option value="">Select Department (Optional)</option>
+                  {DEPARTMENT_OPTIONS.map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+                <select
+                  className="input-cyber text-xs"
+                  value={participant4.year_of_study}
+                  onChange={(e) => setParticipant4({ ...participant4, year_of_study: e.target.value })}
+                >
+                  <option value="">Select Year (Optional)</option>
+                  {YEAR_OPTIONS.map((y) => (
+                    <option key={y} value={y}>Year {y}</option>
+                  ))}
+                </select>
+              </div>
+              {participant4.department === 'Other' && (
+                <input
+                  required
+                  type="text"
+                  className="input-cyber text-xs"
+                  placeholder="Enter Department Name"
+                  value={participant4.custom_department}
+                  onChange={(e) => setParticipant4({ ...participant4, custom_department: e.target.value })}
+                />
+              )}
             </div>
           </div>
 
@@ -523,15 +648,21 @@ export function RegisterForm({ eventTitle = 'GIZVERSE 2027' }: RegisterFormProps
             </div>
 
             {paymentQrUrl && (
-              <div className="rounded-2xl border-2 border-[#38BDF8]/60 bg-white p-3 shadow-[0_0_30px_rgba(56,189,248,0.35)]">
-                <img src={paymentQrUrl} alt="UPI Payment QR Code ₹300" className="h-48 w-48" />
-              </div>
+              <>
+                <div className="overflow-hidden rounded-2xl border-2 border-[#38BDF8]/60 bg-white p-2 shadow-[0_0_30px_rgba(56,189,248,0.35)]">
+                  <img src={paymentQrUrl} alt="Payment QR Code ₹300" className="h-60 w-60 object-contain" />
+                </div>
+                <a
+                  href={paymentQrUrl}
+                  download="gizverse-payment-qr.jpeg"
+                  className="btn-secondary inline-flex items-center gap-2 !py-2 !px-4 !text-xs"
+                >
+                  <Download className="h-4 w-4 text-[#38BDF8]" /> Download QR Code
+                </a>
+              </>
             )}
 
-            <div className="space-y-1">
-              <p className="font-display text-lg font-bold text-white">Amount: ₹300 / Team</p>
-              <p className="font-mono text-xs text-[#7DD3FC]">UPI ID: ppgit.gizverse@okaxis</p>
-            </div>
+            <p className="font-display text-lg font-bold text-white">Amount: ₹300 / Team</p>
 
             <div className="w-full max-w-md pt-2 text-left">
               <label className="mb-1.5 block text-xs font-medium text-[#E0F2FE]">

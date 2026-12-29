@@ -32,6 +32,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   const data = parsed.data;
   const leaderEmail = data.email.trim().toLowerCase();
+  const leaderDept = data.leader_department.trim();
+  const leaderYear = data.leader_year.trim();
   const teamName = data.team_name.trim();
   const extraMembers = data.members ?? [];
   const totalCount = 1 + extraMembers.length;
@@ -79,8 +81,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
               team_code: teamCode,
               name: teamName,
               college: data.college.trim(),
-              department: data.department.trim(),
-              tagline: `Year ${data.year_of_study} · UPI: ${upiTxId}`,
+              department: leaderDept,
+              tagline: `Year ${leaderYear} · UPI: ${upiTxId}`,
             })
             .select('id')
             .single();
@@ -105,9 +107,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     password_hash: hashPassword(internalRandomPassword),
     phone: data.phone.trim(),
     college: data.college.trim(),
-    department: data.department.trim(),
+    department: leaderDept,
     degree: 'UG/PG',
-    year_of_study: data.year_of_study,
+    year_of_study: leaderYear,
     student_id: `${teamCode}-L1`,
     roles: ['participant'] as const,
     is_verified: true,
@@ -123,8 +125,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     name: teamName,
     leader_id: localUserId,
     college: data.college.trim(),
-    department: data.department.trim(),
-    tagline: `Year ${data.year_of_study}`,
+    department: leaderDept,
+    tagline: `Year ${leaderYear}`,
     problem_statement_id: null,
     created_at: now,
     updated_at: now,
@@ -139,9 +141,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     email: leaderEmail,
     phone: data.phone.trim(),
     college: data.college.trim(),
-    department: data.department.trim(),
+    department: leaderDept,
     degree: 'UG/PG',
-    year_of_study: data.year_of_study,
+    year_of_study: leaderYear,
     student_id: `${teamCode}-P1`,
     is_leader: true,
     confirmed: true,
@@ -159,9 +161,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       email: m.email.trim().toLowerCase(),
       phone: m.phone.trim(),
       college: data.college.trim(),
-      department: data.department.trim(),
+      department: m.department.trim(),
       degree: 'UG/PG',
-      year_of_study: data.year_of_study,
+      year_of_study: m.year_of_study.trim(),
       student_id: `${teamCode}-P${idx + 2}`,
       is_leader: false,
       confirmed: true,

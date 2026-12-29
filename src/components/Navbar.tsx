@@ -1,38 +1,23 @@
 import React, { useState } from 'react';
-import { Menu, X, LayoutDashboard, LogOut, ShieldCheck, Scale, ArrowLeft } from 'lucide-react';
+import { Menu, X, ArrowLeft } from 'lucide-react';
 import type { SessionUser } from '@/lib/types';
 
 interface NavbarProps {
   currentPath: string;
   eventTitle: string;
   techTitansLogoUrl?: string;
-  user: SessionUser | null;
+  user?: SessionUser | null;
 }
 
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },
-  { href: '/problems', label: 'Problem Statements' },
-  { href: '/ppt-submission', label: 'PPT Submission' },
   { href: '/timeline', label: 'Timeline' },
-  { href: '/results', label: 'Results' },
   { href: '/contact', label: 'Contact' },
 ];
 
-export default function Navbar({ currentPath, eventTitle, techTitansLogoUrl, user }: NavbarProps) {
+export default function Navbar({ currentPath, eventTitle, techTitansLogoUrl }: NavbarProps) {
   const [open, setOpen] = useState(false);
-
-  const isAdmin = user?.roles.some((r) =>
-    ['super_admin', 'admin', 'registration_manager', 'check_in_staff'].includes(r),
-  );
-  const isJudge = user?.roles.includes('judge');
-  const dashboardHref = isAdmin ? '/admin' : isJudge ? '/judge' : '/dashboard';
-  const dashboardLabel = isAdmin ? 'Admin Console' : isJudge ? 'Judge Portal' : 'Dashboard';
-
-  const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
-    window.location.href = '/';
-  };
 
   const isHome = currentPath === '/';
 
@@ -102,37 +87,9 @@ export default function Navbar({ currentPath, eventTitle, techTitansLogoUrl, use
 
         {/* Actions */}
         <div className="hidden items-center gap-2.5 lg:flex">
-          {user ? (
-            <>
-              <a
-                href={dashboardHref}
-                className="btn-secondary !py-2 !px-3.5 !text-xs"
-              >
-                {isAdmin ? (
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#38BDF8]" />
-                ) : isJudge ? (
-                  <Scale className="h-3.5 w-3.5 text-white" />
-                ) : (
-                  <LayoutDashboard className="h-3.5 w-3.5 text-[#7DD3FC]" />
-                )}
-                {dashboardLabel}
-              </a>
-              <button
-                onClick={handleLogout}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#1E3A5F] text-[#BAE6FD] transition hover:border-rose-500/50 hover:text-rose-400"
-                title="Logout"
-                aria-label="Logout"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
-            </>
-          ) : (
-            <>
-              <a href="/register" className="btn-primary !py-2 !px-4 !text-sm">
-                Register Now
-              </a>
-            </>
-          )}
+          <a href="/register" className="btn-primary !py-2 !px-4 !text-sm">
+            Register Now
+          </a>
         </div>
 
         {/* Mobile Toggle */}
@@ -166,22 +123,9 @@ export default function Navbar({ currentPath, eventTitle, techTitansLogoUrl, use
               );
             })}
             <div className="mt-3 flex flex-col gap-2 border-t border-[#1E3A5F] pt-3">
-              {user ? (
-                <>
-                  <a href={dashboardHref} className="btn-primary w-full !py-2.5">
-                    {dashboardLabel}
-                  </a>
-                  <button onClick={handleLogout} className="btn-secondary w-full !py-2.5">
-                    Logout ({user.email})
-                  </button>
-                </>
-              ) : (
-                <>
-                  <a href="/register" className="btn-primary w-full !py-2.5">
-                    Register Now
-                  </a>
-                </>
-              )}
+              <a href="/register" className="btn-primary w-full !py-2.5">
+                Register Now
+              </a>
             </div>
           </div>
         </div>

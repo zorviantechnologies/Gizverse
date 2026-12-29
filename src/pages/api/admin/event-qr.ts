@@ -29,6 +29,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
   return jsonResponse({
     type: config.type,
     label: config.label,
+    tokenTitle: config.tokenTitle,
     code: config.code,
     description: config.description,
     qrDataUrl,

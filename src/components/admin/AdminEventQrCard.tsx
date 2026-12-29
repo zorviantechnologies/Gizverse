@@ -5,6 +5,7 @@ import type { PassEventType } from '@/lib/event-pass-types';
 interface AdminQrPayload {
   type: PassEventType;
   label: string;
+  tokenTitle: string;
   code: string;
   description: string;
   qrDataUrl: string;
@@ -19,6 +20,8 @@ const THEME: Record<
     iconBox: string;
     codeText: string;
     qrRing: string;
+    accentHex: string;
+    accentDarkHex: string;
     Icon: React.ComponentType<{ className?: string }>;
   }
 > = {
@@ -29,6 +32,8 @@ const THEME: Record<
     iconBox: 'border-[#38BDF8]/45 bg-[#38BDF8]/15 text-[#38BDF8]',
     codeText: 'text-[#38BDF8]',
     qrRing: 'ring-[#38BDF8]/50',
+    accentHex: '#0EA5E9',
+    accentDarkHex: '#0369A1',
     Icon: QrCode,
   },
   refreshments: {
@@ -38,6 +43,8 @@ const THEME: Record<
     iconBox: 'border-[#F59E0B]/50 bg-[#F59E0B]/15 text-[#FBBF24]',
     codeText: 'text-[#FBBF24]',
     qrRing: 'ring-[#F59E0B]/50',
+    accentHex: '#F59E0B',
+    accentDarkHex: '#B45309',
     Icon: Coffee,
   },
   food: {
@@ -47,6 +54,8 @@ const THEME: Record<
     iconBox: 'border-[#10B981]/50 bg-[#10B981]/15 text-[#34D399]',
     codeText: 'text-[#34D399]',
     qrRing: 'ring-[#10B981]/50',
+    accentHex: '#10B981',
+    accentDarkHex: '#047857',
     Icon: UtensilsCrossed,
   },
 };
@@ -55,6 +64,7 @@ export function AdminEventQrCard({ type }: { type: PassEventType }) {
   const [data, setData] = useState<AdminQrPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
 
   const theme = THEME[type];
   const Icon = theme.Icon;
@@ -78,6 +88,81 @@ export function AdminEventQrCard({ type }: { type: PassEventType }) {
     };
   }, [type]);
 
+  /**
+   * Builds a printable/downloadable PNG with the event token name ABOVE the QR code
+   * and deliberately WITHOUT printing the permanent code text on the image.
+   */
+  const handleDownload = async () => {
+    if (!data) return;
+    setDownloading(true);
+    try {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('Failed to load QR image'));
+        img.src = data.qrDataUrl;
+      });
+
+      const width = 760;
+      const height = 920;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+
+      // White poster background
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, width, height);
+
+      // Top colored accent bar
+      ctx.fillStyle = theme.accentHex;
+      ctx.fillRect(0, 0, width, 18);
+
+      // Outer border
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(18, 36, width - 36, height - 54);
+
+      // Eyebrow label
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748B';
+      ctx.font = '700 22px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText('GIZVERSE 2027', width / 2, 102);
+
+      // QR Token Name ABOVE the QR (e.g. "FOOD TOKEN", "CHECK-IN TOKEN", "REFRESHMENTS TOKEN")
+      ctx.fillStyle = theme.accentDarkHex;
+      ctx.font = '900 44px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(data.tokenTitle, width / 2, 162);
+
+      // Subtle divider line
+      ctx.fillStyle = theme.accentHex;
+      ctx.fillRect(width / 2 - 70, 186, 140, 5);
+
+      // Crisp QR code in the center (NO code text anywhere)
+      const qrSize = 540;
+      const qrX = (width - qrSize) / 2;
+      const qrY = 228;
+      ctx.drawImage(img, qrX, qrY, qrSize, qrSize);
+
+      // Footer instruction only (no secret code)
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 22px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText('Scan via the Event Schedule page', width / 2, 826);
+
+      const pngUrl = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = pngUrl;
+      a.download = `${data.type}-token-qr.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   const handlePrint = () => {
     if (!data) return;
     const win = window.open('', '_blank', 'width=520,height=640');
@@ -85,23 +170,21 @@ export function AdminEventQrCard({ type }: { type: PassEventType }) {
     win.document.write(`<!doctype html>
 <html>
   <head>
-    <title>${data.label} Permanent QR — GIZVERSE 2027</title>
+    <title>${data.tokenTitle} — GIZVERSE 2027</title>
     <style>
       body { font-family: system-ui, -apple-system, sans-serif; text-align: center; padding: 36px; background: #ffffff; color: #060b14; }
-      .card { border: 2px solid #060b14; border-radius: 20px; padding: 28px; display: inline-block; }
-      img { width: 320px; height: 320px; display: block; margin: 18px auto; }
-      .tag { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; color: #475569; }
-      h1 { margin: 8px 0 4px; font-size: 28px; }
-      .code { font-family: ui-monospace, monospace; font-size: 18px; font-weight: 700; margin-top: 8px; letter-spacing: 1px; }
+      .card { border: 2px solid #cbd5e1; border-top: 10px solid ${theme.accentHex}; border-radius: 20px; padding: 32px; display: inline-block; }
+      img { width: 320px; height: 320px; display: block; margin: 20px auto; }
+      .tag { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; color: #64748b; }
+      h1 { margin: 8px 0 4px; font-size: 30px; color: ${theme.accentDarkHex}; letter-spacing: 1px; }
       p { font-size: 13px; color: #475569; max-width: 320px; margin: 8px auto 0; }
     </style>
   </head>
   <body>
     <div class="card">
-      <div class="tag">GIZVERSE 2027 · Official Desk QR</div>
-      <h1>${data.label}</h1>
-      <img src="${data.qrDataUrl}" alt="${data.label} QR Code" />
-      <div class="code">${data.code}</div>
+      <div class="tag">GIZVERSE 2027</div>
+      <h1>${data.tokenTitle}</h1>
+      <img src="${data.qrDataUrl}" alt="${data.tokenTitle} QR Code" />
       <p>Scan using the Event Schedule page on your phone to receive your temporary token.</p>
     </div>
     <script>window.onload = function() { window.print(); };</script>
@@ -126,7 +209,7 @@ export function AdminEventQrCard({ type }: { type: PassEventType }) {
             </span>
             <div>
               <h3 className="font-display text-lg font-bold text-white">
-                {data?.label ?? type.toUpperCase()} Permanent QR Code
+                {data?.tokenTitle ?? `${type.toUpperCase()} TOKEN`}
               </h3>
               <p className="text-xs text-[#E0F2FE]/80">
                 {data?.description ?? 'Display this QR code at the desk for participants to scan.'}
@@ -147,13 +230,14 @@ export function AdminEventQrCard({ type }: { type: PassEventType }) {
 
           {data && (
             <div className="flex flex-wrap gap-2 pt-2">
-              <a
-                href={data.qrDataUrl}
-                download={`${data.code}.png`}
-                className="btn-secondary !py-1.5 !px-3 text-xs"
+              <button
+                type="button"
+                onClick={handleDownload}
+                disabled={downloading}
+                className="btn-secondary cursor-pointer !py-1.5 !px-3 text-xs"
               >
-                <Download className="h-3.5 w-3.5" /> Download PNG
-              </a>
+                <Download className="h-3.5 w-3.5" /> {downloading ? 'Preparing...' : 'Download PNG'}
+              </button>
               <button
                 type="button"
                 onClick={handlePrint}

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard, ClipboardList, CheckSquare, QrCode, DoorOpen, FileCode2,
   Users, Scale, Trophy, FileSpreadsheet, Megaphone, Settings, LogOut, Loader2,
-  Lightbulb, Coffee, UtensilsCrossed, MessageSquareHeart,
+  Lightbulb, Coffee, UtensilsCrossed, MessageSquareHeart, CalendarClock,
 } from 'lucide-react';
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
@@ -12,11 +12,12 @@ import { RegistrationsTab, ShortlistTab, CheckInTab, RoomsTab } from './AdminOps
 import { SubmissionsTab, JudgesTab, EvaluationTab, ResultsTab } from './AdminJudgingTabs';
 import { ReportsTab, AnnouncementsTab, SettingsTab } from './AdminConfigTabs';
 import { ProblemStatementsTab, RefreshmentsTab, FoodTab, FeedbackTab } from './AdminExtraTabs';
+import { TimelineTab } from './AdminTimelineTab';
 
 type TabKey =
   | 'overview' | 'registrations' | 'problems' | 'shortlisting' | 'checkin'
   | 'refreshments' | 'rooms' | 'food' | 'submissions' | 'judges'
-  | 'evaluation' | 'results' | 'feedback' | 'reports' | 'announcements' | 'settings';
+  | 'evaluation' | 'results' | 'feedback' | 'reports' | 'announcements' | 'timeline' | 'settings';
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState<TabKey>('overview');
@@ -75,6 +76,7 @@ export default function AdminDashboard() {
     { id: 'evaluation', label: 'Evaluation', icon: Scale, visible: perms.isAdmin },
     { id: 'reports', label: 'Reports', icon: FileSpreadsheet, visible: perms.isRegMgr },
     { id: 'announcements', label: 'Announcements', icon: Megaphone, visible: perms.isAdmin },
+    { id: 'timeline', label: 'Event Timeline', icon: CalendarClock, visible: perms.isAdmin },
     { id: 'settings', label: 'Event Settings', icon: Settings, visible: perms.isAdmin },
   ];
 
@@ -238,6 +240,7 @@ export default function AdminDashboard() {
         {tab === 'feedback' && <FeedbackTab messages={data.contactMessages || []} />}
         {tab === 'reports' && <ReportsTab />}
         {tab === 'announcements' && <AnnouncementsTab announcements={data.announcements} onRefresh={load} flash={flash} />}
+        {tab === 'timeline' && <TimelineTab timeline={data.timeline || []} onRefresh={load} flash={flash} />}
         {tab === 'settings' && (
           <SettingsTab
             settings={data.settings}

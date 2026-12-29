@@ -166,7 +166,7 @@ export const GET: APIRoute = async ({ locals }) => {
     contactMessages: isAdmin ? db.contact_messages : [],
     categories: isAdmin ? db.problem_categories : [],
     problems: isAdmin ? db.problem_statements : [],
-    timeline: isAdmin ? db.timeline_events : [],
+    timeline: isAdmin ? [...db.timeline_events].sort((a, b) => a.sort_order - b.sort_order) : [],
     settings: isAdmin ? db.event_settings : { event_title: db.event_settings.event_title, shortlist_published: db.event_settings.shortlist_published, winners_published: db.event_settings.winners_published },
     auditLogs: isAdmin ? db.audit_logs.slice(0, 80) : [],
     users: isSuper

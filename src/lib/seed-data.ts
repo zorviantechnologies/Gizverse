@@ -323,7 +323,7 @@ export function buildSeedDatabase(): GizverseDatabase {
       full_name: 'GIZVERSE Administrator',
       email: 'admin@gizverse.edu',
       password_hash: adminPasswordHash,
-      phone: '+91 98450 20260',
+      phone: '',
       college: 'PPG Institute of Technology',
       department: 'Department of Information Technology',
       degree: 'Faculty / Admin',
@@ -337,268 +337,26 @@ export function buildSeedDatabase(): GizverseDatabase {
     },
   ];
 
-  const teams: GizverseDatabase['teams'] = [
-    { id: 'team-1', team_code: 'GZV-T101', name: 'Quantum Pulse', leader_id: 'u-p1', college: 'PPG Institute of Technology', department: 'CSE', tagline: 'Grounded AI for every campus citizen.', is_locked: false, created_at: '2026-12-02T09:00:00+05:30', updated_at: now },
-    { id: 'team-2', team_code: 'GZV-T102', name: 'Neural Forge', leader_id: 'u-p2', college: 'RV College of Engineering', department: 'AI & DS', tagline: 'Safer highways powered by edge vision.', is_locked: false, created_at: '2026-12-04T11:30:00+05:30', updated_at: now },
-    { id: 'team-3', team_code: 'GZV-T103', name: 'Aegis Zero', leader_id: 'u-p3', college: 'BMS College of Engineering', department: 'IT', tagline: 'Zero-trust defense at microservice speed.', is_locked: false, created_at: '2026-12-07T14:20:00+05:30', updated_at: now },
-    { id: 'team-4', team_code: 'GZV-T104', name: 'GreenGrid Lab', leader_id: 'u-p4', college: 'PES University', department: 'ECE', tagline: 'Digital twins cutting campus carbon.', is_locked: false, created_at: '2026-12-10T16:10:00+05:30', updated_at: now },
-    { id: 'team-5', team_code: 'GZV-T105', name: 'ByteBrigade', leader_id: 'u-p5', college: 'NIT Karnataka', department: 'CSE', tagline: 'Inclusive classrooms for every learner.', is_locked: false, created_at: '2026-12-13T10:45:00+05:30', updated_at: now },
-    { id: 'team-6', team_code: 'GZV-T106', name: 'AgriNova', leader_id: 'u-p6', college: 'MS Ramaiah Institute of Technology', department: 'AI & DS', tagline: 'Smart crop triage in every farmer pocket.', is_locked: false, created_at: '2026-12-17T13:15:00+05:30', updated_at: now },
-  ];
-
-  const team_members: GizverseDatabase['team_members'] = [
-    { id: 'tm-1', team_id: 'team-1', user_id: 'u-p1', full_name: 'Aarav Sharma', email: 'participant@gizverse.edu', phone: '+91 98450 10001', college: 'PPG Institute of Technology', department: 'CSE', year_of_study: '3rd Year', student_id: 'NIAE24CS014', is_leader: true, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-2', team_id: 'team-1', user_id: 'u-m1', full_name: 'Ishaan Gupta', email: 'ishaan.g@gizverse.edu', phone: '+91 98450 10021', college: 'PPG Institute of Technology', department: 'CSE', year_of_study: '3rd Year', student_id: 'NIAE24CS029', is_leader: false, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-3', team_id: 'team-1', user_id: null, full_name: 'Tanvi Rao', email: 'tanvi.r@niae.edu', phone: '+91 98450 10022', college: 'PPG Institute of Technology', department: 'IT', year_of_study: '3rd Year', student_id: 'NIAE24IT011', is_leader: false, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-4', team_id: 'team-2', user_id: 'u-p2', full_name: 'Diya Kulkarni', email: 'diya.k@rvce.edu', phone: '+91 98450 10002', college: 'RV College of Engineering', department: 'AI & DS', year_of_study: '4th Year', student_id: 'RVCE23AD042', is_leader: true, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-5', team_id: 'team-2', user_id: null, full_name: 'Nikhil Joshi', email: 'nikhil.j@rvce.edu', phone: '+91 98450 10023', college: 'RV College of Engineering', department: 'CSE', year_of_study: '4th Year', student_id: 'RVCE23CS088', is_leader: false, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-6', team_id: 'team-2', user_id: null, full_name: 'Shreya Das', email: 'shreya.d@rvce.edu', phone: '+91 98450 10024', college: 'RV College of Engineering', department: 'ECE', year_of_study: '4th Year', student_id: 'RVCE23EC033', is_leader: false, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-7', team_id: 'team-2', user_id: null, full_name: 'Manav Shah', email: 'manav.s@rvce.edu', phone: '+91 98450 10025', college: 'RV College of Engineering', department: 'AI & DS', year_of_study: '3rd Year', student_id: 'RVCE24AD015', is_leader: false, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-8', team_id: 'team-3', user_id: 'u-p3', full_name: 'Rishabh Jain', email: 'rishabh.j@bmsce.edu', phone: '+91 98450 10003', college: 'BMS College of Engineering', department: 'IT', year_of_study: '3rd Year', student_id: 'BMS24IT019', is_leader: true, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-9', team_id: 'team-3', user_id: null, full_name: 'Devika S', email: 'devika.s@bmsce.edu', phone: '+91 98450 10026', college: 'BMS College of Engineering', department: 'CSE', year_of_study: '3rd Year', student_id: 'BMS24CS074', is_leader: false, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-10', team_id: 'team-4', user_id: 'u-p4', full_name: 'Sneha Menon', email: 'sneha.m@pes.edu', phone: '+91 98450 10004', college: 'PES University', department: 'ECE', year_of_study: '2nd Year', student_id: 'PES25EC088', is_leader: true, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-11', team_id: 'team-4', user_id: null, full_name: 'Varun Iyer', email: 'varun.i@pes.edu', phone: '+91 98450 10027', college: 'PES University', department: 'EEE', year_of_study: '2nd Year', student_id: 'PES25EE021', is_leader: false, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-12', team_id: 'team-4', user_id: null, full_name: 'Aditi Rao', email: 'aditi.r@pes.edu', phone: '+91 98450 10028', college: 'PES University', department: 'CSE', year_of_study: '2nd Year', student_id: 'PES25CS065', is_leader: false, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-13', team_id: 'team-5', user_id: 'u-p5', full_name: 'Arjun Patel', email: 'arjun.p@nitk.edu', phone: '+91 98450 10005', college: 'NIT Karnataka', department: 'CSE', year_of_study: '4th Year', student_id: 'NITK23CS112', is_leader: true, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-14', team_id: 'team-5', user_id: null, full_name: 'Meghana K', email: 'meghana.k@nitk.edu', phone: '+91 98450 10029', college: 'NIT Karnataka', department: 'IT', year_of_study: '4th Year', student_id: 'NITK23IT041', is_leader: false, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-15', team_id: 'team-6', user_id: 'u-p6', full_name: 'Kavya Bhat', email: 'kavya.b@msrit.edu', phone: '+91 98450 10006', college: 'MS Ramaiah Institute of Technology', department: 'AI & DS', year_of_study: '3rd Year', student_id: 'MSR24AD051', is_leader: true, confirmed: true, created_at: now, updated_at: now },
-    { id: 'tm-16', team_id: 'team-6', user_id: null, full_name: 'Pranav N', email: 'pranav.n@msrit.edu', phone: '+91 98450 10030', college: 'MS Ramaiah Institute of Technology', department: 'CSE', year_of_study: '3rd Year', student_id: 'MSR24CS099', is_leader: false, confirmed: true, created_at: now, updated_at: now },
-  ];
-
-  const registrations: GizverseDatabase['registrations'] = [
-    { id: 'reg-1', registration_code: 'GZV27-0001', team_id: 'team-1', submitted_by: 'u-p1', status: 'approved', reviewer_notes: 'All student IDs verified.', reviewed_by: 'u-regmgr', reviewed_at: now, created_at: '2026-12-02T09:10:00+05:30', updated_at: now },
-    { id: 'reg-2', registration_code: 'GZV27-0002', team_id: 'team-2', submitted_by: 'u-p2', status: 'approved', reviewer_notes: 'Strong AI/DS team profile.', reviewed_by: 'u-regmgr', reviewed_at: now, created_at: '2026-12-04T11:40:00+05:30', updated_at: now },
-    { id: 'reg-3', registration_code: 'GZV27-0003', team_id: 'team-3', submitted_by: 'u-p3', status: 'approved', reviewer_notes: 'Verified.', reviewed_by: 'u-admin', reviewed_at: now, created_at: '2026-12-07T14:30:00+05:30', updated_at: now },
-    { id: 'reg-4', registration_code: 'GZV27-0004', team_id: 'team-4', submitted_by: 'u-p4', status: 'approved', reviewer_notes: 'Verified.', reviewed_by: 'u-admin', reviewed_at: now, created_at: '2026-12-10T16:15:00+05:30', updated_at: now },
-    { id: 'reg-5', registration_code: 'GZV27-0005', team_id: 'team-5', submitted_by: 'u-p5', status: 'pending', reviewer_notes: 'Awaiting final ID confirmation.', reviewed_by: null, reviewed_at: null, created_at: '2026-12-13T10:50:00+05:30', updated_at: now },
-    { id: 'reg-6', registration_code: 'GZV27-0006', team_id: 'team-6', submitted_by: 'u-p6', status: 'correction_requested', reviewer_notes: 'Please confirm second member student ID suffix.', reviewed_by: 'u-regmgr', reviewed_at: now, created_at: '2026-12-17T13:20:00+05:30', updated_at: now },
-  ];
-
-  const team_problem_selections: GizverseDatabase['team_problem_selections'] = [
-    { id: 'sel-1', team_id: 'team-1', problem_statement_id: 'ps-01', selected_by: 'u-p1', is_active: true, selected_at: now, updated_at: now },
-    { id: 'sel-2', team_id: 'team-2', problem_statement_id: 'ps-02', selected_by: 'u-p2', is_active: true, selected_at: now, updated_at: now },
-    { id: 'sel-3', team_id: 'team-3', problem_statement_id: 'ps-06', selected_by: 'u-p3', is_active: true, selected_at: now, updated_at: now },
-    { id: 'sel-4', team_id: 'team-4', problem_statement_id: 'ps-07', selected_by: 'u-p4', is_active: true, selected_at: now, updated_at: now },
-    { id: 'sel-5', team_id: 'team-5', problem_statement_id: 'ps-03', selected_by: 'u-p5', is_active: true, selected_at: now, updated_at: now },
-  ];
-
-  const submissions: GizverseDatabase['submissions'] = [
-    {
-      id: 'sub-1',
-      team_id: 'team-1',
-      problem_statement_id: 'ps-01',
-      project_title: 'CampusPilot AI',
-      abstract: 'A citation-grounded multi-agent helpdesk that routes academic, exam, hostel, and placement queries strictly against verified institutional circulars with multilingual support.',
-      proposed_solution: 'Three specialized agents (Policy RAG, Schedule Parser, Escalation Router) coordinated via a deterministic supervisor with strict citation validation and staff ticket handoff.',
-      tech_stack: 'Astro, React, TypeScript, FastAPI, pgvector, Supabase',
-      implementation_details: 'PDF ingestion extracts structured tables and circular timestamps. Hybrid BM25 + vector retrieval feeds grounded snippets into the agent supervisor with hallucination scoring.',
-      expected_impact: 'Reduces repetitive administrative helpdesk load by 65% while giving students verified answers in under 2 seconds.',
-      github_url: 'https://github.com/quantum-pulse/campuspilot-ai',
-      demo_video_url: 'https://youtube.com/watch?v=demo-campuspilot',
-      status: 'shortlisted',
-      version: 2,
-      internal_notes: 'Strong grounding architecture and crisp UX.',
-      submitted_at: '2026-12-16T18:20:00+05:30',
-      created_at: '2026-12-14T10:00:00+05:30',
-      updated_at: now,
-    },
-    {
-      id: 'sub-2',
-      team_id: 'team-2',
-      problem_statement_id: 'ps-02',
-      project_title: 'RoadGuard Edge',
-      abstract: 'Smartphone dashcam vision system detecting potholes, unmarked speed breakers, and flooded segments at 24 FPS using a quantized YOLO model with spatial deduplication.',
-      proposed_solution: 'INT8 quantized detector streams hazard boxes with GPS coordinates to a municipal heatmap that clusters repeated sightings by proximity and severity.',
-      tech_stack: 'PyTorch, ONNX Runtime, OpenCV, React, Leaflet, Node.js',
-      implementation_details: 'Uses temporal smoothing across 5 frames to filter shadows and DBSCAN clustering to prevent duplicate repair tickets.',
-      expected_impact: 'Accelerates municipal road maintenance triage by 4x and lowers two-wheeler accident risk.',
-      github_url: 'https://github.com/neural-forge/roadguard-edge',
-      demo_video_url: 'https://youtube.com/watch?v=demo-roadguard',
-      status: 'shortlisted',
-      version: 1,
-      internal_notes: 'Impressive quantized FPS metrics.',
-      submitted_at: '2026-12-17T21:10:00+05:30',
-      created_at: '2026-12-15T12:00:00+05:30',
-      updated_at: now,
-    },
-    {
-      id: 'sub-3',
-      team_id: 'team-3',
-      problem_statement_id: 'ps-06',
-      project_title: 'SentinelMesh Gateway',
-      abstract: 'Lightweight zero-trust API anomaly detector flagging IDOR probing, credential stuffing, and token replay across campus microservices with sub-12ms latency.',
-      proposed_solution: 'Streaming sliding-window baseline profiler paired with explainable risk scoring and one-click JWT quarantine.',
-      tech_stack: 'Go, Redis, TypeScript, React, Recharts, Docker',
-      implementation_details: 'Middleware emits structured access fingerprints into Redis streams scored asynchronously by behavioral entropy heuristics.',
-      expected_impact: 'Closes broken object-level authorization gaps across student-built campus portals.',
-      github_url: 'https://github.com/aegis-zero/sentinelmesh',
-      demo_video_url: 'https://youtube.com/watch?v=demo-sentinel',
-      status: 'under_review',
-      version: 1,
-      internal_notes: 'Assigned to security judge panel.',
-      submitted_at: '2026-12-18T14:05:00+05:30',
-      created_at: '2026-12-16T09:00:00+05:30',
-      updated_at: now,
-    },
-    {
-      id: 'sub-4',
-      team_id: 'team-4',
-      problem_statement_id: 'ps-07',
-      project_title: 'WattTwin Campus',
-      abstract: 'Real-time IoT energy digital twin correlating classroom occupancy, HVAC loads, and rooftop solar supply to eliminate phantom power waste.',
-      proposed_solution: 'MQTT sensor stream aggregator with live SVG floorplans, fault alerts, and automated shutdown scheduling recommendations.',
-      tech_stack: 'ESP32, MQTT, Node.js, Supabase, React, Tailwind CSS',
-      implementation_details: 'Simulated 24-room telemetry feed drives live load-shedding rules and forecasts monthly carbon reductions.',
-      expected_impact: 'Targets 24–28% electricity reduction across engineering academic blocks.',
-      github_url: 'https://github.com/greengrid/watttwin-campus',
-      demo_video_url: '',
-      status: 'submitted',
-      version: 1,
-      internal_notes: '',
-      submitted_at: '2026-12-19T11:30:00+05:30',
-      created_at: '2026-12-18T08:00:00+05:30',
-      updated_at: now,
-    },
-    {
-      id: 'sub-5',
-      team_id: 'team-5',
-      problem_statement_id: 'ps-03',
-      project_title: 'AccessCode Studio',
-      abstract: 'Screen-reader-first collaborative coding workspace with audio diff summaries and WCAG 2.1 AA compliant lab checkpoints.',
-      proposed_solution: 'Yjs CRDT collaborative editor enhanced with semantic ARIA live announcements and voice-guided compiler diagnostics.',
-      tech_stack: 'TypeScript, React, Yjs, WebSockets, Tailwind CSS',
-      implementation_details: 'Draft prototype complete; finalizing instructor checkpoint review pane.',
-      expected_impact: 'Makes hands-on programming labs genuinely accessible to visually impaired students.',
-      github_url: 'https://github.com/bytebrigade/accesscode-studio',
-      demo_video_url: '',
-      status: 'draft',
-      version: 1,
-      internal_notes: '',
-      submitted_at: null,
-      created_at: '2026-12-19T16:00:00+05:30',
-      updated_at: now,
-    },
-  ];
-
-  const check_ins: GizverseDatabase['check_ins'] = [
-    { id: 'chk-1', registration_id: 'reg-1', team_id: 'team-1', member_id: null, qr_token: 'GZVQR-T101-A9K2', status: 'checked_in', venue: 'Main Auditorium Lobby', checked_in_at: '2026-12-20T08:15:00+05:30', verified_by: 'u-checkin', notes: 'IDs verified.', created_at: now, updated_at: now },
-    { id: 'chk-2', registration_id: 'reg-2', team_id: 'team-2', member_id: null, qr_token: 'GZVQR-T102-B4M7', status: 'checked_in', venue: 'Main Auditorium Lobby', checked_in_at: '2026-12-20T08:28:00+05:30', verified_by: 'u-checkin', notes: 'All 4 members arrived.', created_at: now, updated_at: now },
-    { id: 'chk-3', registration_id: 'reg-3', team_id: 'team-3', member_id: null, qr_token: 'GZVQR-T103-C8R1', status: 'pending', venue: 'Main Auditorium Lobby', checked_in_at: null, verified_by: null, notes: '', created_at: now, updated_at: now },
-    { id: 'chk-4', registration_id: 'reg-4', team_id: 'team-4', member_id: null, qr_token: 'GZVQR-T104-D2P5', status: 'pending', venue: 'Main Auditorium Lobby', checked_in_at: null, verified_by: null, notes: '', created_at: now, updated_at: now },
-    { id: 'chk-5', registration_id: 'reg-5', team_id: 'team-5', member_id: null, qr_token: 'GZVQR-T105-E6W9', status: 'pending', venue: 'Main Auditorium Lobby', checked_in_at: null, verified_by: null, notes: '', created_at: now, updated_at: now },
-    { id: 'chk-6', registration_id: 'reg-6', team_id: 'team-6', member_id: null, qr_token: 'GZVQR-T106-F1Z3', status: 'pending', venue: 'Main Auditorium Lobby', checked_in_at: null, verified_by: null, notes: '', created_at: now, updated_at: now },
-  ];
-
+  const teams: GizverseDatabase['teams'] = [];
+  const team_members: GizverseDatabase['team_members'] = [];
+  const registrations: GizverseDatabase['registrations'] = [];
+  const team_problem_selections: GizverseDatabase['team_problem_selections'] = [];
+  const submissions: GizverseDatabase['submissions'] = [];
+  const check_ins: GizverseDatabase['check_ins'] = [];
   const rooms: GizverseDatabase['rooms'] = [
     { id: 'rm-1', room_code: 'INB-301', name: 'AI Innovation Lab', building: 'Main Block', floor: '3rd Floor', capacity: 4, status: 'available', created_at: now, updated_at: now },
     { id: 'rm-2', room_code: 'INB-302', name: 'Cloud & Systems Studio', building: 'Main Block', floor: '3rd Floor', capacity: 4, status: 'available', created_at: now, updated_at: now },
     { id: 'rm-3', room_code: 'INB-204', name: 'IoT & Robotics Bay', building: 'Main Block', floor: '2nd Floor', capacity: 3, status: 'available', created_at: now, updated_at: now },
-    { id: 'rm-4', room_code: 'AUD-HALL', name: 'Grand Finale Arena', building: 'Main Auditorium', floor: 'Ground Floor', capacity: 12, status: 'maintenance', created_at: now, updated_at: now },
+    { id: 'rm-4', room_code: 'AUD-HALL', name: 'Grand Finale Arena', building: 'Main Auditorium', floor: 'Ground Floor', capacity: 12, status: 'available', created_at: now, updated_at: now },
   ];
-
-  const room_allocations: GizverseDatabase['room_allocations'] = [
-    { id: 'ra-1', room_id: 'rm-1', team_id: 'team-1', seat_label: 'Desk A1', assigned_by: 'u-admin', assigned_at: now },
-    { id: 'ra-2', room_id: 'rm-1', team_id: 'team-2', seat_label: 'Desk A2', assigned_by: 'u-admin', assigned_at: now },
-    { id: 'ra-3', room_id: 'rm-2', team_id: 'team-3', seat_label: 'Desk B1', assigned_by: 'u-admin', assigned_at: now },
-    { id: 'ra-4', room_id: 'rm-3', team_id: 'team-4', seat_label: 'Bench C1', assigned_by: 'u-admin', assigned_at: now },
-  ];
-
-  const judges: GizverseDatabase['judges'] = [
-    { id: 'jdg-1', judge_code: 'JDG-001', user_id: 'u-judge1', full_name: 'Siddharth Rao', email: 'judge1@gizverse.edu', organization: 'CloudScale Systems', designation: 'Principal Architect', expertise: ['Distributed Systems', 'Web Development', 'Cloud'], assigned_category_ids: ['cat-ai', 'cat-web', 'cat-iot'], is_active: true, created_at: now, updated_at: now },
-    { id: 'jdg-2', judge_code: 'JDG-002', user_id: 'u-judge2', full_name: 'Dr. Meera Krishnan', email: 'judge2@gizverse.edu', organization: 'Apex AI Research Labs', designation: 'Lead AI Scientist', expertise: ['Generative AI', 'Computer Vision', 'Healthcare ML'], assigned_category_ids: ['cat-ai', 'cat-ml', 'cat-health', 'cat-agri'], is_active: true, created_at: now, updated_at: now },
-    { id: 'jdg-3', judge_code: 'JDG-003', user_id: 'u-judge3', full_name: 'Neha Verma', email: 'judge3@gizverse.edu', organization: 'CyberShield India', designation: 'VP Security Engineering', expertise: ['Zero-Trust', 'API Security', 'Privacy'], assigned_category_ids: ['cat-cyber', 'cat-web', 'cat-sustain'], is_active: true, created_at: now, updated_at: now },
-  ];
-
-  const judge_assignments: GizverseDatabase['judge_assignments'] = [
-    { id: 'ja-1', judge_id: 'jdg-1', submission_id: 'sub-1', assigned_by: 'u-admin', assigned_at: now },
-    { id: 'ja-2', judge_id: 'jdg-1', submission_id: 'sub-4', assigned_by: 'u-admin', assigned_at: now },
-    { id: 'ja-3', judge_id: 'jdg-2', submission_id: 'sub-1', assigned_by: 'u-admin', assigned_at: now },
-    { id: 'ja-4', judge_id: 'jdg-2', submission_id: 'sub-2', assigned_by: 'u-admin', assigned_at: now },
-    { id: 'ja-5', judge_id: 'jdg-3', submission_id: 'sub-3', assigned_by: 'u-admin', assigned_at: now },
-  ];
-
-  const evaluations: GizverseDatabase['evaluations'] = [
-    {
-      id: 'ev-1',
-      submission_id: 'sub-1',
-      judge_id: 'jdg-2',
-      scores: [
-        { criterion_id: 'crit-1', score: 9.0, comment: 'Strong citation grounding design.' },
-        { criterion_id: 'crit-2', score: 8.8, comment: 'Clean hybrid RAG pipeline.' },
-        { criterion_id: 'crit-3', score: 9.5, comment: 'Directly solves campus friction.' },
-        { criterion_id: 'crit-4', score: 8.5, comment: 'Practical deployment plan.' },
-        { criterion_id: 'crit-5', score: 9.0, comment: 'Clear storytelling.' },
-      ],
-      weighted_total: 89.75,
-      feedback: 'Exceptional grounding rigor and thoughtful escalation UX.',
-      status: 'finalized',
-      finalized_at: now,
-      created_at: now,
-      updated_at: now,
-    },
-    {
-      id: 'ev-2',
-      submission_id: 'sub-2',
-      judge_id: 'jdg-2',
-      scores: [
-        { criterion_id: 'crit-1', score: 8.5, comment: 'Great edge optimization focus.' },
-        { criterion_id: 'crit-2', score: 9.2, comment: 'Solid quantization and clustering.' },
-        { criterion_id: 'crit-3', score: 9.0, comment: 'High civic relevance.' },
-        { criterion_id: 'crit-4', score: 8.0, comment: 'Needs night-time validation.' },
-        { criterion_id: 'crit-5', score: 8.6, comment: 'Compelling demo video.' },
-      ],
-      weighted_total: 87.15,
-      feedback: 'Impressive FPS benchmarks; consider night-lighting robustness for finale.',
-      status: 'finalized',
-      finalized_at: now,
-      created_at: now,
-      updated_at: now,
-    },
-    {
-      id: 'ev-3',
-      submission_id: 'sub-3',
-      judge_id: 'jdg-3',
-      scores: [
-        { criterion_id: 'crit-1', score: 8.2, comment: 'Good anomaly heuristics.' },
-        { criterion_id: 'crit-2', score: 8.7, comment: 'Low latency Go proxy.' },
-        { criterion_id: 'crit-3', score: 8.8, comment: 'Addresses real IDOR risks.' },
-        { criterion_id: 'crit-4', score: 8.4, comment: 'Easy to drop into campus APIs.' },
-        { criterion_id: 'crit-5', score: 8.0, comment: 'Add live attack replay visuals.' },
-      ],
-      weighted_total: 84.45,
-      feedback: 'Strong engineering fundamentals; polish alert triage walkthrough.',
-      status: 'finalized',
-      finalized_at: now,
-      created_at: now,
-      updated_at: now,
-    },
-  ];
-
-  const shortlisted_teams: GizverseDatabase['shortlisted_teams'] = [
-    { id: 'sh-1', team_id: 'team-1', submission_id: 'sub-1', status: 'shortlisted', reviewer_notes: 'Top AI track contender.', is_published: false, updated_by: 'u-admin', updated_at: now },
-    { id: 'sh-2', team_id: 'team-2', submission_id: 'sub-2', status: 'shortlisted', reviewer_notes: 'High-impact edge CV submission.', is_published: false, updated_by: 'u-admin', updated_at: now },
-    { id: 'sh-3', team_id: 'team-3', submission_id: 'sub-3', status: 'under_review', reviewer_notes: 'Pending second judge note.', is_published: false, updated_by: 'u-admin', updated_at: now },
-    { id: 'sh-4', team_id: 'team-4', submission_id: 'sub-4', status: 'pending', reviewer_notes: '', is_published: false, updated_by: 'u-admin', updated_at: now },
-  ];
-
-  const winners: GizverseDatabase['winners'] = [
-    { id: 'win-1', team_id: 'team-1', prize_category: 'first_prize', award_title: 'Grand Champion — First Prize', prize_amount: '₹1,00,000', project_description: 'CampusPilot AI transformed institutional policy lookup into a grounded, multilingual multi-agent experience.', project_image_url: null, is_published: false, approved_by: null, approved_at: null, created_at: now, updated_at: now },
-    { id: 'win-2', team_id: 'team-2', prize_category: 'second_prize', award_title: 'First Runner-Up — Second Prize', prize_amount: '₹75,000', project_description: 'RoadGuard Edge delivers real-time hazard detection and civic repair heatmaps right from smartphone cameras.', project_image_url: null, is_published: false, approved_by: null, approved_at: null, created_at: now, updated_at: now },
-    { id: 'win-3', team_id: 'team-3', prize_category: 'third_prize', award_title: 'Second Runner-Up — Third Prize', prize_amount: '₹50,000', project_description: 'SentinelMesh Gateway stops IDOR and token abuse across microservices with negligible latency overhead.', project_image_url: null, is_published: false, approved_by: null, approved_at: null, created_at: now, updated_at: now },
-    { id: 'win-4', team_id: 'team-4', prize_category: 'special_award', award_title: 'Best Sustainability Impact Award', prize_amount: '₹25,000', project_description: 'WattTwin Campus turns classroom telemetry into actionable carbon and electricity savings.', project_image_url: null, is_published: false, approved_by: null, approved_at: null, created_at: now, updated_at: now },
-  ];
-
-  const announcements: GizverseDatabase['announcements'] = [
-    { id: 'ann-1', title: 'Welcome to GIZVERSE 2027!', body: 'Problem statements are officially live. Form a team of 2–4 innovators, lock your preferred challenge, and submit your idea draft before Feb 20, 2027.', audience: 'all', priority: 'important', is_pinned: true, is_published: true, created_by: 'u-admin', created_at: now, updated_at: now },
-    { id: 'ann-2', title: 'Mentoring Hours Open for Round 1 Ideas', body: 'Tech Titans alumni mentors will host an online AMA session this Saturday from 4:00 PM to 6:00 PM IST. Bring architecture questions!', audience: 'participants', priority: 'normal', is_pinned: false, is_published: true, created_by: 'u-admin', created_at: now, updated_at: now },
-    { id: 'ann-3', title: 'Judge Rubric Reminder', body: 'Please finalize preliminary Round 1 rubric scores before Feb 24, 2027 so shortlisted teams can be reviewed by admins.', audience: 'judges', priority: 'urgent', is_pinned: true, is_published: true, created_by: 'u-super', created_at: now, updated_at: now },
-  ];
-
-  const contact_messages: GizverseDatabase['contact_messages'] = [
-    { id: 'msg-1', full_name: 'Suhani Verma', email: 'suhani.v@college.edu', subject: 'Inter-college team eligibility', message: 'Hi Tech Titans team, can two students from CSE and two from ECE at different colleges form one team for GIZVERSE 2027?', status: 'new', ip_hash: 'demo-hash-01', created_at: '2026-12-18T12:10:00+05:30', updated_at: now },
-    { id: 'msg-2', full_name: 'Kiran Shetty', email: 'kiran.s@institute.edu', subject: 'Hardware kits during Round 2', message: 'Will power strips and ESP32 sensor desks be provided for IoT track teams during the offline finale?', status: 'in_progress', ip_hash: 'demo-hash-02', created_at: '2026-12-19T09:40:00+05:30', updated_at: now },
-  ];
-
+  const room_allocations: GizverseDatabase['room_allocations'] = [];
+  const judges: GizverseDatabase['judges'] = [];
+  const judge_assignments: GizverseDatabase['judge_assignments'] = [];
+  const evaluations: GizverseDatabase['evaluations'] = [];
+  const shortlisted_teams: GizverseDatabase['shortlisted_teams'] = [];
+  const winners: GizverseDatabase['winners'] = [];
+  const announcements: GizverseDatabase['announcements'] = [];
+  const contact_messages: GizverseDatabase['contact_messages'] = [];
   const event_settings: GizverseDatabase['event_settings'] = {
     event_title: 'GIZVERSE 2027',
     event_tagline: 'Innovate. Build. Transform.',
@@ -647,8 +405,8 @@ export function buildSeedDatabase(): GizverseDatabase {
       conditions: 'Teams must bring their own laptops, chargers, and pre-approved hardware kits.',
     },
     contact_info: {
-      email: 'gizverse@techtitans.edu',
-      phone: '+91 98450 20260',
+      email: 'gizverse.support@gmail.com',
+      phone: '',
       address: 'PPG Institute of Technology, RATHNAGIRI ROAD, Viswasapuram, Saravanampatti, Coimbatore, Tamil Nadu 641035, India',
       mapsEmbedUrl: 'https://maps.google.com/maps?q=PPG+Institute+of+Technology,+RATHNAGIRI+ROAD,+Viswasapuram,+Saravanampatti,+Coimbatore,+Tamil+Nadu+641035,+India&t=&z=15&ie=UTF8&iwloc=&output=embed',
       socials: {
@@ -668,12 +426,7 @@ export function buildSeedDatabase(): GizverseDatabase {
     updated_at: now,
   };
 
-  const audit_logs: GizverseDatabase['audit_logs'] = [
-    { id: 'log-1', actor_id: 'u-super', actor_email: 'superadmin@gizverse.edu', action: 'SYSTEM_INITIALIZED', entity_type: 'event_settings', entity_id: 'default', metadata: { note: 'GIZVERSE 2027 platform initialized' }, created_at: now },
-    { id: 'log-2', actor_id: 'u-regmgr', actor_email: 'registrations@gizverse.edu', action: 'REGISTRATION_APPROVED', entity_type: 'registrations', entity_id: 'reg-1', metadata: { team: 'Quantum Pulse' }, created_at: now },
-    { id: 'log-3', actor_id: 'u-checkin', actor_email: 'checkin@gizverse.edu', action: 'TEAM_CHECKED_IN', entity_type: 'check_ins', entity_id: 'chk-1', metadata: { team: 'Quantum Pulse', venue: 'Main Auditorium Lobby' }, created_at: now },
-    { id: 'log-4', actor_id: 'u-admin', actor_email: 'admin@gizverse.edu', action: 'SHORTLIST_UPDATED', entity_type: 'shortlisted_teams', entity_id: 'sh-1', metadata: { status: 'shortlisted', team: 'Quantum Pulse' }, created_at: now },
-  ];
+  const audit_logs: GizverseDatabase['audit_logs'] = [];
 
   return {
     profiles,

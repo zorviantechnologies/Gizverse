@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { RegisterForm } from '@/components/AuthForms';
 import { getStore } from '@/lib/store';
+import paymentQrImg from '../img/payment-qr-code.jpeg';
 
 const db = getStore();
 const problems = db.problem_statements
@@ -15,6 +16,7 @@ const problems = db.problem_statements
       client:load
       problems={problems}
       eventTitle={db.event_settings.event_title}
+      paymentQrUrl={paymentQrImg.src}
     />
   </div>
 </BaseLayout>

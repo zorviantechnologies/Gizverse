@@ -19,21 +19,30 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required').max(128),
 });
 
+const phone10Schema = z
+  .string()
+  .trim()
+  .regex(/^\d{10}$/, 'Mobile number must be exactly 10 digits');
+
 export const registerSchema = z.object({
   team_name: z.string().trim().min(2, 'Team name is required').max(80),
   college: z.string().trim().min(2, 'College name is required').max(180),
-  department: z.string().trim().min(2, 'Department is required').max(120),
-  year_of_study: z.string().trim().min(1, 'Year of study is required').max(30),
+  department: z.string().trim().max(120).optional().default(''),
+  year_of_study: z.string().trim().max(30).optional().default('1'),
   full_name: z.string().trim().min(2, 'Team leader name is required').max(120),
-  phone: z.string().trim().min(8, 'Enter a valid team leader mobile number').max(20),
+  phone: phone10Schema,
   email: z.string().trim().email('Enter a valid team leader email address').max(160),
+  leader_department: z.string().trim().min(1, 'Team leader department is required').max(120),
+  leader_year: z.string().trim().min(1, 'Team leader year is required').max(30),
   upi_transaction_id: z.string().trim().min(6, 'Valid UPI Transaction ID is required').max(100),
   members: z
     .array(
       z.object({
         full_name: z.string().trim().min(2, 'Participant name is required').max(120),
-        phone: z.string().trim().min(8, 'Enter a valid participant mobile number').max(20),
+        phone: phone10Schema,
         email: z.string().trim().email('Enter a valid participant email').max(160),
+        department: z.string().trim().min(1, 'Participant department is required').max(120),
+        year_of_study: z.string().trim().min(1, 'Participant year is required').max(30),
       }),
     )
     .min(2, 'Participant 2 and Participant 3 details are required')

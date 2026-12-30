@@ -1,9 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard, ClipboardList, QrCode, DoorOpen, LogOut, Loader2,
-  Lightbulb, Coffee, UtensilsCrossed, MessageSquareHeart,
-  LayoutDashboard, ClipboardList, CheckSquare, QrCode, DoorOpen, FileCode2,
-  Users, Scale, Trophy, FileSpreadsheet, Megaphone, Settings, LogOut, Loader2,
   Lightbulb, Coffee, UtensilsCrossed, MessageSquareHeart, CalendarClock,
 } from 'lucide-react';
 import {
@@ -16,10 +13,7 @@ import { TimelineTab } from './AdminTimelineTab';
 
 type TabKey =
   | 'overview' | 'registrations' | 'problems' | 'checkin'
-  | 'refreshments' | 'rooms' | 'food' | 'feedback';
-  | 'overview' | 'registrations' | 'problems' | 'shortlisting' | 'checkin'
-  | 'refreshments' | 'rooms' | 'food' | 'submissions' | 'judges'
-  | 'evaluation' | 'results' | 'feedback' | 'reports' | 'announcements' | 'timeline' | 'settings';
+  | 'refreshments' | 'rooms' | 'food' | 'feedback' | 'timeline';
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState<TabKey>('overview');
@@ -80,13 +74,7 @@ export default function AdminDashboard() {
     { id: 'rooms', label: 'Room Allocation', icon: DoorOpen, visible: perms.isAdmin },
     { id: 'food', label: 'Food', icon: UtensilsCrossed, visible: perms.isCheckIn },
     { id: 'feedback', label: 'Feedback', icon: MessageSquareHeart, visible: perms.isAdmin },
-    { id: 'submissions', label: 'Submission Mgmt', icon: FileCode2, visible: perms.isAdmin },
-    { id: 'judges', label: 'Judge Management', icon: Users, visible: perms.isAdmin },
-    { id: 'evaluation', label: 'Evaluation', icon: Scale, visible: perms.isAdmin },
-    { id: 'reports', label: 'Reports', icon: FileSpreadsheet, visible: perms.isRegMgr },
-    { id: 'announcements', label: 'Announcements', icon: Megaphone, visible: perms.isAdmin },
     { id: 'timeline', label: 'Event Timeline', icon: CalendarClock, visible: perms.isAdmin },
-    { id: 'settings', label: 'Event Settings', icon: Settings, visible: perms.isAdmin },
   ];
 
   const st = data.stats;
@@ -240,20 +228,7 @@ export default function AdminDashboard() {
         {tab === 'rooms' && <RoomsTab rooms={data.rooms} roomAllocations={data.roomAllocations} teams={data.teams} onRefresh={load} flash={flash} />}
         {tab === 'food' && <FoodTab teams={data.teams || []} />}
         {tab === 'feedback' && <FeedbackTab messages={data.contactMessages || []} />}
-        {tab === 'reports' && <ReportsTab />}
-        {tab === 'announcements' && <AnnouncementsTab announcements={data.announcements} onRefresh={load} flash={flash} />}
         {tab === 'timeline' && <TimelineTab timeline={data.timeline || []} onRefresh={load} flash={flash} />}
-        {tab === 'settings' && (
-          <SettingsTab
-            settings={data.settings}
-            contactMessages={data.contactMessages}
-            auditLogs={data.auditLogs}
-            users={data.users}
-            isSuper={perms.isSuper}
-            onRefresh={load}
-            flash={flash}
-          />
-        )}
       </div>
     </div>
   );

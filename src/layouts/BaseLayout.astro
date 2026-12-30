@@ -7,6 +7,7 @@ import SplashScreen from '@/components/SplashScreen';
 import FeedbackForm from '@/components/FeedbackForm';
 import ppgLogo from '../img/ppg-logo.jpeg';
 import techTitansLogo from '../img/tech-titans.jpeg';
+import gizverseWordmark from '../img/gizverse-wordmark.jpg';
 import ppgMap from '../img/ppg-map.jpg';
 
 interface Props {
@@ -62,6 +63,7 @@ const cleanAddress = (settings.contact_info.address || '')
           tagline={settings.event_tagline}
           collegeLogoUrl={settings.college_logo_url || ppgLogo.src}
           techTitansLogoUrl={techTitansLogo.src}
+          gizverseWordmarkUrl={gizverseWordmark.src}
         />
       </div>
     )}

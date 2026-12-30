@@ -10,6 +10,7 @@ interface SplashProps {
   tagline: string;
   collegeLogoUrl?: string;
   techTitansLogoUrl?: string;
+  gizverseWordmarkUrl?: string;
 }
 
 interface AmbientSpark {
@@ -42,48 +43,54 @@ export default function SplashScreen({
   tagline,
   collegeLogoUrl = '/images/ppg-logo.jpeg',
   techTitansLogoUrl = '/images/tech-titans.jpeg',
+  gizverseWordmarkUrl = '',
 }: SplashProps) {
   const [visible, setVisible] = useState(false);
   const [phase, setPhase] = useState<SplashPhase>('ppg');
   const [progress, setProgress] = useState(0);
   const [transparentPpgUrl, setTransparentPpgUrl] = useState<string>(collegeLogoUrl);
+  const [transparentWordmarkUrl, setTransparentWordmarkUrl] = useState<string>(gizverseWordmarkUrl);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Strip black/near-black background pixels from PPG logo so it has a clean transparent background
+  // Helper to strip black/near-black background pixels so only the logo/wordmark shows
   useEffect(() => {
-    if (!collegeLogoUrl) return;
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      try {
-        const c = document.createElement('canvas');
-        c.width = img.naturalWidth || img.width;
-        c.height = img.naturalHeight || img.height;
-        const cctx = c.getContext('2d');
-        if (!cctx) return;
-        cctx.drawImage(img, 0, 0);
-        const frame = cctx.getImageData(0, 0, c.width, c.height);
-        const d = frame.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const maxCh = Math.max(d[i], d[i + 1], d[i + 2]);
-          if (maxCh < 28) {
-            d[i + 3] = 0;
-          } else if (maxCh < 52) {
-            d[i + 3] = Math.round(((maxCh - 28) / 24) * 255);
+    const stripBlack = (src: string, setter: (v: string) => void) => {
+      if (!src) return;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth || img.width;
+          c.height = img.naturalHeight || img.height;
+          const cctx = c.getContext('2d');
+          if (!cctx) return;
+          cctx.drawImage(img, 0, 0);
+          const frame = cctx.getImageData(0, 0, c.width, c.height);
+          const d = frame.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const maxCh = Math.max(d[i], d[i + 1], d[i + 2]);
+            if (maxCh < 28) {
+              d[i + 3] = 0;
+            } else if (maxCh < 54) {
+              d[i + 3] = Math.round(((maxCh - 28) / 26) * 255);
+            }
           }
+          cctx.putImageData(frame, 0, 0);
+          setter(c.toDataURL('image/png'));
+        } catch {
+          setter(src);
         }
-        cctx.putImageData(frame, 0, 0);
-        setTransparentPpgUrl(c.toDataURL('image/png'));
-      } catch {
-        setTransparentPpgUrl(collegeLogoUrl);
-      }
+      };
+      img.src = src;
     };
-    img.src = collegeLogoUrl;
-  }, [collegeLogoUrl]);
+
+    stripBlack(collegeLogoUrl, setTransparentPpgUrl);
+    stripBlack(gizverseWordmarkUrl, setTransparentWordmarkUrl);
+  }, [collegeLogoUrl, gizverseWordmarkUrl]);
 
   useEffect(() => {
     if (!enabled) return;
-    if (window.location.pathname.startsWith('/admin') || window.location.pathname.startsWith('/login')) return;
     // Play on EVERY fresh page open & browser refresh, but NOT on internal ClientRouter navigations
     if (window.__GIZVERSE_SPLASH_SHOWN__) return;
     window.__GIZVERSE_SPLASH_SHOWN__ = true;
@@ -347,31 +354,32 @@ export default function SplashScreen({
                     className="pointer-events-none absolute h-40 w-40 rounded-full border-2 border-[#38BDF8]"
                   />
 
-                  {/* Futuristic Audiowide 3D Perspective Split-Reveal */}
+                  {/* GIZVERSE Wordmark Image (black background removed) */}
                   <div className="relative overflow-hidden px-4 py-3" style={{ perspective: '900px' }}>
-                    <motion.div
-                      initial={{ opacity: 0, rotateX: 65, scale: 0.72, y: 24 }}
-                      animate={{ opacity: 1, rotateX: 0, scale: 1, y: 0 }}
-                      transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-                      className="flex flex-wrap items-center justify-center gap-1 sm:gap-2.5"
-                      style={{ fontFamily: '"Audiowide", "Orbitron", sans-serif' }}
-                    >
-                      {mainWord.split('').map((ch, idx) => (
-                        <motion.span
-                          key={`${ch}-${idx}`}
-                          initial={{ opacity: 0, y: idx % 2 === 0 ? -28 : 28, scale: 0.8 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          transition={{
-                            delay: 0.12 + idx * 0.06,
-                            duration: 0.55,
-                            ease: [0.16, 1, 0.3, 1],
-                          }}
-                          className="inline-block bg-gradient-to-b from-white via-[#7DD3FC] to-[#0EA5E9] bg-clip-text text-5xl font-normal tracking-[0.14em] text-transparent drop-shadow-[0_0_28px_rgba(56,189,248,0.75)] sm:text-7xl md:text-8xl"
-                        >
-                          {ch}
-                        </motion.span>
-                      ))}
-                    </motion.div>
+                    {transparentWordmarkUrl ? (
+                      <motion.div
+                        initial={{ opacity: 0, rotateX: 55, scale: 0.72, y: 24 }}
+                        animate={{ opacity: 1, rotateX: 0, scale: 1, y: 0 }}
+                        transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                        className="relative mx-auto w-[290px] sm:w-[440px] md:w-[540px]"
+                      >
+                        <img
+                          src={transparentWordmarkUrl}
+                          alt="GIZVERSE"
+                          className="h-auto w-full object-contain drop-shadow-[0_0_24px_rgba(56,189,248,0.6)]"
+                        />
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        initial={{ opacity: 0, rotateX: 65, scale: 0.72, y: 24 }}
+                        animate={{ opacity: 1, rotateX: 0, scale: 1, y: 0 }}
+                        transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                        className="bg-gradient-to-b from-white via-[#7DD3FC] to-[#0EA5E9] bg-clip-text text-5xl font-black tracking-[0.14em] text-transparent sm:text-7xl"
+                        style={{ fontFamily: '"Audiowide", "Orbitron", sans-serif' }}
+                      >
+                        {mainWord}
+                      </motion.div>
+                    )}
 
                     {/* Sweeping sky-blue & white light beam */}
                     <motion.div

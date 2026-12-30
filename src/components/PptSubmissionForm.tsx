@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FileUp, CheckCircle2, Loader2, Presentation } from 'lucide-react';
 
 interface ProblemOption {
@@ -18,6 +18,16 @@ export default function PptSubmissionForm({ problems }: { problems: ProblemOptio
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const t = params.get('team');
+      if (t) setTeamCode(t);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

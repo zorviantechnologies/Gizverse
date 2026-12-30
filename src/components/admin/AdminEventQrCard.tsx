@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { QrCode, Coffee, UtensilsCrossed, Download, Printer, Shield, Loader2 } from 'lucide-react';
+import { QrCode, Coffee, UtensilsCrossed, Download, Printer, Shield, Loader2, Unlock, CheckCircle2 } from 'lucide-react';
 import type { PassEventType } from '@/lib/event-pass-types';
 
 interface AdminQrPayload {
@@ -9,6 +9,7 @@ interface AdminQrPayload {
   code: string;
   description: string;
   qrDataUrl: string;
+  unlockVersion: number;
 }
 
 const THEME: Record<
@@ -65,6 +66,8 @@ export function AdminEventQrCard({ type }: { type: PassEventType }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
+  const [unlockMsg, setUnlockMsg] = useState<string | null>(null);
 
   const theme = THEME[type];
   const Icon = theme.Icon;
@@ -163,6 +166,31 @@ export function AdminEventQrCard({ type }: { type: PassEventType }) {
     }
   };
 
+  const handleUnlock = async () => {
+    if (!data) return;
+    setUnlocking(true);
+    setUnlockMsg(null);
+    try {
+      const res = await fetch('/api/admin/event-qr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'unlock', type: data.type }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setUnlockMsg(json.error || 'Failed to unlock scanner.');
+        return;
+      }
+      setData((prev) => (prev ? { ...prev, unlockVersion: json.unlockVersion } : prev));
+      setUnlockMsg(`${data.label} scanner unlocked! Locked users can scan again.`);
+      window.setTimeout(() => setUnlockMsg(null), 4500);
+    } catch {
+      setUnlockMsg('Failed to unlock scanner.');
+    } finally {
+      setUnlocking(false);
+    }
+  };
+
   const handlePrint = () => {
     if (!data) return;
     const win = window.open('', '_blank', 'width=520,height=640');
@@ -229,22 +257,42 @@ export function AdminEventQrCard({ type }: { type: PassEventType }) {
           )}
 
           {data && (
-            <div className="flex flex-wrap gap-2 pt-2">
-              <button
-                type="button"
-                onClick={handleDownload}
-                disabled={downloading}
-                className="btn-secondary cursor-pointer !py-1.5 !px-3 text-xs"
-              >
-                <Download className="h-3.5 w-3.5" /> {downloading ? 'Preparing...' : 'Download PNG'}
-              </button>
-              <button
-                type="button"
-                onClick={handlePrint}
-                className="btn-primary cursor-pointer !py-1.5 !px-3 text-xs"
-              >
-                <Printer className="h-3.5 w-3.5" /> Print QR
-              </button>
+            <div className="space-y-2 pt-2">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  disabled={downloading}
+                  className="btn-secondary cursor-pointer !py-1.5 !px-3 text-xs"
+                >
+                  <Download className="h-3.5 w-3.5" /> {downloading ? 'Preparing...' : 'Download PNG'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrint}
+                  className="btn-primary cursor-pointer !py-1.5 !px-3 text-xs"
+                >
+                  <Printer className="h-3.5 w-3.5" /> Print QR
+                </button>
+                <button
+                  type="button"
+                  onClick={handleUnlock}
+                  disabled={unlocking}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-400/50 bg-amber-400/15 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400/25 hover:text-white disabled:opacity-60"
+                >
+                  <Unlock className="h-3.5 w-3.5" />
+                  {unlocking ? 'Unlocking...' : 'Unlock Scan Lock'}
+                </button>
+              </div>
+              <p className="font-mono text-[10px] text-[#BAE6FD]/75">
+                Unlock cycle: #{data.unlockVersion} · Only admins can unlock users who already scanned.
+              </p>
+              {unlockMsg && (
+                <p className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/40 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-200">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  {unlockMsg}
+                </p>
+              )}
             </div>
           )}
         </div>

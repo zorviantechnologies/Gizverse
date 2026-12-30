@@ -103,7 +103,12 @@ export const GET: APIRoute = async ({ locals }) => {
     ? liveRegs.map((r) => {
         const team = liveTeams.find((t) => t.id === r.team_id);
         const members = liveMembers.filter((m) => m.team_id === r.team_id);
-        return { ...r, team, members };
+        const notes = r.reviewer_notes || '';
+        const upiMatch = notes.match(/UPI Transaction ID:\s*([^|\n]+)/i);
+        const upi_transaction_id = r.upi_transaction_id || (upiMatch ? upiMatch[1].trim() : undefined);
+        const payment_verified =
+          r.payment_verified ?? (r.status === 'approved' || /Payment:\s*Verified/i.test(notes));
+        return { ...r, upi_transaction_id, payment_verified, team, members };
       })
     : [];
 

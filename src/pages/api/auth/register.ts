@@ -74,19 +74,110 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
           .select('id')
           .ilike('name', teamName)
           .maybeSingle();
-        if (!existingTeam) {
+        if (existingTeam) {
+          return jsonResponse({ error: `Team name "${teamName}" is already registered.` }, 409);
+        }
+
+        // Find or create leader profile in Supabase
+        let supaUserId: string | null = null;
+        const { data: existingProfile } = await admin
+          .from('profiles')
+          .select('id')
+          .eq('email', leaderEmail)
+          .maybeSingle();
+
+        if (existingProfile?.id) {
+          supaUserId = existingProfile.id;
+        } else {
+          const { data: authCreated } = await admin.auth.admin.createUser({
+            email: leaderEmail,
+            password: internalRandomPassword,
+            email_confirm: true,
+            user_metadata: { full_name: data.full_name.trim() },
+          });
+          if (authCreated?.user?.id) {
+            supaUserId = authCreated.user.id;
+            await admin.from('profiles').upsert({
+              id: supaUserId,
+              full_name: data.full_name.trim(),
+              email: leaderEmail,
+              phone: data.phone.trim(),
+              college: data.college.trim(),
+              department: leaderDept,
+              year_of_study: leaderYear,
+              student_id: `${teamCode}-L1`,
+              is_verified: true,
+              is_active: true,
+            });
+          }
+        }
+
+        if (supaUserId) {
           const { data: tRow } = await admin
             .from('teams')
             .insert({
               team_code: teamCode,
               name: teamName,
+              leader_id: supaUserId,
               college: data.college.trim(),
               department: leaderDept,
               tagline: `Year ${leaderYear} · UPI: ${upiTxId}`,
             })
             .select('id')
             .single();
+
           if (tRow?.id) {
+            const memberRows = [
+              {
+                team_id: tRow.id,
+                user_id: supaUserId,
+                full_name: data.full_name.trim(),
+                email: leaderEmail,
+                phone: data.phone.trim(),
+                college: data.college.trim(),
+                department: leaderDept,
+                year_of_study: leaderYear,
+                student_id: `${teamCode}-P1`,
+                is_leader: true,
+                confirmed: true,
+              },
+              ...extraMembers.map((m, idx) => ({
+                team_id: tRow.id,
+                user_id: null,
+                full_name: m.full_name.trim(),
+                email: m.email.trim().toLowerCase(),
+                phone: m.phone.trim(),
+                college: data.college.trim(),
+                department: m.department.trim(),
+                year_of_study: m.year_of_study.trim(),
+                student_id: `${teamCode}-P${idx + 2}`,
+                is_leader: false,
+                confirmed: true,
+              })),
+            ];
+            await admin.from('team_members').insert(memberRows);
+
+            const { data: rRow } = await admin
+              .from('registrations')
+              .insert({
+                registration_code: regCode,
+                team_id: tRow.id,
+                submitted_by: supaUserId,
+                status: 'pending',
+                reviewer_notes: `UPI Transaction ID: ${upiTxId} | Amount: ₹300 | Payment: Pending`,
+              })
+              .select('id')
+              .single();
+
+            if (rRow?.id) {
+              await admin.from('check_ins').insert({
+                registration_id: rRow.id,
+                team_id: tRow.id,
+                qr_token: qrToken,
+                status: 'pending',
+                venue: 'Main Auditorium Lobby',
+              });
+            }
             syncedToSupabase = true;
           }
         }

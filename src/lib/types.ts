@@ -378,6 +378,11 @@ export interface EventSettings {
   check_in_open: boolean;
   shortlist_published: boolean;
   winners_published: boolean;
+  qr_unlock_versions?: {
+    checkin?: number;
+    refreshments?: number;
+    food?: number;
+  };
   tie_breaker_policy: string;
   rules: string[];
   eligibility: {

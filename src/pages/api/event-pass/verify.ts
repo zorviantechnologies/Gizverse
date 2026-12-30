@@ -1,13 +1,24 @@
 import type { APIRoute } from 'astro';
 import { jsonResponse } from '@/lib/auth';
+import { getStore } from '@/lib/store';
+import { getScheduleTeamFromCookies } from '@/lib/team-pass-auth';
 import {
   EVENT_QR_CONFIG,
   PASS_TOKEN_DURATION_SECONDS,
   generateDisplayTokenCode,
+  getUnlockVersion,
   isValidEventPassType,
 } from '@/lib/event-qr';
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, cookies }) => {
+  const team = getScheduleTeamFromCookies(cookies);
+  if (!team) {
+    return jsonResponse(
+      { ok: false, error: 'Please log in with your Team Login ID first.' },
+      401,
+    );
+  }
+
   let body: { eventType?: unknown; scannedCode?: unknown };
   try {
     body = await request.json();
@@ -33,6 +44,7 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
+  const db = getStore();
   const now = Date.now();
   const expiresAt = now + PASS_TOKEN_DURATION_SECONDS * 1000;
 
@@ -47,6 +59,7 @@ export const POST: APIRoute = async ({ request }) => {
       issuedAt: now,
       expiresAt,
       durationSeconds: PASS_TOKEN_DURATION_SECONDS,
+      unlockVersion: getUnlockVersion(db, config.type),
     },
   });
 };

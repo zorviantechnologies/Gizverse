@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Coffee,
   Loader2,
+  Lock,
   QrCode,
   ShieldCheck,
   Sparkles,
@@ -14,6 +15,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import type { PassEventType } from '@/lib/event-pass-types';
+import { TEAM_AUTH_EVENT, type ScheduleTeamInfo } from '@/lib/team-pass-types';
 
 const CLAIMED_STORAGE_KEY = 'gizverse_event_pass_claimed_v1';
 
@@ -26,9 +28,19 @@ interface IssuedToken {
   issuedAt: number;
   expiresAt: number;
   durationSeconds: number;
+  unlockVersion?: number;
 }
 
-type ClaimedMap = Partial<Record<PassEventType, { claimedAt: number }>>;
+type ClaimedEntry = {
+  claimedAt: number;
+  unlockVersion?: number;
+};
+
+type ClaimedMap = Record<string, ClaimedEntry>;
+
+function storageKeyFor(eventType: PassEventType, loginId: string): string {
+  return `${loginId.toUpperCase()}:${eventType}`;
+}
 
 function readClaimedMap(): ClaimedMap {
   try {
@@ -39,14 +51,42 @@ function readClaimedMap(): ClaimedMap {
   }
 }
 
-function markEventClaimed(eventType: PassEventType): void {
+function markEventClaimed(eventType: PassEventType, loginId: string, unlockVersion: number): void {
   try {
     const map = readClaimedMap();
-    map[eventType] = { claimedAt: Date.now() };
+    map[storageKeyFor(eventType, loginId)] = { claimedAt: Date.now(), unlockVersion };
     localStorage.setItem(CLAIMED_STORAGE_KEY, JSON.stringify(map));
   } catch {
     // ignore storage quota / privacy mode errors
   }
+}
+
+function clearEventClaimed(eventType: PassEventType, loginId: string): void {
+  try {
+    const map = readClaimedMap();
+    const scopedKey = storageKeyFor(eventType, loginId);
+    let changed = false;
+    if (map[scopedKey]) {
+      delete map[scopedKey];
+      changed = true;
+    }
+    if (map[eventType]) {
+      delete map[eventType];
+      changed = true;
+    }
+    if (changed) {
+      localStorage.setItem(CLAIMED_STORAGE_KEY, JSON.stringify(map));
+    }
+  } catch {
+    // ignore storage quota / privacy mode errors
+  }
+}
+
+function isLockedForVersion(entry: ClaimedEntry | undefined, serverVersion: number): boolean {
+  if (!entry) return false;
+  // Entries created before unlock versioning default to version 1 so they stay locked until admin unlocks (version 2+).
+  const lockedVersion = typeof entry.unlockVersion === 'number' ? entry.unlockVersion : 1;
+  return serverVersion <= lockedVersion;
 }
 
 const EVENT_BUTTON_STYLE: Record<
@@ -285,12 +325,17 @@ function FullScreenToken({
 export default function EventQrScannerButton({
   eventType,
   eventTitle,
+  initialUnlockVersion = 1,
+  initialTeam = null,
 }: {
   eventType: PassEventType;
   eventTitle: string;
+  initialUnlockVersion?: number;
+  initialTeam?: ScheduleTeamInfo | null;
 }) {
-  const [hydrated, setHydrated] = useState(false);
+  const [team, setTeam] = useState<ScheduleTeamInfo | null>(initialTeam);
   const [claimed, setClaimed] = useState(false);
+  const [unlockVersion, setUnlockVersion] = useState(initialUnlockVersion);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -307,11 +352,71 @@ export default function EventQrScannerButton({
   const style = EVENT_BUTTON_STYLE[eventType];
   const Icon = style.Icon;
 
+  // Listen to Team Login / Logout events dispatched from Registration & Payment card
   useEffect(() => {
+    const onAuth = (ev: Event) => {
+      const custom = ev as CustomEvent<ScheduleTeamInfo | null>;
+      const next = custom.detail ?? null;
+      setTeam(next);
+      if (!next) {
+        setScannerOpen(false);
+      }
+    };
+    window.addEventListener(TEAM_AUTH_EVENT, onAuth);
+    return () => window.removeEventListener(TEAM_AUTH_EVENT, onAuth);
+  }, []);
+
+  const syncLockWithServer = useCallback(async () => {
+    if (!team || team.isTestAccount) {
+      setClaimed(false);
+      return;
+    }
+    try {
+      const res = await fetch('/api/event-pass/status', { cache: 'no-store' });
+      if (!res.ok) return;
+      const json = await res.json();
+      const serverVersion = Number(json?.versions?.[eventType]) || initialUnlockVersion;
+      setUnlockVersion(serverVersion);
+      const map = readClaimedMap();
+      const entry = map[storageKeyFor(eventType, team.loginId)] ?? map[eventType];
+      if (isLockedForVersion(entry, serverVersion)) {
+        setClaimed(true);
+      } else {
+        if (entry) clearEventClaimed(eventType, team.loginId);
+        setClaimed(false);
+      }
+    } catch {
+      // fall back to local lock state if offline
+    }
+  }, [eventType, initialUnlockVersion, team]);
+
+  useEffect(() => {
+    if (!team || team.isTestAccount) {
+      setClaimed(false);
+      return;
+    }
+    // Hydrate immediately using SSR unlock version, then sync live with server.
     const map = readClaimedMap();
-    if (map[eventType]) setClaimed(true);
-    setHydrated(true);
-  }, [eventType]);
+    const entry = map[storageKeyFor(eventType, team.loginId)] ?? map[eventType];
+    if (isLockedForVersion(entry, initialUnlockVersion)) {
+      setClaimed(true);
+    } else if (entry) {
+      clearEventClaimed(eventType, team.loginId);
+      setClaimed(false);
+    }
+    syncLockWithServer();
+
+    const onFocus = () => { syncLockWithServer(); };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncLockWithServer();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [eventType, initialUnlockVersion, syncLockWithServer, team]);
 
   // Lock background scroll while full-screen scanner or token is open
   useEffect(() => {
@@ -360,12 +465,18 @@ export default function EventQrScannerButton({
           }, 1200);
           return;
         }
-        // Success! Stop camera, remove scanner permanently for this event, show full-screen 20s token.
+        // Success! Stop camera, lock normal teams until admin unlocks (test ID stays unlimited), show full-screen 20s token.
         stopCamera();
         setScannerOpen(false);
-        markEventClaimed(eventType);
-        setClaimed(true);
         const issued = json.token as IssuedToken;
+        const version = Number(issued.unlockVersion) || unlockVersion;
+        setUnlockVersion(version);
+        if (team && !team.isTestAccount) {
+          markEventClaimed(eventType, team.loginId, version);
+          setClaimed(true);
+        } else {
+          setClaimed(false);
+        }
         setToken(issued);
         setRemainingMs(Math.max(0, issued.expiresAt - Date.now()));
         verifyingRef.current = false;
@@ -378,7 +489,7 @@ export default function EventQrScannerButton({
         }, 1200);
       }
     },
-    [eventTitle, eventType, stopCamera],
+    [eventTitle, eventType, stopCamera, team, unlockVersion],
   );
 
   // Start live camera scanning when scanner opens
@@ -492,33 +603,46 @@ export default function EventQrScannerButton({
     return () => window.clearInterval(interval);
   }, [token]);
 
-  if (!hydrated) return null;
+  // Only displayed after logging in with a valid Team Login ID (unless showing active 20s token)
+  if (!team && !token) return null;
 
   return (
     <>
-      {/* Card-end action: remove scanner permanently after one successful scan */}
-      {!claimed ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#1E3A5F]/70 pt-3.5">
-          <span className="text-[11px] text-[#BAE6FD]/80">
-            Temporary one-time QR scanner for {eventTitle}
-          </span>
-          <button
-            type="button"
-            onClick={() => setScannerOpen(true)}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${style.btn}`}
-          >
-            <Camera className="h-3.5 w-3.5" />
-            {style.label}
-          </button>
-        </div>
-      ) : !token ? (
-        <div className="mt-4 flex items-center justify-end border-t border-[#1E3A5F]/60 pt-3">
-          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#BAE6FD]/70">
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#38BDF8]" />
-            Token claimed (one-time scan completed)
-          </span>
-        </div>
-      ) : null}
+      {/* Always-visible QR scan control: active when unlocked, locked until admin unlocks after one scan */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#1E3A5F]/70 pt-3.5">
+        {!claimed || team?.isTestAccount ? (
+          <>
+            <span className="text-[11px] text-[#BAE6FD]/80">
+              {team?.isTestAccount
+                ? `Test mode · Unlimited QR scanner for ${eventTitle}`
+                : `Temporary one-time QR scanner for ${eventTitle}`}
+            </span>
+            <button
+              type="button"
+              onClick={() => setScannerOpen(true)}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${style.btn}`}
+            >
+              <Camera className="h-3.5 w-3.5" />
+              {style.label}
+            </button>
+          </>
+        ) : (
+          <>
+            <span className="text-[11px] text-[#BAE6FD]/75">
+              Token claimed · Only admin can unlock
+            </span>
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-[#334155]/80 bg-[#0B1322]/90 px-3.5 py-2 text-xs font-semibold text-[#94A3B8] opacity-90"
+            >
+              <Lock className="h-3.5 w-3.5" />
+              Locked
+            </button>
+          </>
+        )}
+      </div>
 
       {/* Hidden canvas for QR decoding */}
       <canvas ref={canvasRef} className="hidden" aria-hidden="true" />

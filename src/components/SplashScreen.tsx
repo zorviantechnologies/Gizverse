@@ -415,7 +415,7 @@ export default function SplashScreen({
                     transition={{ delay: 1.0, duration: 0.5 }}
                     className="mt-4 font-mono text-xs tracking-[0.26em] text-white uppercase sm:text-sm"
                   >
-                    {tagline}
+                    THINK BUILD INNOVATE
                   </motion.p>
                 </motion.div>
               )}

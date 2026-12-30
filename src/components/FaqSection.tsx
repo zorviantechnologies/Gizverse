@@ -4,23 +4,35 @@ import { ChevronDown, HelpCircle } from 'lucide-react';
 const FAQS = [
   {
     q: 'Who is eligible to participate in GIZVERSE 2027?',
-    a: 'Only Engineering and Arts students are eligible to participate. Teams must complete pre-registration online before the deadline.',
+    a: 'Only Engineering and Arts students are eligible to participate. Teams must complete pre-registration online before 28 Jan 2027.',
   },
   {
-    q: 'What is the team size and registration fee?',
-    a: 'Each team must have 3 to 4 members (Team Leader, Participant 2, Participant 3 required; Participant 4 optional). The registration fee is ₹300 per team.',
+    q: 'What is the required team size?',
+    a: 'Each team must have 3 to 4 members: Team Leader, Participant 2, and Participant 3 are required, while Participant 4 is optional. Each participant provides their own Name, 10-digit Mobile Number, Email ID, Department, and Year.',
   },
   {
-    q: 'Are on-spot registrations allowed?',
-    a: 'No. Pre-registration only — there are no on-spot entries at the venue.',
+    q: 'What is the registration fee and how do we pay?',
+    a: 'The registration fee is ₹300 per team. After filling out team and member details, you can scan or download the UPI QR code on the payment step, complete the ₹300 payment, and enter your UPI Transaction ID / UTR number.',
   },
   {
-    q: 'Will refreshments and food be provided during the hackathon?',
-    a: 'Yes, refreshments and food will be provided for all registered participants during the event.',
+    q: 'Are on-spot registrations allowed at the venue?',
+    a: 'No. GIZVERSE 2027 is strictly pre-registration only — there are no on-spot entries.',
   },
   {
-    q: 'How do we confirm our registration after payment?',
-    a: 'Scan the UPI QR code to pay ₹300 per team, enter your Transaction / UPI ID, and submit. Once verified by the admin, the Team Leader will receive a confirmation email.',
+    q: 'What happens after we submit our registration?',
+    a: 'After submitting your registration and UPI Transaction ID, you will see a Join Group button for the official WhatsApp community. Once our admin team verifies your payment and approves your registration, the Team Leader will receive a confirmation email.',
+  },
+  {
+    q: 'Can participants from different departments or years form a team?',
+    a: 'Yes! Each participant selects their own Department (including IT, CSE, AIML, AI & DS, AGRI, ECE, EEE, MECH, CIVIL, Biotechnology, Cyber Security, or Other) and Year (1–4) during registration.',
+  },
+  {
+    q: 'Will refreshments and food be provided during the event?',
+    a: 'Yes, refreshments and food will be provided for all registered participants throughout the hackathon.',
+  },
+  {
+    q: 'Where is GIZVERSE 2027 hosted and how can we contact support?',
+    a: 'The hackathon is hosted at PPG Institute of Technology, Saravanampatti, Coimbatore, Tamil Nadu 641035. For any queries, email gizverse.support@gmail.com or reach out via our official WhatsApp group.',
   },
 ];
 

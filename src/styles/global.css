@@ -191,12 +191,254 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float, .animate-pulse-ring {
+  .animate-float,
+  .animate-pulse-ring,
+  .gaming-rail-pulse,
+  .gaming-timeline-card,
+  .gaming-round-plate,
+  .gaming-card-sheen::after,
+  .gaming-node-active,
+  .gaming-card-enter {
     animation: none !important;
   }
-  .glass-card-hover:hover {
+  .glass-card-hover:hover,
+  .gaming-card-wrap:hover {
     transform: none;
   }
+}
+
+/* =====================================================================
+ * Silver / Chrome Gaming HUD Timeline Cards
+ * ===================================================================== */
+@keyframes silverBorderFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes silverSheenSweep {
+  0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  12% { opacity: 0.75; }
+  42% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
+  100% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
+}
+
+@keyframes silverRailFlow {
+  0% { transform: translateY(-100%); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(420%); opacity: 0; }
+}
+
+@keyframes silverNodePulse {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.45), 0 0 24px rgba(14, 165, 233, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(224, 242, 254, 0.8), 0 0 38px rgba(56, 189, 248, 0.58);
+  }
+}
+
+@keyframes gamingCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.gaming-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to bottom,
+    rgba(56, 189, 248, 0.12),
+    rgba(56, 189, 248, 0.55) 20%,
+    rgba(30, 58, 95, 0.85) 80%,
+    rgba(56, 189, 248, 0.1)
+  );
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+}
+
+.gaming-rail-pulse {
+  position: absolute;
+  left: -1px;
+  width: 4px;
+  height: 110px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(56, 189, 248, 0.9),
+    #e0f2fe,
+    rgba(14, 165, 233, 0.75),
+    transparent
+  );
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.8);
+  animation: silverRailFlow 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.gaming-card-enter {
+  animation: gamingCardEnter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--card-delay, 0ms);
+}
+
+.gaming-card-wrap {
+  position: relative;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.18));
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms ease;
+}
+
+.gaming-card-wrap:hover {
+  transform: translateY(-4px) translateX(3px);
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 24px rgba(56, 189, 248, 0.42));
+}
+
+.gaming-card-wrap-active {
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 22px rgba(224, 242, 254, 0.34));
+}
+
+.gaming-timeline-card {
+  position: relative;
+  padding: 1.5px;
+  border-radius: 1rem;
+  background: linear-gradient(
+    120deg,
+    rgba(30, 58, 95, 0.65) 0%,
+    rgba(56, 189, 248, 0.9) 22%,
+    rgba(30, 58, 95, 0.55) 44%,
+    rgba(224, 242, 254, 0.92) 62%,
+    rgba(14, 165, 233, 0.55) 82%,
+    rgba(125, 211, 252, 0.85) 100%
+  );
+  background-size: 260% 260%;
+  animation: silverBorderFlow 6s linear infinite;
+  animation-delay: var(--card-delay, 0ms);
+}
+
+.gaming-card-wrap:hover .gaming-timeline-card {
+  background: linear-gradient(
+    120deg,
+    rgba(14, 165, 233, 0.75) 0%,
+    #e0f2fe 24%,
+    rgba(56, 189, 248, 0.85) 50%,
+    #ffffff 74%,
+    rgba(14, 165, 233, 0.75) 100%
+  );
+  background-size: 240% 240%;
+}
+
+.gaming-timeline-card-inner {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(1rem - 1.5px);
+  background-color: #060b14;
+  background-image:
+    radial-gradient(ellipse 80% 70% at 10% 0%, rgba(56, 189, 248, 0.16), transparent 58%),
+    radial-gradient(ellipse 65% 60% at 95% 100%, rgba(14, 165, 233, 0.14), transparent 60%),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(125, 211, 252, 0.022) 0px,
+      rgba(125, 211, 252, 0.022) 1px,
+      transparent 1px,
+      transparent 10px
+    ),
+    linear-gradient(155deg, rgba(15, 27, 46, 0.96), rgba(6, 11, 20, 0.98));
+}
+
+/* Specular diagonal sheen sweep across card surface */
+.gaming-card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -20%;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.08) 35%,
+    rgba(224, 242, 254, 0.2) 50%,
+    rgba(125, 211, 252, 0.07) 65%,
+    transparent 100%
+  );
+  animation: silverSheenSweep 5.8s ease-in-out infinite;
+  animation-delay: var(--sheen-delay, 0ms);
+}
+
+.gaming-card-wrap:hover .gaming-card-sheen::after {
+  animation-duration: 2.2s;
+}
+
+/* Corner HUD reticle brackets */
+.hud-bracket-tr,
+.hud-bracket-bl {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  opacity: 0.72;
+  transition: opacity 220ms ease, width 220ms ease, height 220ms ease;
+}
+.hud-bracket-tr {
+  top: 10px;
+  right: 10px;
+  border-top: 2px solid #7dd3fc;
+  border-right: 2px solid #7dd3fc;
+  border-top-right-radius: 6px;
+}
+.hud-bracket-bl {
+  bottom: 10px;
+  left: 10px;
+  border-bottom: 2px solid #38bdf8;
+  border-left: 2px solid #38bdf8;
+  border-bottom-left-radius: 6px;
+}
+.gaming-card-wrap:hover .hud-bracket-tr,
+.gaming-card-wrap:hover .hud-bracket-bl {
+  opacity: 1;
+  width: 20px;
+  height: 20px;
+  border-color: #e0f2fe;
+}
+
+/* Rounded-square icon node */
+.gaming-icon-node {
+  border-radius: 0.75rem;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms ease;
+}
+.gaming-icon-node-inner {
+  border-radius: calc(0.75rem - 1.5px);
+}
+.gaming-step:hover .gaming-icon-node {
+  transform: scale(1.08);
+}
+
+.gaming-node-active {
+  animation: silverNodePulse 2.6s ease-in-out infinite;
+}
+
+.text-silver-chrome {
+  background: linear-gradient(100deg, #ffffff 0%, #bae6fd 35%, #38bdf8 70%, #ffffff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gaming-round-plate {
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  background: linear-gradient(100deg, rgba(14, 165, 233, 0.22), rgba(56, 189, 248, 0.14), rgba(224, 242, 254, 0.2));
+  background-size: 200% 200%;
+  animation: silverBorderFlow 5s linear infinite;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  box-shadow: 0 0 22px -6px rgba(56, 189, 248, 0.45);
 }
 
 /* Print optimization for Admin Reports */

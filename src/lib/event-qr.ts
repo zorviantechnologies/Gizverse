@@ -62,3 +62,35 @@ export function generateDisplayTokenCode(prefix: string): string {
   }
   return `${prefix}-${suffix}`;
 }
+
+export function getQrUnlockVersions(db: {
+  event_settings: { qr_unlock_versions?: Partial<Record<EventPassType, number>> };
+}): Record<EventPassType, number> {
+  const v = db.event_settings.qr_unlock_versions ?? {};
+  return {
+    checkin: Math.max(1, Number(v.checkin) || 1),
+    refreshments: Math.max(1, Number(v.refreshments) || 1),
+    food: Math.max(1, Number(v.food) || 1),
+  };
+}
+
+export function getUnlockVersion(
+  db: { event_settings: { qr_unlock_versions?: Partial<Record<EventPassType, number>> } },
+  type: EventPassType,
+): number {
+  return getQrUnlockVersions(db)[type];
+}
+
+export function bumpUnlockVersion(
+  db: { event_settings: { qr_unlock_versions?: Partial<Record<EventPassType, number>>; updated_at?: string } },
+  type: EventPassType,
+): number {
+  const current = getQrUnlockVersions(db);
+  const next = current[type] + 1;
+  db.event_settings.qr_unlock_versions = {
+    ...current,
+    [type]: next,
+  };
+  db.event_settings.updated_at = new Date().toISOString();
+  return next;
+}

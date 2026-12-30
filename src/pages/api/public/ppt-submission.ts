@@ -2,10 +2,14 @@ import type { APIRoute } from 'astro';
 import { generateId, getStore, logAudit, persistStore } from '@/lib/store';
 import { jsonResponse } from '@/lib/auth';
 import { saveUploadedFile, validateUploadFile } from '@/lib/storage';
+import { getScheduleTeamFromCookies } from '@/lib/team-pass-auth';
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, cookies }) => {
   const db = getStore();
-  if (!db.event_settings.submissions_open) {
+  const scheduleTeam = getScheduleTeamFromCookies(cookies);
+  const isTestAccount = Boolean(scheduleTeam?.isTestAccount);
+
+  if (!db.event_settings.submissions_open && !isTestAccount) {
     return jsonResponse({ error: 'PPT submissions are currently closed.' }, 403);
   }
 

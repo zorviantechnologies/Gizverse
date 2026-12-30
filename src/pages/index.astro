@@ -25,23 +25,51 @@ const settings = db.event_settings;
     </div>
   </section>
 
-  <!-- Live Countdown Timer -->
+  <!-- Live Countdown Timer Card -->
   <section class="px-4 pb-16 sm:px-6 lg:px-8">
-    <div class="mx-auto max-w-7xl">
-      <CountdownTimer
-        client:load
-        targetDateIso={settings.registration_deadline}
-        timezone={settings.timezone}
-        label="Registration Deadline Countdown"
-      />
-      <div class="mt-7 flex flex-wrap justify-center gap-3.5">
-        <a href="/register" class="btn-primary px-7 py-3.5 text-base">
-          Register Now
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </a>
-        <a href="/timeline" class="btn-secondary px-7 py-3.5 text-base">
-          Event Schedule
-        </a>
+    <div class="mx-auto max-w-3xl">
+      <div class="glass-card glow-border rounded-3xl p-6 sm:p-8">
+        <CountdownTimer
+          client:load
+          targetDateIso={settings.registration_deadline}
+          timezone={settings.timezone}
+          label="Registration Deadline Countdown"
+        />
+
+        <div class="mt-6 border-t border-[#1E3A5F]/70 pt-5">
+          <ul class="grid gap-2.5 text-left text-xs text-[#E0F2FE] sm:grid-cols-2 sm:text-sm">
+            <li class="flex items-center gap-2 rounded-xl border border-[#1E3A5F]/60 bg-[#060B14]/65 px-3.5 py-2">
+              <span class="font-mono font-bold text-[#38BDF8]">1.</span>
+              <span>Pre-registration only</span>
+            </li>
+            <li class="flex items-center gap-2 rounded-xl border border-[#1E3A5F]/60 bg-[#060B14]/65 px-3.5 py-2">
+              <span class="font-mono font-bold text-[#38BDF8]">2.</span>
+              <span>No on-spot entries</span>
+            </li>
+            <li class="flex items-center gap-2 rounded-xl border border-[#1E3A5F]/60 bg-[#060B14]/65 px-3.5 py-2">
+              <span class="font-mono font-bold text-[#38BDF8]">3.</span>
+              <span>Engineering &amp; Arts students only</span>
+            </li>
+            <li class="flex items-center gap-2 rounded-xl border border-[#1E3A5F]/60 bg-[#060B14]/65 px-3.5 py-2">
+              <span class="font-mono font-bold text-[#38BDF8]">4.</span>
+              <span>Per team registration payment ₹300 only</span>
+            </li>
+            <li class="flex items-center gap-2 rounded-xl border border-[#1E3A5F]/60 bg-[#060B14]/65 px-3.5 py-2 sm:col-span-2">
+              <span class="font-mono font-bold text-[#38BDF8]">5.</span>
+              <span>Refreshment &amp; food provided</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mt-7 flex flex-wrap justify-center gap-3.5">
+          <a href="/register" class="btn-primary px-7 py-3.5 text-base">
+            Register Now
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a href="/timeline" class="btn-secondary px-7 py-3.5 text-base">
+            Event Schedule
+          </a>
+        </div>
       </div>
     </div>
   </section>

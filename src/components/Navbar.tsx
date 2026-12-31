@@ -79,7 +79,8 @@ export default function Navbar({ currentPath, eventTitle, techTitansLogoUrl }: N
             </div>
             <div className="leading-tight">
               <span className="block font-display text-base font-bold tracking-tight text-white">
-                {eventTitle.split(' ')[0] || 'GIZVERSE'}
+                {eventTitle.split(' ')[0] || 'GIZVERSE'}{' '}
+                <span className="text-[#38BDF8]">2K27</span>
               </span>
               <span className="block font-mono text-[10px] tracking-wider text-[#7DD3FC] uppercase">
                 Tech Titans

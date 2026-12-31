@@ -28,9 +28,6 @@ const settings = db.event_settings;
 const pageTitle = title ? `${title} | ${settings.event_title}` : `${settings.event_title} — THINK BUILD INNOVATE`;
 const currentPath = Astro.url.pathname;
 const user = Astro.locals.user ?? null;
-const cleanAddress = (settings.contact_info.address || '')
-  .replace(/Innovation Block C,\s*/gi, '')
-  .replace(/PPG Institute of Technology,\s*/gi, '');
 ---
 
 <!doctype html>
@@ -97,8 +94,6 @@ const cleanAddress = (settings.contact_info.address || '')
                   <p class="font-mono text-[11px] text-[#7DD3FC] uppercase">Tech Titans</p>
                 </div>
               </div>
-              <p class="mb-2 text-sm text-white/95">{settings.college_name}</p>
-              <p class="mb-4 max-w-md text-xs text-[#BAE6FD]">{settings.department_name}</p>
             </div>
 
             <div class="space-y-5">
@@ -121,7 +116,7 @@ const cleanAddress = (settings.contact_info.address || '')
                     loading="lazy"
                   />
                 </div>
-                <p class="mt-1.5 text-[11px] leading-snug text-[#BAE6FD]">{cleanAddress}</p>
+                <p class="mt-1.5 text-[11px] leading-snug text-[#BAE6FD]">PPG Institute of Technology, Coimbatore</p>
               </div>
 
               <div>

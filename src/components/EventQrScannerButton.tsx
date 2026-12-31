@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import jsQR from 'jsqr';
 import {
   Camera,
@@ -10,6 +11,7 @@ import {
   ShieldCheck,
   Sparkles,
   Timer,
+  Users,
   UtensilsCrossed,
   X,
   AlertCircle,
@@ -25,6 +27,9 @@ interface IssuedToken {
   tokenTitle: string;
   tokenCode: string;
   locationNote: string;
+  teamIdDisplay: string;
+  teamMemberCount: number;
+  isTestAccount?: boolean;
   issuedAt: number;
   expiresAt: number;
   durationSeconds: number;
@@ -97,6 +102,14 @@ const EVENT_BUTTON_STYLE: Record<
     accentText: string;
     frameBorder: string;
     scanLine: string;
+    panelBg: string;
+    orbGlow: string;
+    dividerLine: string;
+    pillClass: string;
+    dotClass: string;
+    iconShell: string;
+    haloBg: string;
+    reticleGlow: string;
     Icon: React.ComponentType<{ className?: string }>;
   }
 > = {
@@ -105,7 +118,15 @@ const EVENT_BUTTON_STYLE: Record<
     label: 'Scan Check-in QR',
     accentText: 'text-[#38BDF8]',
     frameBorder: 'border-[#38BDF8]',
-    scanLine: 'bg-[#38BDF8] shadow-[0_0_14px_#38BDF8]',
+    scanLine: 'bg-gradient-to-r from-transparent via-[#7DD3FC] to-transparent shadow-[0_0_18px_rgba(56,189,248,0.95)]',
+    panelBg: 'bg-gradient-to-b from-[#071A30] via-[#081526] to-[#040B14]',
+    orbGlow: 'bg-[#38BDF8]/25',
+    dividerLine: 'bg-gradient-to-r from-transparent via-[#38BDF8] to-transparent shadow-[0_0_20px_#38BDF8]',
+    pillClass: 'border-[#38BDF8]/45 bg-[#38BDF8]/12 text-[#BAE6FD]',
+    dotClass: 'bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]',
+    iconShell: 'border-[#38BDF8]/60 bg-[#0EA5E9]/20 text-[#7DD3FC] shadow-[0_0_32px_rgba(56,189,248,0.45)]',
+    haloBg: 'bg-[#38BDF8]/30',
+    reticleGlow: 'shadow-[0_0_0_9999px_rgba(3,8,16,0.42),0_0_32px_rgba(56,189,248,0.22)]',
     Icon: QrCode,
   },
   refreshments: {
@@ -113,7 +134,15 @@ const EVENT_BUTTON_STYLE: Record<
     label: 'Scan Refreshments QR',
     accentText: 'text-[#FBBF24]',
     frameBorder: 'border-[#FBBF24]',
-    scanLine: 'bg-[#FBBF24] shadow-[0_0_14px_#FBBF24]',
+    scanLine: 'bg-gradient-to-r from-transparent via-[#FDE68A] to-transparent shadow-[0_0_18px_rgba(251,191,36,0.95)]',
+    panelBg: 'bg-gradient-to-b from-[#2A1908] via-[#1C1107] to-[#0C0805]',
+    orbGlow: 'bg-[#F59E0B]/25',
+    dividerLine: 'bg-gradient-to-r from-transparent via-[#FBBF24] to-transparent shadow-[0_0_20px_#F59E0B]',
+    pillClass: 'border-[#F59E0B]/50 bg-[#F59E0B]/15 text-[#FDE68A]',
+    dotClass: 'bg-[#FBBF24] shadow-[0_0_8px_#FBBF24]',
+    iconShell: 'border-[#FBBF24]/60 bg-[#F59E0B]/20 text-[#FCD34D] shadow-[0_0_32px_rgba(245,158,11,0.45)]',
+    haloBg: 'bg-[#F59E0B]/30',
+    reticleGlow: 'shadow-[0_0_0_9999px_rgba(12,7,3,0.44),0_0_32px_rgba(245,158,11,0.25)]',
     Icon: Coffee,
   },
   food: {
@@ -121,7 +150,15 @@ const EVENT_BUTTON_STYLE: Record<
     label: 'Scan Food QR',
     accentText: 'text-[#34D399]',
     frameBorder: 'border-[#34D399]',
-    scanLine: 'bg-[#34D399] shadow-[0_0_14px_#34D399]',
+    scanLine: 'bg-gradient-to-r from-transparent via-[#A7F3D0] to-transparent shadow-[0_0_18px_rgba(52,211,153,0.95)]',
+    panelBg: 'bg-gradient-to-b from-[#07241A] via-[#061812] to-[#040B09]',
+    orbGlow: 'bg-[#10B981]/25',
+    dividerLine: 'bg-gradient-to-r from-transparent via-[#34D399] to-transparent shadow-[0_0_20px_#10B981]',
+    pillClass: 'border-[#10B981]/50 bg-[#10B981]/15 text-[#A7F3D0]',
+    dotClass: 'bg-[#34D399] shadow-[0_0_8px_#34D399]',
+    iconShell: 'border-[#34D399]/60 bg-[#10B981]/20 text-[#6EE7B7] shadow-[0_0_32px_rgba(16,185,129,0.45)]',
+    haloBg: 'bg-[#10B981]/30',
+    reticleGlow: 'shadow-[0_0_0_9999px_rgba(3,12,9,0.44),0_0_32px_rgba(16,185,129,0.25)]',
     Icon: UtensilsCrossed,
   },
 };
@@ -129,10 +166,13 @@ const EVENT_BUTTON_STYLE: Record<
 function FullScreenToken({
   token,
   remainingMs,
+  onClose,
 }: {
   token: IssuedToken;
   remainingMs: number;
+  onClose: () => void;
 }) {
+  const isUnlimited = Boolean(token.isTestAccount);
   const totalMs = token.durationSeconds * 1000;
   const pct = Math.max(0, Math.min(100, (remainingMs / totalMs) * 100));
   const secondsLeft = Math.max(0, Math.ceil(remainingMs / 1000));
@@ -143,180 +183,371 @@ function FullScreenToken({
   });
 
   if (token.eventType === 'checkin') {
-    // Full-screen Design 1: Electric Cyan / Deep Navy Boarding Entry Pass (no close/cancel)
+    // Ticket Design 1: Electric Cyan / Deep Navy Check-in Boarding Ticket (no close/cancel, no token code or venue text)
     return (
-      <div className="flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#06182C] via-[#0B2340] to-[#050C17]">
-        <div className="h-2.5 w-full shrink-0 bg-gradient-to-r from-[#0EA5E9] via-[#7DD3FC] to-[#38BDF8]" />
+      <div className="relative flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#040D1A] via-[#071A30] to-[#030912] p-5 sm:p-8">
+        {/* Ambient background glow */}
+        <div className="qr-halo-pulse pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#38BDF8]/20 blur-[110px]" aria-hidden="true" />
 
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-6 px-6 py-8">
-          <div className="flex flex-col items-center text-center">
-            <div className="flex h-20 w-20 items-center justify-center rounded-3xl border border-[#38BDF8]/60 bg-[#0EA5E9]/20 text-[#38BDF8] shadow-[0_0_36px_rgba(56,189,248,0.5)]">
-              <ShieldCheck className="h-10 w-10" />
+        {/* Outer Ticket Silhouette */}
+        <div className="relative w-full max-w-sm drop-shadow-[0_28px_65px_rgba(14,165,233,0.42)]">
+          <div className="relative overflow-hidden rounded-[28px] border-2 border-[#38BDF8]/60 bg-gradient-to-b from-[#0A2544] via-[#07182D] to-[#050F1E]">
+            {/* Top stub bar */}
+            <div className="relative bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] px-6 pb-6 pt-6 text-center text-[#041426]">
+              {isUnlimited && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close token"
+                  className="absolute right-3.5 top-3.5 cursor-pointer rounded-full bg-[#041426]/20 p-2 text-[#041426] transition hover:bg-[#041426]/35"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#041426]/15 text-[#041426] shadow-inner">
+                <ShieldCheck className="h-9 w-9" />
+              </div>
+              <p className="mt-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-[#041426]/80">
+                GIZVERSE 2027 · Entry Ticket
+              </p>
+              <h2 className="mt-1 font-display text-3xl font-black tracking-wide text-[#03101F]">
+                {token.tokenTitle}
+              </h2>
             </div>
-            <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-[0.26em] text-[#7DD3FC]">
-              GIZVERSE 2027 · Entry Pass
-            </p>
-            <h2 className="mt-1 font-display text-3xl font-black tracking-wide text-white sm:text-4xl">
-              {token.tokenTitle}
-            </h2>
-          </div>
 
-          <div className="relative w-full rounded-3xl border border-[#38BDF8]/40 bg-[#060F1D]/85 p-6 text-center shadow-[0_20px_60px_rgba(14,165,233,0.35)]">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#38BDF8]/45 bg-[#38BDF8]/15 px-3.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#7DD3FC]">
-              <CheckCircle2 className="h-3.5 w-3.5" /> Entry Verified
-            </span>
-            <p className="mt-4 font-mono text-3xl font-black tracking-[0.2em] text-[#E0F2FE] sm:text-4xl">
-              {token.tokenCode}
-            </p>
-            <p className="mt-2 text-xs text-[#7DD3FC]/90">{token.locationNote}</p>
-            {/* Decorative boarding-pass stripes */}
-            <div className="mx-auto mt-5 flex h-8 w-52 items-center justify-center gap-[3px] opacity-75" aria-hidden="true">
-              {[2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 3, 2, 1, 2, 1, 3, 1].map((w, i) => (
-                <span
-                  key={i}
-                  className="h-full rounded-sm bg-[#7DD3FC]"
-                  style={{ width: `${w * 2}px`, opacity: i % 3 === 0 ? 1 : 0.55 }}
-                />
-              ))}
+            {/* Perforated tear-off divider with real left & right ticket notches */}
+            <div className="relative flex items-center bg-[#07182D]">
+              <span className=" -ml-4 h-8 w-8 shrink-0 rounded-full border-r-2 border-[#38BDF8]/60 bg-[#051224]" />
+              <div className="w-full border-t-2 border-dashed border-[#38BDF8]/50" />
+              <span className=" -mr-4 h-8 w-8 shrink-0 rounded-full border-l-2 border-[#38BDF8]/60 bg-[#051224]" />
+            </div>
+
+            {/* Ticket Body */}
+            <div className="space-y-5 px-6 pb-6 pt-3 text-center">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#38BDF8]/50 bg-[#38BDF8]/15 px-4 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#7DD3FC]">
+                <CheckCircle2 className="h-3.5 w-3.5" /> Entry Verified
+              </span>
+
+              {/* Team ID & Team Members */}
+              <div className="grid grid-cols-2 gap-3 text-left">
+                <div className="rounded-2xl border border-[#38BDF8]/35 bg-[#0B223C]/90 px-4 py-3.5">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#7DD3FC]/85">
+                    Team ID
+                  </p>
+                  <p className="mt-1 truncate font-mono text-base font-black text-white">
+                    {token.teamIdDisplay}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#38BDF8]/35 bg-[#0B223C]/90 px-4 py-3.5">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#7DD3FC]/85">
+                    Team Members
+                  </p>
+                  <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-base font-black text-white">
+                    <Users className="h-4 w-4 text-[#38BDF8]" />
+                    {token.teamMemberCount}
+                  </p>
+                </div>
+              </div>
+
+              {/* Ticket barcode graphic */}
+              <div className="mx-auto flex h-8 w-52 items-center justify-center gap-[3px] opacity-75" aria-hidden="true">
+                {[2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 3, 2, 1, 2, 1, 3, 1].map((w, i) => (
+                  <span
+                    key={i}
+                    className="h-full rounded-sm bg-[#7DD3FC]"
+                    style={{ width: `${w * 2}px`, opacity: i % 3 === 0 ? 1 : 0.5 }}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Ticket Bottom Stub with Countdown (or manual Close for test login only) */}
+            <div className="space-y-2.5 border-t border-dashed border-[#38BDF8]/40 bg-[#040C18]/90 px-6 py-5">
+              {isUnlimited ? (
+                <>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-mono text-[#BAE6FD]/80">Issued {issuedTime}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#38BDF8]/45 bg-[#38BDF8]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#7DD3FC]">
+                      Test Mode · No Timer
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#38BDF8]/55 bg-[#0EA5E9]/20 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#0EA5E9]/35"
+                  >
+                    <X className="h-3.5 w-3.5" /> Close Token
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-mono text-[#BAE6FD]/80">Issued {issuedTime}</span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#38BDF8]/20 px-3 py-0.5 font-mono font-bold text-[#7DD3FC]">
+                      <Timer className="h-3.5 w-3.5" /> {secondsLeft}s left
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#0F2742]">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#0EA5E9] to-[#7DD3FC] transition-all duration-100"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <p className="text-center text-[11px] text-[#BAE6FD]/70">
+                    Closes automatically when the timer ends.
+                  </p>
+                </>
+              )}
             </div>
           </div>
 
-          <p className="font-mono text-xs text-[#BAE6FD]/80">Issued at {issuedTime}</p>
-        </div>
-
-        <div className="mx-auto w-full max-w-md shrink-0 space-y-2.5 border-t border-[#38BDF8]/25 bg-[#040B14]/70 px-6 pb-8 pt-5 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-[#BAE6FD]/85">Show at Check-in desk</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#38BDF8]/20 px-3 py-1 font-mono font-bold text-[#7DD3FC]">
-              <Timer className="h-3.5 w-3.5" /> {secondsLeft}s remaining
-            </span>
+          {/* Bottom scalloped ticket teeth */}
+          <div className="relative -mt-2 flex justify-around px-4" aria-hidden="true">
+            {Array.from({ length: 11 }).map((_, i) => (
+              <span key={i} className="h-4 w-4 rounded-full bg-[#040E1C]" />
+            ))}
           </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#0F2742]">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#0EA5E9] to-[#7DD3FC] transition-all duration-100"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-          <p className="text-center text-[11px] text-[#BAE6FD]/70">
-            This pass closes automatically when the timer ends.
-          </p>
         </div>
       </div>
     );
   }
 
   if (token.eventType === 'refreshments') {
-    // Full-screen Design 2: Warm Amber / Espresso Café Voucher Ticket (no close/cancel)
+    // Ticket Design 2: Warm Amber / Espresso Refreshments Voucher Ticket (no close/cancel, no token code or venue text)
     return (
-      <div className="flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#2A1A0B] via-[#1C1209] to-[#120B05] p-3 sm:p-5">
-        <div className="flex flex-1 flex-col justify-between rounded-[26px] border-2 border-dashed border-[#FBBF24]/50 p-5 sm:p-8">
-          <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-6 text-center">
-            <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#FBBF24]/75 bg-gradient-to-br from-[#F59E0B]/35 to-[#B45309]/25 text-[#FCD34D] shadow-[0_0_40px_rgba(251,191,36,0.45)]">
-              <Coffee className="h-12 w-12" />
-            </div>
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/50 bg-[#F59E0B]/15 px-3.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#FDE68A]">
-                <Sparkles className="h-3.5 w-3.5" /> Café Voucher
-              </span>
-              <h2 className="mt-3 font-display text-3xl font-black tracking-wide text-[#FEF3C7] sm:text-4xl">
+      <div className="relative flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#160D05] via-[#261609] to-[#0E0804] p-5 sm:p-8">
+        {/* Ambient background glow */}
+        <div className="qr-halo-pulse pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F59E0B]/20 blur-[110px]" aria-hidden="true" />
+
+        {/* Outer Ticket Silhouette */}
+        <div className="relative w-full max-w-sm drop-shadow-[0_28px_65px_rgba(245,158,11,0.42)]">
+          <div className="relative overflow-hidden rounded-[28px] border-2 border-[#FBBF24]/65 bg-gradient-to-b from-[#2E1B0A] via-[#1F1207] to-[#120A04]">
+            {/* Top stub banner */}
+            <div className="relative bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#FBBF24] px-6 pb-6 pt-6 text-center text-[#241203]">
+              {isUnlimited && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close token"
+                  className="absolute right-3.5 top-3.5 cursor-pointer rounded-full bg-[#241203]/20 p-2 text-[#241203] transition hover:bg-[#241203]/35"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#241203]/15 text-[#241203] shadow-inner">
+                <Coffee className="h-9 w-9" />
+              </div>
+              <p className="mt-2.5 inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-[#241203]/85">
+                <Sparkles className="h-3 w-3" /> GIZVERSE 2027 · Café Ticket
+              </p>
+              <h2 className="mt-1 font-display text-3xl font-black tracking-wide text-[#1C0D02]">
                 {token.tokenTitle}
               </h2>
-              <p className="mt-1 text-sm text-[#FDE68A]/85">Beverage &amp; Snacks Break Pass</p>
             </div>
 
-            <div className="w-full rounded-3xl border border-[#F59E0B]/45 bg-[#120A04]/90 px-6 py-5 shadow-[0_20px_60px_rgba(245,158,11,0.3)]">
-              <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#FBBF24]/85">
-                One-Time Token ID
-              </p>
-              <p className="mt-2 font-mono text-3xl font-black tracking-[0.2em] text-[#FCD34D] sm:text-4xl">
-                {token.tokenCode}
-              </p>
-              <p className="mt-2 text-xs text-[#FDE68A]/80">{token.locationNote}</p>
+            {/* Perforated tear-off divider with real left & right ticket notches */}
+            <div className="relative flex items-center bg-[#1F1207]">
+              <span className="-ml-4 h-8 w-8 shrink-0 rounded-full border-r-2 border-[#FBBF24]/65 bg-[#190F06]" />
+              <div className="w-full border-t-2 border-dashed border-[#FBBF24]/55" />
+              <span className="-mr-4 h-8 w-8 shrink-0 rounded-full border-l-2 border-[#FBBF24]/65 bg-[#190F06]" />
             </div>
 
-            <p className="font-mono text-xs text-[#FDE68A]/75">Issued at {issuedTime}</p>
+            {/* Ticket Body */}
+            <div className="space-y-5 px-6 pb-6 pt-3 text-center">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/55 bg-[#F59E0B]/15 px-4 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FDE68A]">
+                <CheckCircle2 className="h-3.5 w-3.5" /> Valid Ticket
+              </span>
+
+              {/* Team ID & Team Members */}
+              <div className="grid grid-cols-2 gap-3 text-left">
+                <div className="rounded-2xl border border-[#F59E0B]/40 bg-[#2A1909]/95 px-4 py-3.5">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#FBBF24]/90">
+                    Team ID
+                  </p>
+                  <p className="mt-1 truncate font-mono text-base font-black text-[#FEF3C7]">
+                    {token.teamIdDisplay}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#F59E0B]/40 bg-[#2A1909]/95 px-4 py-3.5">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#FBBF24]/90">
+                    Team Members
+                  </p>
+                  <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-base font-black text-[#FEF3C7]">
+                    <Users className="h-4 w-4 text-[#FBBF24]" />
+                    {token.teamMemberCount}
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-xs text-[#FDE68A]/80">Beverage &amp; Snacks Break Pass</p>
+            </div>
+
+            {/* Ticket Bottom Stub with Countdown (or manual Close for test login only) */}
+            <div className="space-y-2.5 border-t border-dashed border-[#FBBF24]/45 bg-[#120A03]/90 px-6 py-5">
+              {isUnlimited ? (
+                <>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-mono text-[#FDE68A]/80">Issued {issuedTime}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#F59E0B]/50 bg-[#F59E0B]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#FCD34D]">
+                      Test Mode · No Timer
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#F59E0B]/55 bg-[#F59E0B]/20 px-4 py-2.5 text-xs font-bold text-[#FEF3C7] transition hover:bg-[#F59E0B]/35"
+                  >
+                    <X className="h-3.5 w-3.5" /> Close Token
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-mono text-[#FDE68A]/80">Issued {issuedTime}</span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F59E0B]/25 px-3 py-0.5 font-mono font-bold text-[#FCD34D]">
+                      <Timer className="h-3.5 w-3.5" /> {secondsLeft}s left
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#3B2410]">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#FDE68A] transition-all duration-100"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <p className="text-center text-[11px] text-[#FDE68A]/70">
+                    Closes automatically when the timer ends.
+                  </p>
+                </>
+              )}
+            </div>
           </div>
 
-          <div className="mx-auto w-full max-w-md shrink-0 space-y-2.5 pt-4">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-[#FDE68A]/85">Redeem at Refreshments counter</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F59E0B]/25 px-3 py-1 font-mono font-bold text-[#FCD34D]">
-                <Timer className="h-3.5 w-3.5" /> {secondsLeft}s remaining
-              </span>
-            </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#3B2410]">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#FDE68A] transition-all duration-100"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-            <p className="text-center text-[11px] text-[#FDE68A]/70">
-              This voucher closes automatically when the timer ends.
-            </p>
+          {/* Bottom scalloped ticket teeth */}
+          <div className="relative -mt-2 flex justify-around px-4" aria-hidden="true">
+            {Array.from({ length: 11 }).map((_, i) => (
+              <span key={i} className="h-4 w-4 rounded-full bg-[#150C05]" />
+            ))}
           </div>
         </div>
       </div>
     );
   }
 
-  // Full-screen Design 3: Vibrant Emerald / Deep Forest Dining Meal Pass (no close/cancel)
+  // Ticket Design 3: Vibrant Emerald / Deep Forest Food Meal Ticket (no close/cancel, no token code or venue text)
   return (
-    <div className="flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#061812]">
-      {/* Header banner */}
-      <div className="shrink-0 bg-gradient-to-r from-[#059669] via-[#10B981] to-[#34D399] px-6 pb-8 pt-10 text-center text-[#042419]">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-[#042419]/15 text-[#042419]">
-          <UtensilsCrossed className="h-10 w-10" />
-        </div>
-        <p className="mt-3 font-mono text-xs font-bold uppercase tracking-[0.24em] text-[#042419]/80">
-          Official Meal Pass
-        </p>
-        <h2 className="mt-1 font-display text-3xl font-black tracking-wide text-[#031B12] sm:text-4xl">
-          {token.tokenTitle}
-        </h2>
-      </div>
+    <div className="relative flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#03120D] via-[#062218] to-[#020D09] p-5 sm:p-8">
+      {/* Ambient background glow */}
+      <div className="qr-halo-pulse pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#10B981]/20 blur-[110px]" aria-hidden="true" />
 
-      {/* Perforated edge circles */}
-      <div className="relative -mt-2.5 flex shrink-0 justify-between px-1" aria-hidden="true">
-        {Array.from({ length: 18 }).map((_, i) => (
-          <span key={i} className="h-4 w-4 rounded-full bg-[#061812]" />
-        ))}
-      </div>
-
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-5 px-6 py-6">
-        <div className="flex w-full items-center justify-between gap-4 rounded-3xl border border-[#10B981]/45 bg-[#0A261C] px-6 py-6 shadow-[0_20px_60px_rgba(16,185,129,0.28)]">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#6EE7B7]">
-              Meal Token
+      {/* Outer Ticket Silhouette */}
+      <div className="relative w-full max-w-sm drop-shadow-[0_28px_65px_rgba(16,185,129,0.42)]">
+        <div className="relative overflow-hidden rounded-[28px] border-2 border-[#34D399]/65 bg-gradient-to-b from-[#0A2B20] via-[#071F17] to-[#04140F]">
+          {/* Top stub banner */}
+          <div className="relative bg-gradient-to-r from-[#059669] via-[#10B981] to-[#34D399] px-6 pb-6 pt-6 text-center text-[#031B12]">
+            {isUnlimited && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close token"
+                className="absolute right-3.5 top-3.5 cursor-pointer rounded-full bg-[#031B12]/20 p-2 text-[#031B12] transition hover:bg-[#031B12]/35"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#031B12]/15 text-[#031B12] shadow-inner">
+              <UtensilsCrossed className="h-9 w-9" />
+            </div>
+            <p className="mt-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-[#031B12]/80">
+              GIZVERSE 2027 · Meal Ticket
             </p>
-            <p className="mt-1.5 font-mono text-3xl font-black tracking-[0.14em] text-[#D1FAE5] sm:text-4xl">
-              {token.tokenCode}
-            </p>
+            <h2 className="mt-1 font-display text-3xl font-black tracking-wide text-[#02150E]">
+              {token.tokenTitle}
+            </h2>
           </div>
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#34D399]/55 bg-[#10B981]/20 text-[#34D399]">
-            <CheckCircle2 className="h-8 w-8" />
-          </span>
+
+          {/* Perforated tear-off divider with real left & right ticket notches */}
+          <div className="relative flex items-center bg-[#071F17]">
+            <span className="-ml-4 h-8 w-8 shrink-0 rounded-full border-r-2 border-[#34D399]/65 bg-[#041610]" />
+            <div className="w-full border-t-2 border-dashed border-[#34D399]/55" />
+            <span className="-mr-4 h-8 w-8 shrink-0 rounded-full border-l-2 border-[#34D399]/65 bg-[#041610]" />
+          </div>
+
+          {/* Ticket Body */}
+          <div className="space-y-5 px-6 pb-6 pt-3 text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/55 bg-[#10B981]/15 px-4 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#6EE7B7]">
+              <CheckCircle2 className="h-3.5 w-3.5" /> Valid Meal Pass
+            </span>
+
+            {/* Team ID & Team Members */}
+            <div className="grid grid-cols-2 gap-3 text-left">
+              <div className="rounded-2xl border border-[#10B981]/40 bg-[#0B2D22]/95 px-4 py-3.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[#6EE7B7]/90">
+                  Team ID
+                </p>
+                <p className="mt-1 truncate font-mono text-base font-black text-[#D1FAE5]">
+                  {token.teamIdDisplay}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-[#10B981]/40 bg-[#0B2D22]/95 px-4 py-3.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[#6EE7B7]/90">
+                  Team Members
+                </p>
+                <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-base font-black text-[#D1FAE5]">
+                  <Users className="h-4 w-4 text-[#34D399]" />
+                  {token.teamMemberCount}
+                </p>
+              </div>
+            </div>
+
+            <p className="text-xs text-[#A7F3D0]/80">One-Time Dining Pass</p>
+          </div>
+
+          {/* Ticket Bottom Stub with Countdown (or manual Close for test login only) */}
+          <div className="space-y-2.5 border-t border-dashed border-[#34D399]/40 bg-[#03110C]/90 px-6 py-5">
+            {isUnlimited ? (
+              <>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-mono text-[#A7F3D0]/80">Issued {issuedTime}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#10B981]/50 bg-[#10B981]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#6EE7B7]">
+                    Test Mode · No Timer
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#10B981]/55 bg-[#10B981]/20 px-4 py-2.5 text-xs font-bold text-[#D1FAE5] transition hover:bg-[#10B981]/35"
+                >
+                  <X className="h-3.5 w-3.5" /> Close Token
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-mono text-[#A7F3D0]/80">Issued {issuedTime}</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/20 px-3 py-0.5 font-mono font-bold text-[#6EE7B7]">
+                    <Timer className="h-3.5 w-3.5" /> {secondsLeft}s left
+                  </span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#0B3023]">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#059669] via-[#10B981] to-[#6EE7B7] transition-all duration-100"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <p className="text-center text-[11px] text-[#A7F3D0]/70">
+                  Closes automatically when the timer ends.
+                </p>
+              </>
+            )}
+          </div>
         </div>
 
-        <p className="text-center text-sm text-[#A7F3D0]/90">{token.locationNote}</p>
-        <p className="font-mono text-xs text-[#A7F3D0]/75">Issued at {issuedTime}</p>
-      </div>
-
-      <div className="mx-auto w-full max-w-md shrink-0 space-y-2.5 border-t border-[#10B981]/25 px-6 pb-8 pt-5">
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-[#A7F3D0]/85">Present at Dining Hall</span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/20 px-3 py-1 font-mono font-bold text-[#6EE7B7]">
-            <Timer className="h-3.5 w-3.5" /> {secondsLeft}s remaining
-          </span>
+        {/* Bottom scalloped ticket teeth */}
+        <div className="relative -mt-2 flex justify-around px-4" aria-hidden="true">
+          {Array.from({ length: 11 }).map((_, i) => (
+            <span key={i} className="h-4 w-4 rounded-full bg-[#03140E]" />
+          ))}
         </div>
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#0B3023]">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-[#059669] via-[#10B981] to-[#6EE7B7] transition-all duration-100"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-        <p className="text-center text-[11px] text-[#A7F3D0]/70">
-          This meal pass closes automatically when the timer ends.
-        </p>
       </div>
     </div>
   );
@@ -587,9 +818,9 @@ export default function EventQrScannerButton({
     };
   }, [scannerOpen, stopCamera, verifyScannedValue]);
 
-  // Strict 20-second auto-expiry timer (user cannot dismiss early)
+  // Strict 20-second auto-expiry timer for normal teams; NO timer for test login (manual close only)
   useEffect(() => {
-    if (!token) return;
+    if (!token || token.isTestAccount) return;
     const interval = window.setInterval(() => {
       const left = token.expiresAt - Date.now();
       if (left <= 0) {
@@ -647,100 +878,131 @@ export default function EventQrScannerButton({
       {/* Hidden canvas for QR decoding */}
       <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
 
-      {/* Full-Screen QR Scanner on mobile; centered card on desktop. Top-right X only (no gallery upload or bottom cancel). */}
-      {scannerOpen && (
+      {/* Full-Screen QR Scanner (75% live camera on top + 25% premium glowing purpose panel on bottom) rendered in document.body */}
+      {scannerOpen && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-[100] flex h-[100dvh] w-full items-center justify-center bg-[#040810] sm:bg-black/85 sm:p-4 sm:backdrop-blur-md"
+          className="fixed inset-0 z-[9999] flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#040810]"
           role="dialog"
           aria-modal="true"
           aria-label={`Scan ${eventTitle} QR Code`}
         >
-          <div className="relative flex h-[100dvh] w-full flex-col bg-[#060B14] sm:h-auto sm:max-w-md sm:rounded-3xl sm:border sm:border-[#1E3A5F] sm:p-5">
-            {/* Header with top-right close X button */}
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#1E3A5F]/70 bg-[#060B14]/95 px-4 py-3.5 backdrop-blur-sm sm:border-0 sm:bg-transparent sm:px-0 sm:pb-4 sm:pt-0">
-              <div className="flex items-center gap-2.5">
-                <span className={`flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 ${style.accentText}`}>
-                  <Icon className="h-5 w-5" />
+          {/* Top 75% — Live Camera Scanning Area */}
+          <div className="relative h-[75dvh] w-full flex-1 overflow-hidden bg-[#040810]">
+            {/* Top-right close X button floating over camera */}
+            <button
+              type="button"
+              onClick={() => setScannerOpen(false)}
+              aria-label="Close scanner"
+              className="absolute right-4 top-4 z-20 cursor-pointer rounded-xl border border-white/25 bg-black/50 p-2 text-white backdrop-blur-md transition hover:border-white/50 hover:bg-black/70"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              className="h-full w-full object-cover"
+            />
+
+            {/* Vignette + Glowing Reticle with smooth sweeping laser */}
+            {!cameraError && (
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-6">
+                <div className={`relative h-60 w-60 overflow-hidden rounded-2xl sm:h-64 sm:w-64 ${style.reticleGlow}`}>
+                  <span className={`absolute left-0 top-0 h-9 w-9 rounded-tl-2xl border-l-4 border-t-4 ${style.frameBorder}`} />
+                  <span className={`absolute right-0 top-0 h-9 w-9 rounded-tr-2xl border-r-4 border-t-4 ${style.frameBorder}`} />
+                  <span className={`absolute bottom-0 left-0 h-9 w-9 rounded-bl-2xl border-b-4 border-l-4 ${style.frameBorder}`} />
+                  <span className={`absolute bottom-0 right-0 h-9 w-9 rounded-br-2xl border-b-4 border-r-4 ${style.frameBorder}`} />
+                  <span className={`qr-laser-line absolute inset-x-3 h-[3px] rounded-full ${style.scanLine}`} />
+                </div>
+
+                <span className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium backdrop-blur-md ${style.pillClass}`}>
+                  <Camera className="h-3.5 w-3.5" />
+                  Align official QR inside the frame
                 </span>
-                <div>
-                  <h3 className="text-base font-bold text-white">{eventTitle} QR Scanner</h3>
-                  <p className="text-[11px] text-[#BAE6FD]">
-                    Point camera at the official QR code
-                  </p>
-                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setScannerOpen(false)}
-                aria-label="Close scanner"
-                className="cursor-pointer rounded-xl border border-[#1E3A5F] bg-[#0B1322] p-2 text-[#BAE6FD] transition hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+            )}
 
-            {/* Camera viewport — fills the rest of the screen on mobile */}
-            <div className="relative flex-1 overflow-hidden bg-[#040810] sm:aspect-square sm:flex-none sm:rounded-2xl sm:border sm:border-[#1E3A5F]">
-              <video
-                ref={videoRef}
-                playsInline
-                muted
-                className="h-full w-full object-cover"
-              />
+            {cameraError && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
+                <Camera className="h-10 w-10 text-[#BAE6FD]/60" />
+                <p className="max-w-xs text-xs leading-relaxed text-[#BAE6FD]">{cameraError}</p>
+              </div>
+            )}
 
-              {/* Scanning frame overlay */}
-              {!cameraError && (
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-5">
-                  <div className="relative h-64 w-64 sm:h-56 sm:w-56">
-                    <span className={`absolute left-0 top-0 h-9 w-9 rounded-tl-xl border-l-4 border-t-4 ${style.frameBorder}`} />
-                    <span className={`absolute right-0 top-0 h-9 w-9 rounded-tr-xl border-r-4 border-t-4 ${style.frameBorder}`} />
-                    <span className={`absolute bottom-0 left-0 h-9 w-9 rounded-bl-xl border-b-4 border-l-4 ${style.frameBorder}`} />
-                    <span className={`absolute bottom-0 right-0 h-9 w-9 rounded-br-xl border-b-4 border-r-4 ${style.frameBorder}`} />
-                    <span
-                      className={`absolute left-3 right-3 top-1/2 h-0.5 -translate-y-1/2 animate-pulse rounded-full ${style.scanLine}`}
-                    />
-                  </div>
-                  <p className="rounded-full bg-black/55 px-4 py-1.5 text-xs font-medium text-[#E0F2FE] backdrop-blur-sm">
-                    Align QR code inside the frame
-                  </p>
+            {verifying && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/70 backdrop-blur-md">
+                <Loader2 className={`h-9 w-9 animate-spin ${style.accentText}`} />
+                <p className="font-display text-sm font-bold tracking-wide text-white">
+                  Verifying Official QR...
+                </p>
+              </div>
+            )}
+
+            {scanError && (
+              <div className="absolute inset-x-4 bottom-6 mx-auto flex max-w-md items-start gap-2 rounded-xl border border-rose-500/55 bg-[#1B0A10]/95 px-4 py-3 text-xs text-rose-200 shadow-2xl backdrop-blur-md">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
+                <span>{scanError}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Bottom 25% — Premium Glowing Purpose Panel */}
+          <div className={`relative flex h-[25dvh] min-h-[150px] w-full shrink-0 flex-col items-center justify-center overflow-hidden px-5 text-center ${style.panelBg}`}>
+            {/* Glowing separator line along top edge between camera and purpose panel */}
+            <div className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] ${style.dividerLine}`} aria-hidden="true" />
+
+            {/* Ambient glowing orbs */}
+            <div className={`qr-halo-pulse pointer-events-none absolute -bottom-14 left-1/2 h-44 w-72 -translate-x-1/2 rounded-full blur-3xl ${style.orbGlow}`} aria-hidden="true" />
+            <div
+              className="pointer-events-none absolute inset-0 opacity-20"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)',
+                backgroundSize: '36px 36px',
+                maskImage: 'radial-gradient(ellipse 75% 80% at 50% 50%, #000 20%, transparent 100%)',
+              }}
+              aria-hidden="true"
+            />
+
+            <div className="relative z-10 flex flex-col items-center gap-2 sm:gap-2.5">
+              <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] backdrop-blur-sm ${style.pillClass}`}>
+                <span className={`h-1.5 w-1.5 animate-pulse rounded-full ${style.dotClass}`} />
+                Live QR Scanner
+              </span>
+
+              <div className="flex items-center justify-center gap-3">
+                <div className="relative flex items-center justify-center">
+                  <span className={`qr-halo-pulse absolute inset-0 rounded-2xl blur-md ${style.haloBg}`} aria-hidden="true" />
+                  <span className={`relative flex h-11 w-11 items-center justify-center rounded-2xl border backdrop-blur-sm sm:h-12 sm:w-12 ${style.iconShell}`}>
+                    <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
+                  </span>
                 </div>
-              )}
+                <h3 className="font-display text-xl font-black tracking-tight text-white drop-shadow-[0_2px_18px_rgba(255,255,255,0.2)] sm:text-3xl">
+                  {eventTitle} QR Scanner
+                </h3>
+              </div>
 
-              {cameraError && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-                  <Camera className="h-10 w-10 text-[#BAE6FD]/60" />
-                  <p className="max-w-xs text-xs leading-relaxed text-[#BAE6FD]">{cameraError}</p>
-                </div>
-              )}
-
-              {verifying && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/65 backdrop-blur-sm">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#38BDF8]" />
-                  <p className="text-sm font-semibold text-white">Verifying QR...</p>
-                </div>
-              )}
-
-              {scanError && (
-                <div className="absolute inset-x-4 bottom-6 flex items-start gap-2 rounded-xl border border-rose-500/50 bg-[#1B0A10]/95 px-3.5 py-2.5 text-xs text-rose-200 shadow-lg backdrop-blur-sm sm:bottom-3">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
-                  <span>{scanError}</span>
-                </div>
-              )}
+              <p className="max-w-md text-xs font-medium text-[#E0F2FE]/85 sm:text-sm">
+                Point camera at the official QR code
+              </p>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
-      {/* Full-Screen 20-Second Token — cannot be closed or cancelled before timer expires */}
-      {token && (
+      {/* Full-Screen 20-Second Token rendered via portal directly in document.body — cannot be closed before timer expires */}
+      {token && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-[110] h-[100dvh] w-full overflow-hidden"
+          className="fixed inset-0 z-[10000] h-[100dvh] w-screen overflow-hidden"
           role="dialog"
           aria-modal="true"
           aria-label={token.tokenTitle}
         >
-          <FullScreenToken token={token} remainingMs={remainingMs} />
-        </div>
+          <FullScreenToken token={token} remainingMs={remainingMs} onClose={() => setToken(null)} />
+        </div>,
+        document.body,
       )}
     </>
   );

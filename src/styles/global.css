@@ -198,7 +198,9 @@
   .gaming-round-plate,
   .gaming-card-sheen::after,
   .gaming-node-active,
-  .gaming-card-enter {
+  .gaming-card-enter,
+  .qr-laser-line,
+  .qr-halo-pulse {
     animation: none !important;
   }
   .glass-card-hover:hover,
@@ -439,6 +441,39 @@
   animation: silverBorderFlow 5s linear infinite;
   border: 1px solid rgba(56, 189, 248, 0.5);
   box-shadow: 0 0 22px -6px rgba(56, 189, 248, 0.45);
+}
+
+/* =====================================================================
+ * Premium QR Scanner Animations (25% Purpose Panel + 75% Camera)
+ * ===================================================================== */
+@keyframes qrLaserSweep {
+  0%, 100% {
+    top: 10%;
+    opacity: 0.9;
+  }
+  50% {
+    top: 90%;
+    opacity: 1;
+  }
+}
+
+@keyframes qrHaloPulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.48;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+.qr-laser-line {
+  animation: qrLaserSweep 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.qr-halo-pulse {
+  animation: qrHaloPulse 2.8s ease-in-out infinite;
 }
 
 /* Print optimization for Admin Reports */

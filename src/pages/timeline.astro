@@ -1,112 +1,317 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getStore } from '@/lib/store';
+import { TimelineIcon } from '@/lib/timeline-icons';
+import { detectPassEventType } from '@/lib/event-pass-types';
+import { getQrUnlockVersions } from '@/lib/event-qr';
+import { getScheduleTeamFromCookies } from '@/lib/team-pass-auth';
+import { isProblemStatementsCard, isRegistrationCard } from '@/lib/team-pass-types';
+import EventQrScannerButton from '@/components/EventQrScannerButton';
+import ScheduleTeamLoginButton from '@/components/ScheduleTeamLoginButton';
+import SchedulePptUploadButton from '@/components/SchedulePptUploadButton';
 
 const db = getStore();
-const round1 = db.timeline_events
-  .filter((e) => e.is_visible && e.round === 'round_1_online')
-  .sort((a, b) => a.sort_order - b.sort_order);
-const round2 = db.timeline_events
-  .filter((e) => e.is_visible && e.round === 'round_2_offline')
+const unlockVersions = getQrUnlockVersions(db);
+const initialTeam = getScheduleTeamFromCookies(Astro.cookies);
+const contactEmail = db.event_settings.contact_info.email;
+const visibleEvents = [...db.timeline_events]
+  .filter((e) => e.is_visible)
   .sort((a, b) => a.sort_order - b.sort_order);
 
-const badgeClass = (status: string) => {
-  if (status === 'completed') return 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]';
-  if (status === 'active') return 'border-[#E0F2FE]/50 bg-[#E0F2FE]/15 text-[#7DD3FC]';
-  return 'border-[#1E3A5F] bg-[#0B1322] text-[#BAE6FD]';
-};
+const round1 = visibleEvents.filter((e) => e.round === 'round_1_online');
+const round2 = visibleEvents.filter((e) => e.round === 'round_2_offline');
 
-const dotClass = (status: string) => {
-  if (status === 'completed') return 'bg-[#38BDF8] shadow-[0_0_14px_#38BDF8]';
-  if (status === 'active') return 'bg-[#E0F2FE] shadow-[0_0_14px_#E0F2FE] animate-pulse';
-  return 'bg-[#334155] border border-[#7DD3FC]';
+// Sequential step numbers matching full event flow
+const stepIndexMap = new Map<string, number>();
+visibleEvents.forEach((ev, idx) => stepIndexMap.set(ev.id, idx + 1));
+
+const statusMeta = (status: string) => {
+  if (status === 'completed') {
+    return {
+      label: 'Done',
+      badge: 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]',
+      dot: 'bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]',
+      nodeWrap: 'drop-shadow-[0_0_14px_rgba(56,189,248,0.5)]',
+      node: 'bg-gradient-to-br from-[#7DD3FC] via-[#38BDF8] to-[#0EA5E9]',
+      nodeInner: 'bg-[#0B1F36] text-[#38BDF8]',
+    };
+  }
+  if (status === 'active') {
+    return {
+      label: 'Live',
+      badge: 'border-[#E0F2FE]/50 bg-[#E0F2FE]/15 text-[#7DD3FC]',
+      dot: 'bg-[#E0F2FE] animate-pulse shadow-[0_0_10px_#E0F2FE]',
+      nodeWrap: 'gaming-node-active rounded-xl',
+      node: 'bg-gradient-to-br from-[#FFFFFF] via-[#E0F2FE] to-[#38BDF8]',
+      nodeInner: 'bg-[#0F2A44] text-[#FFFFFF]',
+    };
+  }
+  return {
+    label: 'Upcoming',
+    badge: 'border-[#1E3A5F] bg-[#0B1322] text-[#BAE6FD]',
+    dot: 'bg-[#7DD3FC]/80',
+    nodeWrap: 'drop-shadow-[0_0_8px_rgba(56,189,248,0.28)]',
+    node: 'bg-gradient-to-br from-[#38BDF8]/65 via-[#1E3A5F] to-[#0B1322]',
+    nodeInner: 'bg-[#0B1322] text-[#7DD3FC]',
+  };
 };
 ---
 
-<BaseLayout title="Event Timeline">
+<BaseLayout title="Event Schedule">
   <div class="mx-auto max-w-5xl space-y-16 px-4 py-14 sm:px-6 lg:px-8">
     <header class="max-w-3xl space-y-3">
-      <span class="badge-mono text-[#E0F2FE]">Official Schedule</span>
-      <h1 class="text-gradient-brand text-4xl font-bold sm:text-5xl">Hackathon Timeline</h1>
-      <p class="text-base text-[#E0F2FE]">
-        Track every milestone from online registration and preliminary screening through the 8-hour on-campus finale at PPG Institute of Technology.
+      <span class="badge-mono inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/35 bg-[#0EA5E9]/10 px-3.5 py-1 text-[#E0F2FE]">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]"></span>
+        Official Schedule
+      </span>
+      <h1 class="text-gradient-brand text-4xl font-black tracking-tight sm:text-5xl">
+        Event Schedule
+      </h1>
+      <p class="text-sm text-[#E0F2FE] sm:text-base">
+        Every stage of GIZVERSE 2027 — simple, clear, and easy to follow.
       </p>
     </header>
 
-    <!-- Round 1 -->
-    <section>
-      <div class="mb-8 flex flex-wrap items-center gap-3">
-        <span class="badge-mono rounded-full border border-[#0EA5E9]/50 bg-[#0EA5E9]/15 px-4 py-1.5 text-[#F0F9FF]">
-          ROUND 1 — ONLINE
-        </span>
-        <span class="text-xs text-[#BAE6FD]">Remote registration, problem locking & preliminary evaluation</span>
+    {visibleEvents.length === 0 && (
+      <div class="glass-card rounded-2xl p-10 text-center text-sm text-[#BAE6FD]">
+        No schedule events have been published yet.
       </div>
+    )}
 
-      <div class="relative space-y-6 border-l-2 border-[#1E3A5F] pl-7 sm:pl-9">
-        {round1.map((ev) => (
-          <div class="relative">
-            <span class={`absolute -left-[35px] top-5 h-3.5 w-3.5 rounded-full sm:-left-[43px] ${dotClass(ev.status)}`}></span>
-            <article class="glass-card glass-card-hover rounded-2xl p-5 sm:p-6">
-              <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="badge-mono rounded-md border border-[#1E3A5F] bg-[#060B14] px-2.5 py-0.5 text-[#7DD3FC]">
-                    {ev.event_date}
-                  </span>
-                  <span class="font-mono text-xs text-[#BAE6FD]">{ev.event_time}</span>
-                </div>
-                <span class={`badge-mono rounded-full border px-2.5 py-0.5 ${badgeClass(ev.status)}`}>
-                  {ev.status}
-                </span>
-              </div>
-              <h3 class="text-lg font-bold text-[#FFFFFF]">{ev.title}</h3>
-              <p class="mt-1.5 text-sm text-[#E0F2FE]">{ev.description}</p>
-              {ev.instructions && (
-                <p class="mt-3 rounded-lg border border-[#1E3A5F] bg-[#060B14]/70 px-3 py-2 text-xs text-[#BAE6FD]">
-                  <strong class="text-[#38BDF8]">Note:</strong> {ev.instructions}
-                </p>
-              )}
-            </article>
+    <!-- Round 1 -->
+    {round1.length > 0 && (
+      <section>
+        <div class="mb-8 flex flex-wrap items-center gap-3.5">
+          <span class="gaming-round-plate badge-mono inline-flex items-center px-5 py-1.5 text-[#F0F9FF]">
+            ROUND 1 · ONLINE
+          </span>
+          <span class="text-xs font-medium tracking-wide text-[#BAE6FD]">
+            Before you arrive
+          </span>
+        </div>
+
+        <div class="relative ml-5 space-y-6 pl-10 sm:ml-6 sm:pl-14">
+          <div class="gaming-rail" aria-hidden="true">
+            <span class="gaming-rail-pulse"></span>
           </div>
-        ))}
-      </div>
-    </section>
+
+          {round1.map((ev) => {
+            const idx = stepIndexMap.get(ev.id) ?? 1;
+            const step = String(idx).padStart(2, '0');
+            const passType = detectPassEventType(ev.title, ev.icon);
+            const showLogin = isRegistrationCard(ev.title, ev.icon);
+            const showPpt = isProblemStatementsCard(ev.title, ev.icon);
+            const meta = statusMeta(ev.status);
+            const enterDelay = `${(idx - 1) * 70}ms`;
+            const sheenDelay = `${(idx - 1) * 450}ms`;
+
+            return (
+              <div
+                class="gaming-step gaming-card-enter relative"
+                style={`--card-delay: ${enterDelay}; --sheen-delay: ${sheenDelay};`}
+              >
+                {/* Rounded-square glowing icon node on rail */}
+                <div
+                  class={`absolute -left-[62px] top-5 z-10 sm:-left-[78px] ${meta.nodeWrap}`}
+                  title={ev.title}
+                >
+                  <div class={`gaming-icon-node flex h-11 w-11 items-center justify-center p-[1.5px] sm:h-12 sm:w-12 ${meta.node}`}>
+                    <div class={`gaming-icon-node-inner flex h-full w-full items-center justify-center ${meta.nodeInner}`}>
+                      <TimelineIcon icon={ev.icon} title={ev.title} className="h-5 w-5" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Gaming HUD card with original sky-blue/white palette */}
+                <div class={`gaming-card-wrap ${ev.status === 'active' ? 'gaming-card-wrap-active' : ''}`}>
+                  <div class="gaming-timeline-card">
+                    <article class="gaming-timeline-card-inner gaming-card-sheen p-5 sm:p-6">
+                      <span class="hud-bracket-tr" aria-hidden="true"></span>
+                      <span class="hud-bracket-bl" aria-hidden="true"></span>
+
+                      <div
+                        class="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#7DD3FC]/75 to-transparent"
+                        aria-hidden="true"
+                      ></div>
+
+                      <div class="relative z-10">
+                        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="badge-mono rounded border border-[#38BDF8]/35 bg-[#0F1B2E] px-2 py-0.5 font-black text-[#38BDF8]">
+                              {step}
+                            </span>
+                            <span class="badge-mono rounded border border-[#1E3A5F] bg-[#060B14] px-2.5 py-0.5 text-[#7DD3FC]">
+                              {ev.event_date}
+                            </span>
+                            <span class="font-mono text-xs text-[#BAE6FD]">{ev.event_time}</span>
+                          </div>
+                          <span class={`badge-mono inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 ${meta.badge}`}>
+                            <span class={`h-1.5 w-1.5 rounded-full ${meta.dot}`}></span>
+                            {meta.label}
+                          </span>
+                        </div>
+
+                        <h3 class="text-xl font-extrabold tracking-tight text-[#FFFFFF] sm:text-2xl">
+                          {ev.title}
+                        </h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-[#E0F2FE]">
+                          {ev.description}
+                        </p>
+
+                        {ev.instructions && (
+                          <p class="mt-3 border-l-2 border-[#38BDF8]/60 pl-3 text-xs text-[#BAE6FD]">
+                            {ev.instructions}
+                          </p>
+                        )}
+
+                        {showLogin && (
+                          <ScheduleTeamLoginButton client:load initialTeam={initialTeam} />
+                        )}
+
+                        {showPpt && (
+                          <SchedulePptUploadButton
+                            client:load
+                            initialTeam={initialTeam}
+                            contactEmail={contactEmail}
+                          />
+                        )}
+
+                        {passType && (
+                          <EventQrScannerButton
+                            client:load
+                            eventType={passType}
+                            eventTitle={ev.title}
+                            initialUnlockVersion={unlockVersions[passType]}
+                            initialTeam={initialTeam}
+                          />
+                        )}
+                      </div>
+                    </article>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    )}
 
     <!-- Round 2 -->
-    <section>
-      <div class="mb-8 flex flex-wrap items-center gap-3">
-        <span class="badge-mono rounded-full border border-[#38BDF8]/50 bg-[#38BDF8]/10 px-4 py-1.5 text-[#38BDF8]">
-          ROUND 2 — OFFLINE
-        </span>
-        <span class="text-xs text-[#E0F2FE]">On-campus 8-hour grand finale sprint</span>
-      </div>
+    {round2.length > 0 && (
+      <section>
+        <div class="mb-8 flex flex-wrap items-center gap-3.5">
+          <span class="gaming-round-plate badge-mono inline-flex items-center px-5 py-1.5 text-[#38BDF8]">
+            ROUND 2 · OFFLINE
+          </span>
+          <span class="text-xs font-medium tracking-wide text-[#E0F2FE]">
+            Event day at PPGIT
+          </span>
+        </div>
 
-      <div class="relative space-y-6 border-l-2 border-[#1E3A5F] pl-7 sm:pl-9">
-        {round2.map((ev) => (
-          <div class="relative">
-            <span class={`absolute -left-[35px] top-5 h-3.5 w-3.5 rounded-full sm:-left-[43px] ${dotClass(ev.status)}`}></span>
-            <article class="glass-card glass-card-hover rounded-2xl p-5 sm:p-6">
-              <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="badge-mono rounded-md border border-[#1E3A5F] bg-[#060B14] px-2.5 py-0.5 text-[#F0F9FF]">
-                    {ev.event_date}
-                  </span>
-                  <span class="font-mono text-xs text-[#BAE6FD]">{ev.event_time}</span>
-                </div>
-                <span class={`badge-mono rounded-full border px-2.5 py-0.5 ${badgeClass(ev.status)}`}>
-                  {ev.status}
-                </span>
-              </div>
-              <h3 class="text-lg font-bold text-[#FFFFFF]">{ev.title}</h3>
-              <p class="mt-1.5 text-sm text-[#E0F2FE]">{ev.description}</p>
-              {ev.instructions && (
-                <p class="mt-3 rounded-lg border border-[#1E3A5F] bg-[#060B14]/70 px-3 py-2 text-xs text-[#BAE6FD]">
-                  <strong class="text-[#7DD3FC]">Instructions:</strong> {ev.instructions}
-                </p>
-              )}
-            </article>
+        <div class="relative ml-5 space-y-6 pl-10 sm:ml-6 sm:pl-14">
+          <div class="gaming-rail" aria-hidden="true">
+            <span class="gaming-rail-pulse" style="animation-delay: 1.4s;"></span>
           </div>
-        ))}
-      </div>
-    </section>
+
+          {round2.map((ev) => {
+            const idx = stepIndexMap.get(ev.id) ?? 1;
+            const step = String(idx).padStart(2, '0');
+            const passType = detectPassEventType(ev.title, ev.icon);
+            const showLogin = isRegistrationCard(ev.title, ev.icon);
+            const showPpt = isProblemStatementsCard(ev.title, ev.icon);
+            const meta = statusMeta(ev.status);
+            const enterDelay = `${(idx - 1) * 70}ms`;
+            const sheenDelay = `${(idx - 1) * 450}ms`;
+
+            return (
+              <div
+                class="gaming-step gaming-card-enter relative"
+                style={`--card-delay: ${enterDelay}; --sheen-delay: ${sheenDelay};`}
+              >
+                {/* Rounded-square glowing icon node on rail */}
+                <div
+                  class={`absolute -left-[62px] top-5 z-10 sm:-left-[78px] ${meta.nodeWrap}`}
+                  title={ev.title}
+                >
+                  <div class={`gaming-icon-node flex h-11 w-11 items-center justify-center p-[1.5px] sm:h-12 sm:w-12 ${meta.node}`}>
+                    <div class={`gaming-icon-node-inner flex h-full w-full items-center justify-center ${meta.nodeInner}`}>
+                      <TimelineIcon icon={ev.icon} title={ev.title} className="h-5 w-5" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Gaming HUD card with original sky-blue/white palette */}
+                <div class={`gaming-card-wrap ${ev.status === 'active' ? 'gaming-card-wrap-active' : ''}`}>
+                  <div class="gaming-timeline-card">
+                    <article class="gaming-timeline-card-inner gaming-card-sheen p-5 sm:p-6">
+                      <span class="hud-bracket-tr" aria-hidden="true"></span>
+                      <span class="hud-bracket-bl" aria-hidden="true"></span>
+
+                      <div
+                        class="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#7DD3FC]/75 to-transparent"
+                        aria-hidden="true"
+                      ></div>
+
+                      <div class="relative z-10">
+                        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="badge-mono rounded border border-[#38BDF8]/35 bg-[#0F1B2E] px-2 py-0.5 font-black text-[#38BDF8]">
+                              {step}
+                            </span>
+                            <span class="badge-mono rounded border border-[#1E3A5F] bg-[#060B14] px-2.5 py-0.5 text-[#F0F9FF]">
+                              {ev.event_date}
+                            </span>
+                            <span class="font-mono text-xs text-[#BAE6FD]">{ev.event_time}</span>
+                          </div>
+                          <span class={`badge-mono inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 ${meta.badge}`}>
+                            <span class={`h-1.5 w-1.5 rounded-full ${meta.dot}`}></span>
+                            {meta.label}
+                          </span>
+                        </div>
+
+                        <h3 class="text-xl font-extrabold tracking-tight text-[#FFFFFF] sm:text-2xl">
+                          {ev.title}
+                        </h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-[#E0F2FE]">
+                          {ev.description}
+                        </p>
+
+                        {ev.instructions && (
+                          <p class="mt-3 border-l-2 border-[#7DD3FC]/60 pl-3 text-xs text-[#BAE6FD]">
+                            {ev.instructions}
+                          </p>
+                        )}
+
+                        {showLogin && (
+                          <ScheduleTeamLoginButton client:load initialTeam={initialTeam} />
+                        )}
+
+                        {showPpt && (
+                          <SchedulePptUploadButton
+                            client:load
+                            initialTeam={initialTeam}
+                            contactEmail={contactEmail}
+                          />
+                        )}
+
+                        {passType && (
+                          <EventQrScannerButton
+                            client:load
+                            eventType={passType}
+                            eventTitle={ev.title}
+                            initialUnlockVersion={unlockVersions[passType]}
+                            initialTeam={initialTeam}
+                          />
+                        )}
+                      </div>
+                    </article>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    )}
   </div>
 </BaseLayout>

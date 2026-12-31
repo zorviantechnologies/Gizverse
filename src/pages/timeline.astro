@@ -13,6 +13,7 @@ import SchedulePptUploadButton from '@/components/SchedulePptUploadButton';
 const db = getStore();
 const unlockVersions = getQrUnlockVersions(db);
 const initialTeam = getScheduleTeamFromCookies(Astro.cookies);
+const contactEmail = db.event_settings.contact_info.email;
 const visibleEvents = [...db.timeline_events]
   .filter((e) => e.is_visible)
   .sort((a, b) => a.sort_order - b.sort_order);
@@ -168,7 +169,11 @@ const statusMeta = (status: string) => {
                         )}
 
                         {showPpt && (
-                          <SchedulePptUploadButton client:load initialTeam={initialTeam} />
+                          <SchedulePptUploadButton
+                            client:load
+                            initialTeam={initialTeam}
+                            contactEmail={contactEmail}
+                          />
                         )}
 
                         {passType && (
@@ -282,7 +287,11 @@ const statusMeta = (status: string) => {
                         )}
 
                         {showPpt && (
-                          <SchedulePptUploadButton client:load initialTeam={initialTeam} />
+                          <SchedulePptUploadButton
+                            client:load
+                            initialTeam={initialTeam}
+                            contactEmail={contactEmail}
+                          />
                         )}
 
                         {passType && (

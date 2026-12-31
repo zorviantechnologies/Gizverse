@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { LogIn, LogOut, KeyRound, Loader2, X, CheckCircle2, AlertCircle } from 'lucide-react';
 import { TEAM_AUTH_EVENT, type ScheduleTeamInfo } from '@/lib/team-pass-types';
 
@@ -110,9 +111,9 @@ export default function ScheduleTeamLoginButton({
         )}
       </div>
 
-      {open && (
+      {open && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-label="Team Login"
@@ -173,7 +174,8 @@ export default function ScheduleTeamLoginButton({
               </button>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

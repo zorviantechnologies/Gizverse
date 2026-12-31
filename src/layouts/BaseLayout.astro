@@ -102,10 +102,10 @@ const cleanAddress = (settings.contact_info.address || '')
             </div>
 
             <div class="space-y-5">
-              {/* Compact Square Venue Location above Contact */}
-              <div>
+              {/* Centered Rectangular Venue Location above Contact */}
+              <div class="text-center">
                 <h4 class="badge-mono mb-2 text-[#38BDF8]">Venue Location</h4>
-                <div class="relative aspect-square w-48 overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#060B14] sm:w-52">
+                <div class="relative mx-auto aspect-[16/10] w-full max-w-xs overflow-hidden rounded-xl border border-[#1E3A5F] bg-[#060B14] sm:max-w-sm">
                   <a
                     href="https://maps.app.goo.gl/zpp3dcudVuU2UnPX6?g_st=ac"
                     target="_blank"
@@ -117,7 +117,7 @@ const cleanAddress = (settings.contact_info.address || '')
                   <img
                     src={ppgMap.src}
                     alt="PPG Institute of Technology Map Location"
-                    class="h-full w-full object-contain"
+                    class="h-full w-full object-cover"
                     loading="lazy"
                   />
                 </div>

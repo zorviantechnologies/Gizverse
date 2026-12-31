@@ -48,6 +48,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   const now = Date.now();
   const expiresAt = now + PASS_TOKEN_DURATION_SECONDS * 1000;
 
+  const isTest = Boolean(team.isTestAccount);
+  const teamIdDisplay = isTest ? 'test@id' : team.registrationCode;
+  const teamMemberCount = isTest ? 4 : team.memberCount;
+
   return jsonResponse({
     ok: true,
     token: {
@@ -56,6 +60,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       tokenTitle: config.tokenTitle,
       tokenCode: generateDisplayTokenCode(config.tokenPrefix),
       locationNote: config.locationNote,
+      teamIdDisplay,
+      teamMemberCount,
+      isTestAccount: isTest,
       issuedAt: now,
       expiresAt,
       durationSeconds: PASS_TOKEN_DURATION_SECONDS,

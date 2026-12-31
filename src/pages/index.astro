@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CountdownTimer from '@/components/CountdownTimer';
 import { getStore } from '@/lib/store';
+import gizverseWordmark from '@/img/gizverse-wordmark.png';
 
 const db = getStore();
 const settings = db.event_settings;
@@ -12,8 +13,12 @@ const settings = db.event_settings;
   <section class="relative overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20">
     <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
       <div class="space-y-6">
-        <h1 class="text-gradient-brand text-5xl font-bold leading-[1.06] tracking-tight sm:text-6xl lg:text-7xl">
-          {settings.event_title}
+        <h1 class="flex justify-center">
+          <img
+            src={gizverseWordmark.src}
+            alt={settings.event_title}
+            class="h-auto w-full max-w-xl sm:max-w-2xl drop-shadow-[0_0_28px_rgba(56,189,248,0.45)]"
+          />
         </h1>
         <p class="font-display text-xl font-medium text-[#7DD3FC] sm:text-2xl">
           {settings.hero_subheading}

@@ -61,24 +61,41 @@
   mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%);
 }
 
-/* Glass surfaces with Sky Blue & White accents */
+/* Glass surfaces with Event Schedule HUD Sky Blue & Chrome accents */
 .glass-card {
-  background: linear-gradient(155deg, rgba(15, 27, 46, 0.86), rgba(8, 15, 28, 0.82));
+  position: relative;
+  background-color: #060b14;
+  background-image:
+    radial-gradient(ellipse 80% 70% at 10% 0%, rgba(56, 189, 248, 0.16), transparent 58%),
+    radial-gradient(ellipse 65% 60% at 95% 100%, rgba(14, 165, 233, 0.14), transparent 60%),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(125, 211, 252, 0.022) 0px,
+      rgba(125, 211, 252, 0.022) 1px,
+      transparent 1px,
+      transparent 10px
+    ),
+    linear-gradient(155deg, rgba(15, 27, 46, 0.94), rgba(6, 11, 20, 0.96));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(125, 211, 252, 0.22);
-  box-shadow: 0 10px 35px -12px rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  box-shadow:
+    0 12px 32px -10px rgba(0, 0, 0, 0.78),
+    0 0 18px -6px rgba(56, 189, 248, 0.22),
+    inset 0 1px 0 rgba(224, 242, 254, 0.16);
+  animation: gamingCardEnter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .glass-card-hover {
-  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, box-shadow 260ms ease;
 }
 .glass-card-hover:hover {
-  transform: translateY(-3px);
-  border-color: rgba(56, 189, 248, 0.6);
+  transform: translateY(-4px);
+  border-color: rgba(125, 211, 252, 0.72);
   box-shadow:
-    0 14px 40px -12px rgba(0, 0, 0, 0.75),
-    0 0 26px -10px rgba(56, 189, 248, 0.4);
+    0 18px 36px -10px rgba(0, 0, 0, 0.85),
+    0 0 28px -6px rgba(56, 189, 248, 0.45),
+    inset 0 1px 0 rgba(224, 242, 254, 0.3);
 }
 
 .glow-border {
@@ -193,6 +210,7 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-float,
   .animate-pulse-ring,
+  .glass-card,
   .gaming-rail-pulse,
   .gaming-timeline-card,
   .gaming-round-plate,
@@ -248,7 +266,7 @@
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 

@@ -32,7 +32,27 @@ const FAQS = [
   },
   {
     q: 'Where is GIZVERSE 2027 hosted and how can we contact support?',
-    a: 'The hackathon is hosted at PPG Institute of Technology, Saravanampatti, Coimbatore, Tamil Nadu 641035. For any queries, email gizverse.support@gmail.com or reach out via our official WhatsApp group.',
+    a: 'The hackathon is hosted at PPG Institute of Technology, Coimbatore. For any help, email gizverse.support@gmail.com or ask in our official WhatsApp group.',
+  },
+  {
+    q: 'How does the hackathon work (Round 1 and Round 2)?',
+    a: 'The event has two rounds. Round 1 is online, where your team picks a problem statement and submits your idea/PPT. Selected teams are invited to Round 2, an 8-hour offline hackathon at PPG Institute of Technology where you build a working project and present it to the judges.',
+  },
+  {
+    q: 'How do we select a problem statement and upload our PPT?',
+    a: 'Open the Timeline (Event Schedule) page on this website, log in with your team details, choose your problem statement, and upload your presentation (PPT) before the Round 1 deadline.',
+  },
+  {
+    q: 'What is the Timeline page used for during the event?',
+    a: 'The Timeline page shows all event steps with dates, times, and live status. After logging in as a team, you can also use it to upload your PPT and scan QR codes for campus check-in, refreshments, and food.',
+  },
+  {
+    q: 'What should we bring for Round 2 on campus?',
+    a: 'Bring your valid physical College ID card, your own laptops and chargers, any pre-approved hardware kits if your project needs them, and your team login / QR pass for entry check-in.',
+  },
+  {
+    q: 'How will our project be judged and where are results shown?',
+    a: 'Judges score your project on the rubric listed on the About page, looking at your idea, working prototype, and live demo. Shortlisted teams and final winners are announced on the Results page.',
   },
 ];
 

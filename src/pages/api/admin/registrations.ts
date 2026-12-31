@@ -35,29 +35,72 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   if (body.action === 'verify_payment' && body.registration_id) {
     const reg = db.registrations.find((r) => r.id === body.registration_id);
-    if (!reg) return jsonResponse({ error: 'Registration not found.' }, 404);
-    reg.payment_verified = body.payment_verified ?? !reg.payment_verified;
-    reg.updated_at = now;
-    logAudit(db, user, reg.payment_verified ? 'PAYMENT_VERIFIED' : 'PAYMENT_UNVERIFIED', 'registrations', reg.id, {
-      code: reg.registration_code,
-      upi: reg.upi_transaction_id ?? '',
-    });
-    persistStore(db);
-    return jsonResponse({ ok: true, registration: reg });
+    const nextVerified = body.payment_verified ?? !(reg?.payment_verified ?? false);
+
+    if (isSupabaseConfigured()) {
+      const admin = getSupabaseAdminClient();
+      if (admin) {
+        const { data: sReg } = await admin
+          .from('registrations')
+          .select('reviewer_notes')
+          .eq('id', body.registration_id)
+          .maybeSingle();
+        const prevNotes = String(sReg?.reviewer_notes ?? reg?.reviewer_notes ?? '');
+        const cleanNotes = prevNotes.replace(/\|\s*Payment:\s*(Verified|Pending)/gi, '').trim();
+        const nextNotes = `${cleanNotes}${cleanNotes ? ' | ' : ''}Payment: ${nextVerified ? 'Verified' : 'Pending'}`;
+        await admin
+          .from('registrations')
+          .update({ reviewer_notes: nextNotes, updated_at: now })
+          .eq('id', body.registration_id);
+      }
+    }
+
+    if (reg) {
+      reg.payment_verified = nextVerified;
+      reg.updated_at = now;
+      logAudit(db, user, reg.payment_verified ? 'PAYMENT_VERIFIED' : 'PAYMENT_UNVERIFIED', 'registrations', reg.id, {
+        code: reg.registration_code,
+        upi: reg.upi_transaction_id ?? '',
+      });
+      persistStore(db);
+    }
+    return jsonResponse({ ok: true, registration: reg ?? { id: body.registration_id, payment_verified: nextVerified } });
   }
 
   if (body.action === 'update_status' && body.registration_id && body.status) {
     if (!validStatuses.includes(body.status)) return jsonResponse({ error: 'Invalid status.' }, 400);
+    let emailNotification: { to: string; subject: string; message: string } | null = null;
+
     if (isSupabaseConfigured()) {
       const admin = getSupabaseAdminClient();
       if (admin) {
         const patch: Record<string, unknown> = { status: body.status, reviewed_at: now };
         if (body.reviewer_notes !== undefined) patch.reviewer_notes = String(body.reviewer_notes).slice(0, 600);
-        await admin.from('registrations').update(patch).eq('id', body.registration_id);
+        const { data: sReg } = await admin
+          .from('registrations')
+          .update(patch)
+          .eq('id', body.registration_id)
+          .select('team_id')
+          .maybeSingle();
+
+        if (body.status === 'approved' && sReg?.team_id) {
+          const { data: sLeader } = await admin
+            .from('team_members')
+            .select('email')
+            .eq('team_id', sReg.team_id)
+            .eq('is_leader', true)
+            .maybeSingle();
+          if (sLeader?.email) {
+            emailNotification = {
+              to: sLeader.email,
+              subject: 'GIZVERSE 2027 — Registration Completed Successfully',
+              message: 'Your registration completed successfully.',
+            };
+          }
+        }
       }
     }
     const reg = db.registrations.find((r) => r.id === body.registration_id);
-    let emailNotification: { to: string; subject: string; message: string } | null = null;
 
     if (reg) {
       reg.status = body.status;
@@ -67,7 +110,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         reg.email_sent = true;
         reg.email_sent_at = now;
         const leader = db.team_members.find((m) => m.team_id === reg.team_id && m.is_leader);
-        if (leader?.email) {
+        if (leader?.email && !emailNotification) {
           emailNotification = {
             to: leader.email,
             subject: 'GIZVERSE 2027 — Registration Completed Successfully',

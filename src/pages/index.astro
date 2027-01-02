@@ -4,9 +4,13 @@ import CountdownTimer from '@/components/CountdownTimer';
 import LaunchCelebration from '@/components/LaunchCelebration';
 import EventScheduleContent from '@/components/EventScheduleContent.astro';
 import { getStore } from '@/lib/store';
+import { hydrateStoreFromSupabase } from '@/lib/supabase-state';
 import gizverseWordmark from '@/img/gizverse-wordmark.png';
 
+Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+
 const db = getStore();
+await hydrateStoreFromSupabase(db);
 const settings = db.event_settings;
 const deadlineMs = new Date(settings.registration_deadline).getTime();
 const isCountdownEnded = Number.isFinite(deadlineMs) && deadlineMs <= Date.now();

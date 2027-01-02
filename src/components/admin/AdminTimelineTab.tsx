@@ -4,7 +4,10 @@ import type { TimelineEvent, TimelineRound, TimelineStatus } from '@/lib/types';
 import { TIMELINE_ICON_OPTIONS, TimelineIcon, resolveTimelineIconName } from '@/lib/timeline-icons';
 import {
   computeTimelineStatus,
+  formatDurationShort,
+  formatIstDate,
   formatIstDateRange,
+  formatIstTime,
   formatIstTimeRange,
   getTimelineStatusLabel,
   isoToIstDatetimeLocal,
@@ -67,10 +70,32 @@ export function TimelineTab({
   // Home screen countdown date & time editor
   const [deadlineLocal, setDeadlineLocal] = useState(() => isoToIstDatetimeLocal(homeDeadline));
   const [savingDeadline, setSavingDeadline] = useState(false);
+  const [nowTick, setNowTick] = useState(() => Date.now());
 
   useEffect(() => {
     setDeadlineLocal(isoToIstDatetimeLocal(homeDeadline));
   }, [homeDeadline]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowTick(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const savedDeadlineIso = homeDeadline || '';
+  const savedDeadlineMs = savedDeadlineIso ? new Date(savedDeadlineIso).getTime() : NaN;
+  const savedDeadlineExpired = Number.isFinite(savedDeadlineMs) && savedDeadlineMs <= nowTick;
+  const savedDeadlineFormatted =
+    savedDeadlineIso && Number.isFinite(savedDeadlineMs)
+      ? `${formatIstDate(savedDeadlineIso)} · ${formatIstTime(savedDeadlineIso)} IST`
+      : 'Not set';
+
+  const previewDeadlineIso = istDatetimeLocalToIso(deadlineLocal);
+  const previewDeadlineMs = previewDeadlineIso ? new Date(previewDeadlineIso).getTime() : NaN;
+  const previewIsPast = Number.isFinite(previewDeadlineMs) && previewDeadlineMs <= nowTick;
+  const previewFormatted =
+    previewDeadlineIso && Number.isFinite(previewDeadlineMs)
+      ? `${formatIstDate(previewDeadlineIso)} · ${formatIstTime(previewDeadlineIso)} IST`
+      : '';
 
   const saveHomeDeadline = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,6 +109,7 @@ export function TimelineTab({
       const res = await fetch('/api/admin/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         body: JSON.stringify({
           action: 'update_settings',
           settings: { registration_deadline: iso },
@@ -93,9 +119,18 @@ export function TimelineTab({
         const err = await res.json().catch(() => ({}));
         flash('err', err.error || 'Failed to update home countdown timer.');
       } else {
-        flash('ok', 'Home screen countdown timer updated! Event Schedule will appear when it ends.');
+        const savedText = `${formatIstDate(iso)} · ${formatIstTime(iso)} IST`;
+        const isPast = new Date(iso).getTime() <= Date.now();
+        flash(
+          'ok',
+          isPast
+            ? `Home timer saved as ${savedText} (already passed — Home shows Event Schedule).`
+            : `Home timer updated to ${savedText}! Refresh Home to see it live.`,
+        );
         await onRefresh();
       }
+    } catch {
+      flash('err', 'Network error while updating home countdown timer.');
     } finally {
       setSavingDeadline(false);
     }
@@ -375,38 +410,76 @@ export function TimelineTab({
       {/* Home Screen Countdown Timer Editor */}
       <form
         onSubmit={saveHomeDeadline}
-        className="glass-card glow-border flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-end sm:justify-between"
+        className="glass-card glow-border space-y-4 rounded-2xl p-5"
       >
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-[#38BDF8]">
-            <Clock className="h-4 w-4" />
-            <span className="badge-mono">Home Screen Countdown Timer</span>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Clock className="h-4 w-4 text-[#38BDF8]" />
+              <span className="badge-mono text-[#38BDF8]">Home Screen Countdown Timer</span>
+              {Number.isFinite(savedDeadlineMs) && (
+                <span
+                  className={`badge-mono rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                    savedDeadlineExpired
+                      ? 'border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#38BDF8]'
+                      : 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300'
+                  }`}
+                >
+                  {savedDeadlineExpired
+                    ? 'Ended · Showing Schedule'
+                    : `Live · ${formatDurationShort(savedDeadlineMs - nowTick)} left`}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-[#BAE6FD]">
+              Currently saved: <span className="font-mono font-semibold text-white">{savedDeadlineFormatted}</span>
+            </p>
+            <p className="text-[11px] text-[#BAE6FD]/80">
+              Double-check <span className="font-semibold text-[#E0F2FE]">AM / PM</span> when selecting the time (IST). When this countdown finishes, the Home screen plays the celebration and shows the Event Schedule.
+            </p>
           </div>
-          <p className="text-xs text-[#BAE6FD]">
-            Edit the date &amp; time (IST). When this countdown finishes, the Home screen automatically displays the Event Schedule.
-          </p>
+
+          <div className="flex flex-wrap items-end gap-2.5">
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#E0F2FE]">
+                Target Date &amp; Time (IST)
+              </label>
+              <input
+                required
+                type="datetime-local"
+                className="input-cyber !w-auto font-mono text-xs"
+                value={deadlineLocal}
+                onChange={(e) => setDeadlineLocal(e.target.value)}
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={savingDeadline}
+              className="btn-primary cursor-pointer !py-2 !px-4 text-xs"
+            >
+              <Save className="h-3.5 w-3.5" /> {savingDeadline ? 'Saving...' : 'Update Timer'}
+            </button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-end gap-2.5">
-          <div>
-            <label className="mb-1 block text-[11px] font-medium text-[#E0F2FE]">
-              Target Date &amp; Time (IST)
-            </label>
-            <input
-              required
-              type="datetime-local"
-              className="input-cyber !w-auto font-mono text-xs"
-              value={deadlineLocal}
-              onChange={(e) => setDeadlineLocal(e.target.value)}
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={savingDeadline}
-            className="btn-primary cursor-pointer !py-2 !px-4 text-xs"
+
+        {previewFormatted && (
+          <div
+            className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 font-mono text-[11px] ${
+              previewIsPast
+                ? 'border-yellow-400/45 bg-yellow-400/10 text-yellow-200'
+                : 'border-emerald-400/40 bg-emerald-500/10 text-emerald-200'
+            }`}
           >
-            <Save className="h-3.5 w-3.5" /> {savingDeadline ? 'Saving...' : 'Update Timer'}
-          </button>
-        </div>
+            <span>
+              Selected: <strong>{previewFormatted}</strong>
+            </span>
+            <span>
+              {previewIsPast
+                ? 'In the past (check AM/PM if unintentional)'
+                : `Starts countdown: ${formatDurationShort(previewDeadlineMs - nowTick)} remaining`}
+            </span>
+          </div>
+        )}
       </form>
 
       <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5">

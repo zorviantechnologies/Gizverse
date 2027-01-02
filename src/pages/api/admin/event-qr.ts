@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import QRCode from 'qrcode';
 import { forbiddenResponse, hasAnyRole, jsonResponse, unauthorizedResponse } from '@/lib/auth';
 import { getStore, logAudit, persistStore } from '@/lib/store';
+import { hydrateStoreFromSupabase, saveStateSlice } from '@/lib/supabase-state';
 import {
   EVENT_QR_CONFIG,
   bumpUnlockVersion,
@@ -22,6 +23,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
   }
 
   const db = getStore();
+  await hydrateStoreFromSupabase(db);
   const config = EVENT_QR_CONFIG[typeParam];
   const qrDataUrl = await QRCode.toDataURL(config.code, {
     width: 512,
@@ -63,12 +65,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   const db = getStore();
+  await hydrateStoreFromSupabase(db);
   const unlockVersion = bumpUnlockVersion(db, body.type);
   logAudit(db, user, 'EVENT_QR_UNLOCKED', 'event_settings', body.type, {
     event_type: body.type,
     unlock_version: unlockVersion,
   });
   persistStore(db);
+  await saveStateSlice('event_settings', db.event_settings);
 
   return jsonResponse({
     ok: true,

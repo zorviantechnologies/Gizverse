@@ -423,6 +423,19 @@ export interface AuditLog {
   created_at: string;
 }
 
+export interface EmailOutboxEntry {
+  id: string;
+  registration_id: string;
+  team_id: string;
+  to_email: string;
+  to_name: string;
+  role: 'leader' | 'member';
+  includes_team_id: boolean;
+  subject: string;
+  body: string;
+  created_at: string;
+}
+
 export interface GizverseDatabase {
   profiles: Profile[];
   teams: Team[];
@@ -447,6 +460,9 @@ export interface GizverseDatabase {
   contact_messages: ContactMessage[];
   event_settings: EventSettings;
   audit_logs: AuditLog[];
+  refreshment_claims?: Record<string, Record<string, boolean>>;
+  food_claims?: Record<string, Record<string, boolean>>;
+  email_outbox?: EmailOutboxEntry[];
   reset_tokens: { token_hash: string; user_id: string; expires_at: string }[];
   verify_tokens: { token_hash: string; user_id: string; expires_at: string }[];
 }

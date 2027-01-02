@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { getStore, getTeamRankings } from '@/lib/store';
+import { extractTeamSequence, formatTeamId, getStore, getTeamRankings } from '@/lib/store';
+import { hydrateStoreFromSupabase } from '@/lib/supabase-state';
 import { forbiddenResponse, hasAnyRole, jsonResponse, unauthorizedResponse } from '@/lib/auth';
 import { ADMIN_PANEL_ROLES } from '@/lib/types';
 import { computeTimelineStatus } from '@/lib/timeline-status';
@@ -14,6 +15,7 @@ export const GET: APIRoute = async ({ locals }) => {
   }
 
   const db = getStore();
+  const stateHydration = await hydrateStoreFromSupabase(db);
   const isSuper = hasAnyRole(user, ['super_admin']);
   const isAdmin = hasAnyRole(user, ['super_admin', 'admin']);
   const isRegMgr = hasAnyRole(user, ['super_admin', 'admin', 'registration_manager']);
@@ -25,7 +27,11 @@ export const GET: APIRoute = async ({ locals }) => {
   let liveRegs = db.registrations;
   let liveCheckIns = db.check_ins;
 
-  if (isSupabaseConfigured()) {
+  let supabaseConfigured = isSupabaseConfigured();
+  let supabaseConnected = false;
+  let supabaseError: string | null = null;
+
+  if (supabaseConfigured) {
     const admin = getSupabaseAdminClient();
     if (admin) {
       try {
@@ -42,19 +48,60 @@ export const GET: APIRoute = async ({ locals }) => {
         if (result) {
           const [tRes, mRes, rRes, cRes] = result;
           if (!tRes.error && !mRes.error && !rRes.error && !cRes.error) {
+            supabaseConnected = true;
             if ((rRes.data?.length ?? 0) > 0 || (tRes.data?.length ?? 0) > 0) {
               liveTeams = tRes.data ?? [];
               liveMembers = mRes.data ?? [];
               liveRegs = rRes.data ?? [];
               liveCheckIns = cRes.data ?? [];
             }
+          } else {
+            supabaseError = tRes.error?.message || mRes.error?.message || rRes.error?.message || cRes.error?.message || 'Query error';
           }
+        } else {
+          supabaseError = 'Connection timed out (using local store)';
         }
       } catch (err) {
+        supabaseError = err instanceof Error ? err.message : 'Unable to reach Supabase';
         console.warn('[admin-bootstrap] Supabase live fetch skipped:', err);
       }
     }
   }
+
+  // Ensure displayed team_code / registration_code always use canonical format: GZV-27-001-770@4
+  const sortedLiveRegs = [...liveRegs].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const usedDisplaySeqs = new Set<number>();
+  const canonicalByTeamId = new Map<string, string>();
+  sortedLiveRegs.forEach((reg, idx) => {
+    const team = liveTeams.find((t) => t.id === reg.team_id);
+    if (!team) return;
+    const teamMembers = liveMembers.filter((m) => m.team_id === team.id);
+    const leader = teamMembers.find((m) => m.is_leader) ?? teamMembers[0];
+    const leaderPhone = leader?.phone || db.profiles.find((p) => p.id === team.leader_id)?.phone || '000';
+    let seq = extractTeamSequence(reg.registration_code) ?? extractTeamSequence(team.team_code) ?? idx + 1;
+    while (usedDisplaySeqs.has(seq)) seq += 1;
+    usedDisplaySeqs.add(seq);
+    const canonical = formatTeamId(seq, leaderPhone, Math.max(1, teamMembers.length));
+    canonicalByTeamId.set(team.id, canonical);
+  });
+
+  liveTeams = liveTeams.map((t) => ({
+    ...t,
+    team_code: canonicalByTeamId.get(t.id) ?? t.team_code,
+  }));
+  liveRegs = liveRegs.map((r) => ({
+    ...r,
+    registration_code: canonicalByTeamId.get(r.team_id) ?? r.registration_code,
+  }));
+
+  const refreshmentClaims = db.refreshment_claims ?? {};
+  const foodClaims = db.food_claims ?? {};
+  const refreshmentCollected = Object.values(refreshmentClaims).filter((slots) =>
+    Object.values(slots || {}).some(Boolean),
+  ).length;
+  const foodCollected = Object.values(foodClaims).filter((meals) =>
+    Object.values(meals || {}).some(Boolean),
+  ).length;
 
   const stats = {
     totalParticipants: liveMembers.length,
@@ -68,6 +115,9 @@ export const GET: APIRoute = async ({ locals }) => {
       .filter((c) => c.status === 'checked_in')
       .reduce((acc, c) => acc + liveMembers.filter((m) => m.team_id === c.team_id).length, 0),
     checkedInTeams: liveCheckIns.filter((c) => c.status === 'checked_in').length,
+    refreshmentCollected,
+    foodCollected,
+    feedbackSubmitted: db.contact_messages.length,
     totalJudges: db.judges.filter((j) => j.is_active).length,
     publishedResults: db.event_settings.winners_published
       ? db.winners.filter((w) => w.is_published).length
@@ -151,16 +201,32 @@ export const GET: APIRoute = async ({ locals }) => {
       })
     : [];
 
+  const teamsEnriched = liveTeams.map((t) => ({
+    ...t,
+    member_count: liveMembers.filter((m) => m.team_id === t.id).length,
+  }));
+
   return jsonResponse({
     user,
     permissions: { isSuper, isAdmin, isRegMgr, isCheckIn },
+    dbStatus: {
+      localStoreOk: true,
+      supabaseConfigured,
+      supabaseConnected,
+      supabaseError,
+      appStateHydrated: stateHydration.hydrated,
+      appStateError: stateHydration.error ?? null,
+    },
     stats,
     charts: { growthChart, submissionStatusChart, checkInChart },
     registrations: registrationsEnriched,
     checkIns: checkInsEnriched,
     rooms: isAdmin ? db.rooms : [],
     roomAllocations: isAdmin ? db.room_allocations : [],
-    teams: liveTeams,
+    teams: teamsEnriched,
+    refreshmentClaims: isCheckIn ? refreshmentClaims : {},
+    foodClaims: isCheckIn ? foodClaims : {},
+    teamProblemSelections: isAdmin ? db.team_problem_selections : [],
     submissions: submissionsEnriched,
     shortlist: shortlistEnriched,
     judges: isAdmin

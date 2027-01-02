@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { Clock, AlertTriangle } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Clock } from 'lucide-react';
+import { formatIstDate, formatIstTime } from '@/lib/timeline-status';
 
 interface CountdownProps {
   targetDateIso: string;
@@ -30,26 +31,39 @@ function computeRemaining(iso: string): Remaining {
 
 export default function CountdownTimer({
   targetDateIso,
-  timezone,
   label = 'Registration Closes In',
 }: CountdownProps) {
-  const [rem, setRem] = useState<Remaining>({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-    expired: false,
-  });
-
-  const effectiveTargetIso = '2027-01-28T23:59:00+05:30';
+  const [rem, setRem] = useState<Remaining>(() => computeRemaining(targetDateIso));
+  const dispatchedRef = useRef(false);
+  const wasActiveRef = useRef(!computeRemaining(targetDateIso).expired);
 
   useEffect(() => {
-    setRem(computeRemaining(effectiveTargetIso));
-    const id = setInterval(() => setRem(computeRemaining(effectiveTargetIso)), 1000);
-    return () => clearInterval(id);
+    dispatchedRef.current = false;
+    wasActiveRef.current = !computeRemaining(targetDateIso).expired;
+
+    const update = () => {
+      const next = computeRemaining(targetDateIso);
+      setRem(next);
+      if (next.expired && !dispatchedRef.current) {
+        dispatchedRef.current = true;
+        window.dispatchEvent(
+          new CustomEvent('gizverse:countdown-ended', {
+            detail: { liveTransition: wasActiveRef.current },
+          }),
+        );
+      } else if (!next.expired) {
+        wasActiveRef.current = true;
+      }
+    };
+    update();
+    const id = window.setInterval(update, 1000);
+    return () => window.clearInterval(id);
   }, [targetDateIso]);
 
-  const formattedDeadline = '28 Jan 2027';
+  const dateLabel = formatIstDate(targetDateIso);
+  const timeLabel = formatIstTime(targetDateIso);
+  const formattedDeadline =
+    dateLabel && timeLabel ? `${dateLabel} · ${timeLabel} IST` : targetDateIso;
 
   const cells = [
     { label: 'Days', value: String(rem.days).padStart(2, '0'), color: 'text-white' },
@@ -61,7 +75,7 @@ export default function CountdownTimer({
   return (
     <div className="mx-auto max-w-3xl text-center">
       <p className="mb-4 font-display text-lg font-bold tracking-wide text-white uppercase sm:text-xl">
-        Registration Closed
+        {rem.expired ? 'Countdown Ended — Event Schedule is Live' : label}
       </p>
       <div className="grid grid-cols-4 gap-2 sm:gap-4">
         {cells.map((c) => (
@@ -78,7 +92,7 @@ export default function CountdownTimer({
       </div>
       <div className="mt-4 flex items-center justify-center gap-2 font-mono text-xs text-[#BAE6FD]">
         <Clock className="h-3.5 w-3.5 text-[#38BDF8]" />
-        <span>Registration Closed Date: {formattedDeadline}</span>
+        <span>Target Date &amp; Time: {formattedDeadline}</span>
       </div>
     </div>
   );

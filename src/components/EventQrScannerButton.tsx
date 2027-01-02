@@ -4,6 +4,7 @@ import jsQR from 'jsqr';
 import {
   Camera,
   CheckCircle2,
+  Clock,
   Coffee,
   Loader2,
   Lock,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { PassEventType } from '@/lib/event-pass-types';
 import { TEAM_AUTH_EVENT, type ScheduleTeamInfo } from '@/lib/team-pass-types';
+import { formatDurationShort, getWindowState } from '@/lib/timeline-status';
 
 const CLAIMED_STORAGE_KEY = 'gizverse_event_pass_claimed_v1';
 
@@ -558,15 +560,20 @@ export default function EventQrScannerButton({
   eventTitle,
   initialUnlockVersion = 1,
   initialTeam = null,
+  startAt = null,
+  endAt = null,
 }: {
   eventType: PassEventType;
   eventTitle: string;
   initialUnlockVersion?: number;
   initialTeam?: ScheduleTeamInfo | null;
+  startAt?: string | null;
+  endAt?: string | null;
 }) {
   const [team, setTeam] = useState<ScheduleTeamInfo | null>(initialTeam);
   const [claimed, setClaimed] = useState(false);
   const [unlockVersion, setUnlockVersion] = useState(initialUnlockVersion);
+  const [windowInfo, setWindowInfo] = useState(() => getWindowState(startAt, endAt));
   const [scannerOpen, setScannerOpen] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -582,6 +589,16 @@ export default function EventQrScannerButton({
 
   const style = EVENT_BUTTON_STYLE[eventType];
   const Icon = style.Icon;
+
+  // Live start/end window countdown timer for QR scanner
+  useEffect(() => {
+    if (!startAt && !endAt) return;
+    setWindowInfo(getWindowState(startAt, endAt));
+    const id = window.setInterval(() => {
+      setWindowInfo(getWindowState(startAt, endAt));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [startAt, endAt]);
 
   // Listen to Team Login / Logout events dispatched from Registration & Payment card
   useEffect(() => {
@@ -837,40 +854,104 @@ export default function EventQrScannerButton({
   // Only displayed after logging in with a valid Team Login ID (unless showing active 20s token)
   if (!team && !token) return null;
 
+  const isTest = Boolean(team?.isTestAccount);
+  const isWindowOpen = isTest || windowInfo.state === 'open';
+  const canScan = isTest || (!claimed && isWindowOpen);
+
+  const hasSchedule = Boolean(startAt || endAt);
+  const timerBadge = (() => {
+    if (!hasSchedule) return null;
+    if (windowInfo.state === 'before') {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-xl border border-yellow-400/45 bg-yellow-400/12 px-3 py-2 font-mono text-[11px] font-semibold tabular-nums text-yellow-300">
+          <Clock className="h-3.5 w-3.5 shrink-0" />
+          Opens in {formatDurationShort(windowInfo.remainingMs)}
+        </span>
+      );
+    }
+    if (windowInfo.state === 'open' && endAt) {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/50 bg-emerald-500/12 px-3 py-2 font-mono text-[11px] font-semibold tabular-nums text-emerald-300 shadow-[0_0_16px_-8px_rgba(16,185,129,0.65)]">
+          <Clock className="h-3.5 w-3.5 shrink-0 animate-pulse" />
+          {formatDurationShort(windowInfo.remainingMs)}
+        </span>
+      );
+    }
+    if (windowInfo.state === 'ended') {
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/12 px-3 py-2 font-mono text-[11px] font-semibold text-[#7DD3FC]">
+          <Clock className="h-3.5 w-3.5 shrink-0" />
+          00h 00m 00s
+        </span>
+      );
+    }
+    return null;
+  })();
+
   return (
     <>
-      {/* Always-visible QR scan control: active when unlocked, locked until admin unlocks after one scan */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#1E3A5F]/70 pt-3.5">
-        {!claimed || team?.isTestAccount ? (
+      {/* Always-visible QR scan control gated by start/end timer and one-time lock (test ID bypasses both) */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#1E3A5F]/70 pt-3.5">
+        {canScan ? (
           <>
             <span className="text-[11px] text-[#BAE6FD]/80">
-              {team?.isTestAccount
+              {isTest
                 ? `Test mode · Unlimited QR scanner for ${eventTitle}`
                 : `Temporary one-time QR scanner for ${eventTitle}`}
             </span>
-            <button
-              type="button"
-              onClick={() => setScannerOpen(true)}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${style.btn}`}
-            >
-              <Camera className="h-3.5 w-3.5" />
-              {style.label}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {timerBadge}
+              <button
+                type="button"
+                onClick={() => setScannerOpen(true)}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${style.btn}`}
+              >
+                <Camera className="h-3.5 w-3.5" />
+                {style.label}
+              </button>
+            </div>
           </>
-        ) : (
+        ) : claimed ? (
           <>
             <span className="text-[11px] text-[#BAE6FD]/75">
               Token claimed · Only admin can unlock
             </span>
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-[#334155]/80 bg-[#0B1322]/90 px-3.5 py-2 text-xs font-semibold text-[#94A3B8] opacity-90"
-            >
-              <Lock className="h-3.5 w-3.5" />
-              Locked
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {timerBadge}
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-[#334155]/80 bg-[#0B1322]/90 px-3.5 py-2 text-xs font-semibold text-[#94A3B8] opacity-90"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                Locked
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <span className="text-[11px] text-[#BAE6FD]/80">
+              {windowInfo.state === 'before'
+                ? 'Scanner window has not started yet'
+                : 'Scanner window ended'}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {timerBadge}
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                className={`inline-flex cursor-not-allowed items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold opacity-90 ${
+                  windowInfo.state === 'before'
+                    ? 'border-yellow-400/40 bg-yellow-400/10 text-yellow-300'
+                    : 'border-[#38BDF8]/40 bg-[#0B1F36]/90 text-[#7DD3FC]'
+                }`}
+              >
+                <Lock className="h-3.5 w-3.5" />
+                {windowInfo.state === 'before' ? 'Upcoming' : 'Ended'}
+              </button>
+            </div>
           </>
         )}
       </div>

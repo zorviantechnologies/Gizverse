@@ -91,9 +91,11 @@ export default function SplashScreen({
 
   useEffect(() => {
     if (!enabled) return;
-    // Play on EVERY fresh page open & browser refresh, but NOT on internal ClientRouter navigations
+    // Play ONLY on a fresh load or browser refresh of the Home page ('/').
+    // Refreshing any other page goes directly to that page without splash.
     if (window.__GIZVERSE_SPLASH_SHOWN__) return;
     window.__GIZVERSE_SPLASH_SHOWN__ = true;
+    if (window.location.pathname !== '/') return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setVisible(true);

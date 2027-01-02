@@ -1,11 +1,15 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CountdownTimer from '@/components/CountdownTimer';
+import LaunchCelebration from '@/components/LaunchCelebration';
+import EventScheduleContent from '@/components/EventScheduleContent.astro';
 import { getStore } from '@/lib/store';
 import gizverseWordmark from '@/img/gizverse-wordmark.png';
 
 const db = getStore();
 const settings = db.event_settings;
+const deadlineMs = new Date(settings.registration_deadline).getTime();
+const isCountdownEnded = Number.isFinite(deadlineMs) && deadlineMs <= Date.now();
 ---
 
 <BaseLayout>
@@ -30,15 +34,18 @@ const settings = db.event_settings;
     </div>
   </section>
 
-  <!-- Live Countdown Timer Card -->
-  <section class="px-4 pb-16 sm:px-6 lg:px-8">
+  <!-- Live Countdown Timer Card (hidden automatically once timer ends) -->
+  <section
+    id="home-countdown-section"
+    class={`px-4 pb-16 sm:px-6 lg:px-8 ${isCountdownEnded ? 'hidden' : ''}`}
+  >
     <div class="mx-auto max-w-3xl">
       <div class="glass-card glow-border rounded-3xl p-6 sm:p-8">
         <CountdownTimer
           client:load
           targetDateIso={settings.registration_deadline}
           timezone={settings.timezone}
-          label="Registration Deadline Countdown"
+          label="Registration Closes In"
         />
 
         <div class="mt-6 border-t border-[#1E3A5F]/70 pt-5">
@@ -78,6 +85,37 @@ const settings = db.event_settings;
       </div>
     </div>
   </section>
+
+  <!-- Cinematic Launch Celebration (plays 7.2s when countdown ends, before revealing schedule) -->
+  <LaunchCelebration
+    client:load
+    targetDateIso={settings.registration_deadline}
+    eventTitle={settings.event_title}
+    wordmarkUrl={gizverseWordmark.src}
+  />
+
+  <!-- Event Schedule displayed directly on Home Screen once countdown ends -->
+  <section
+    id="home-event-schedule"
+    class={`px-4 pb-16 sm:px-6 lg:px-8 ${isCountdownEnded ? '' : 'hidden'}`}
+  >
+    <EventScheduleContent compactHeading />
+  </section>
+
+  <script>
+    const hideHomeCountdown = () => {
+      const countdown = document.getElementById('home-countdown-section');
+      if (countdown) countdown.classList.add('hidden');
+    };
+    const showHomeSchedule = () => {
+      const countdown = document.getElementById('home-countdown-section');
+      const schedule = document.getElementById('home-event-schedule');
+      if (countdown) countdown.classList.add('hidden');
+      if (schedule) schedule.classList.remove('hidden');
+    };
+    window.addEventListener('gizverse:countdown-ended', hideHomeCountdown);
+    window.addEventListener('gizverse:celebration-complete', showHomeSchedule);
+  </script>
 
   <!-- About Preview -->
   <section class="px-4 pb-20 sm:px-6 lg:px-8">

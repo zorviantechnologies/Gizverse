@@ -1,0 +1,505 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Sparkles, Trophy, CalendarClock } from 'lucide-react';
+
+interface LaunchCelebrationProps {
+  targetDateIso: string;
+  eventTitle: string;
+  wordmarkUrl?: string;
+}
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  color: string;
+  alpha: number;
+  decay: number;
+  gravity: number;
+  drag: number;
+  kind: 'spark' | 'confetti' | 'star' | 'trail';
+  rotation: number;
+  vRot: number;
+  tilt: number;
+  vTilt: number;
+}
+
+const CELEBRATION_DURATION_MS = 7200;
+const FADE_OUT_MS = 850;
+const REDUCED_DURATION_MS = 5000;
+
+const PALETTE = [
+  '#38BDF8', // electric cyan
+  '#7DD3FC', // sky ice
+  '#E0F2FE', // frost white
+  '#FFFFFF', // pure chrome white
+  '#0EA5E9', // deep azure
+  '#FDE68A', // champagne gold accent
+  '#34D399', // live emerald accent
+];
+
+function sessionKeyFor(targetDateIso: string): string {
+  return `gizverse_celebration_seen_${targetDateIso}`;
+}
+
+export default function LaunchCelebration({
+  targetDateIso,
+  eventTitle,
+  wordmarkUrl,
+}: LaunchCelebrationProps) {
+  const [active, setActive] = useState(false);
+  const [exiting, setExiting] = useState(false);
+  const [remainingSec, setRemainingSec] = useState(Math.ceil(CELEBRATION_DURATION_MS / 1000));
+  const [progress, setProgress] = useState(0);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const hasPlayedRef = useRef(false);
+
+  // Trigger celebration either when countdown ends live OR on first view after expiration for this deadline
+  useEffect(() => {
+    hasPlayedRef.current = false;
+
+    const trigger = (force: boolean) => {
+      if (hasPlayedRef.current) return;
+      const key = sessionKeyFor(targetDateIso);
+      if (!force) {
+        try {
+          if (sessionStorage.getItem(key) === '1') {
+            window.dispatchEvent(new CustomEvent('gizverse:celebration-complete'));
+            return;
+          }
+        } catch {
+          // ignore storage errors
+        }
+      }
+      hasPlayedRef.current = true;
+      try {
+        sessionStorage.setItem(key, '1');
+      } catch {
+        // ignore storage errors
+      }
+      setExiting(false);
+      setProgress(0);
+      setActive(true);
+    };
+
+    const onCountdownEnded = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ liveTransition?: boolean }>).detail;
+      trigger(Boolean(detail?.liveTransition));
+    };
+
+    window.addEventListener('gizverse:countdown-ended', onCountdownEnded);
+
+    // Also check immediately in case CountdownTimer already dispatched before this listener mounted
+    const deadlineMs = new Date(targetDateIso).getTime();
+    if (Number.isFinite(deadlineMs) && deadlineMs <= Date.now()) {
+      trigger(false);
+    }
+
+    return () => {
+      window.removeEventListener('gizverse:countdown-ended', onCountdownEnded);
+    };
+  }, [targetDateIso]);
+
+  // Orchestrate duration timer + high-DPI fireworks & confetti canvas
+  useEffect(() => {
+    if (!active) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const totalMs = prefersReduced ? REDUCED_DURATION_MS : CELEBRATION_DURATION_MS;
+    const startTs = performance.now();
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    // Progress & remaining seconds updater
+    const uiTimer = window.setInterval(() => {
+      const elapsed = performance.now() - startTs;
+      const pct = Math.min(100, (elapsed / totalMs) * 100);
+      setProgress(pct);
+      setRemainingSec(Math.max(1, Math.ceil((totalMs - elapsed) / 1000)));
+    }, 80);
+
+    // Begin graceful fade-out and reveal Event Schedule underneath
+    const fadeTimer = window.setTimeout(() => {
+      setExiting(true);
+      window.dispatchEvent(new CustomEvent('gizverse:celebration-complete'));
+    }, totalMs - FADE_OUT_MS);
+
+    const endTimer = window.setTimeout(() => {
+      setActive(false);
+      setExiting(false);
+      document.body.style.overflow = prevOverflow;
+    }, totalMs);
+
+    // High-DPI particle fireworks + metallic confetti engine
+    let rafId = 0;
+    const burstTimers: number[] = [];
+    const canvas = canvasRef.current;
+
+    if (canvas && !prefersReduced) {
+      const ctx = canvas.getContext('2d');
+      let w = window.innerWidth;
+      let h = window.innerHeight;
+
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = `${w}px`;
+        canvas.style.height = `${h}px`;
+        ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      const particles: Particle[] = [];
+
+      const spawnFirework = (cx: number, cy: number, count: number, speedScale = 1) => {
+        const accentColor = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const speed = (2.2 + Math.random() * 6.2) * speedScale;
+          const isStar = Math.random() < 0.22;
+          const color = Math.random() < 0.55 ? accentColor : PALETTE[Math.floor(Math.random() * PALETTE.length)];
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.4,
+            size: isStar ? 4 + Math.random() * 4 : 2 + Math.random() * 2.8,
+            color,
+            alpha: 1,
+            decay: 0.008 + Math.random() * 0.011,
+            gravity: 0.075,
+            drag: 0.968,
+            kind: isStar ? 'star' : 'spark',
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.14,
+            tilt: 0,
+            vTilt: 0,
+          });
+        }
+      };
+
+      const spawnConfettiCannon = (originX: number, originY: number, dirX: number, count: number) => {
+        for (let i = 0; i < count; i++) {
+          const spread = (Math.random() - 0.5) * 0.95;
+          const baseAngle = dirX > 0 ? -Math.PI * 0.34 : -Math.PI * 0.66;
+          const angle = baseAngle + spread;
+          const speed = 7 + Math.random() * 11;
+          particles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 6 + Math.random() * 6,
+            color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+            alpha: 1,
+            decay: 0.0042 + Math.random() * 0.004,
+            gravity: 0.19,
+            drag: 0.978,
+            kind: 'confetti',
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.22,
+            tilt: Math.random() * Math.PI,
+            vTilt: 0.08 + Math.random() * 0.14,
+          });
+        }
+      };
+
+      const spawnRadialCenterBurst = () => {
+        spawnFirework(w * 0.5, h * 0.45, 76, 1.35);
+        spawnConfettiCannon(0, h * 0.92, 1, 52);
+        spawnConfettiCannon(w, h * 0.92, -1, 52);
+      };
+
+      // Choreographed multi-wave bursts across the 7.2s showcase
+      spawnRadialCenterBurst();
+      burstTimers.push(
+        window.setTimeout(() => {
+          spawnFirework(w * 0.2, h * 0.28, 52, 1.05);
+          spawnFirework(w * 0.8, h * 0.26, 52, 1.05);
+        }, 700),
+        window.setTimeout(() => {
+          spawnFirework(w * 0.16, h * 0.52, 46, 0.95);
+          spawnFirework(w * 0.84, h * 0.5, 46, 0.95);
+          spawnConfettiCannon(w * 0.08, h * 0.98, 1, 34);
+          spawnConfettiCannon(w * 0.92, h * 0.98, -1, 34);
+        }, 1650),
+        window.setTimeout(() => {
+          spawnFirework(w * 0.34, h * 0.2, 48, 1.0);
+          spawnFirework(w * 0.66, h * 0.22, 48, 1.0);
+        }, 2700),
+        window.setTimeout(() => {
+          spawnFirework(w * 0.22, h * 0.34, 54, 1.15);
+          spawnFirework(w * 0.78, h * 0.32, 54, 1.15);
+          spawnConfettiCannon(0, h * 0.86, 1, 38);
+          spawnConfettiCannon(w, h * 0.86, -1, 38);
+        }, 3850),
+        window.setTimeout(() => {
+          spawnFirework(w * 0.5, h * 0.18, 60, 1.2);
+          spawnFirework(w * 0.14, h * 0.44, 42, 0.95);
+          spawnFirework(w * 0.86, h * 0.44, 42, 0.95);
+        }, 5000),
+      );
+
+      const drawStar = (c: CanvasRenderingContext2D, r: number) => {
+        c.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const outer = (i * Math.PI) / 2;
+          const inner = outer + Math.PI / 4;
+          if (i === 0) c.moveTo(Math.cos(outer) * r, Math.sin(outer) * r);
+          else c.lineTo(Math.cos(outer) * r, Math.sin(outer) * r);
+          c.lineTo(Math.cos(inner) * r * 0.32, Math.sin(inner) * r * 0.32);
+        }
+        c.closePath();
+        c.fill();
+      };
+
+      const render = () => {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+          p.rotation += p.vRot;
+          p.tilt += p.vTilt;
+
+          if (p.alpha <= 0.02 || p.y > h + 60) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+
+          if (p.kind === 'confetti') {
+            ctx.fillStyle = p.color;
+            ctx.scale(1, Math.cos(p.tilt));
+            ctx.fillRect(-p.size * 0.5, -p.size * 0.28, p.size, p.size * 0.56);
+          } else if (p.kind === 'star') {
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 14;
+            drawStar(ctx, p.size);
+          } else {
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+            ctx.fill();
+
+            // subtle velocity tail
+            ctx.strokeStyle = p.color;
+            ctx.globalAlpha = Math.max(0, p.alpha * 0.45);
+            ctx.lineWidth = p.size * 0.7;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-p.vx * 2.2, -p.vy * 2.2);
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+
+        rafId = requestAnimationFrame(render);
+      };
+
+      rafId = requestAnimationFrame(render);
+
+      return () => {
+        window.clearInterval(uiTimer);
+        window.clearTimeout(fadeTimer);
+        window.clearTimeout(endTimer);
+        burstTimers.forEach((t) => window.clearTimeout(t));
+        cancelAnimationFrame(rafId);
+        window.removeEventListener('resize', resize);
+        document.body.style.overflow = prevOverflow;
+      };
+    }
+
+    return () => {
+      window.clearInterval(uiTimer);
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(endTimer);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [active]);
+
+  if (!active || typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div
+      className={`celebration-overlay fixed inset-0 z-[9998] flex items-center justify-center overflow-hidden transition-opacity duration-700 ${
+        exiting ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+      }`}
+      style={{
+        background:
+          'radial-gradient(ellipse 80% 70% at 50% 45%, rgba(14,165,233,0.28) 0%, rgba(7,22,42,0.94) 48%, rgba(3,7,14,0.98) 100%)',
+        backdropFilter: 'blur(12px)',
+        transitionProperty: 'opacity, transform',
+      }}
+      role="status"
+      aria-live="polite"
+      aria-label={`${eventTitle} is now live`}
+    >
+      {/* Subtle diagonal stage light beams */}
+      <div
+        className="celebration-beam pointer-events-none absolute -top-1/3 left-[12%] h-[140vh] w-[26vw] origin-top bg-gradient-to-b from-[#38BDF8]/25 via-[#7DD3FC]/8 to-transparent blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="celebration-beam pointer-events-none absolute -top-1/3 right-[12%] h-[140vh] w-[26vw] origin-top bg-gradient-to-b from-[#FDE68A]/18 via-[#38BDF8]/10 to-transparent blur-3xl"
+        style={{ animationDelay: '1.2s' }}
+        aria-hidden="true"
+      />
+
+      {/* Ambient grid texture matching the website */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-25"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(56,189,248,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.16) 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+          maskImage: 'radial-gradient(ellipse 70% 65% at 50% 50%, #000 10%, transparent 75%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 70% 65% at 50% 50%, #000 10%, transparent 75%)',
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Expanding shockwave rings */}
+      <div
+        className="celebration-ring-1 pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 rounded-full border-2 border-[#7DD3FC]/80 shadow-[0_0_50px_rgba(56,189,248,0.65)]"
+        aria-hidden="true"
+      />
+      <div
+        className="celebration-ring-2 pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 rounded-full border border-[#FDE68A]/65 shadow-[0_0_40px_rgba(253,230,138,0.45)]"
+        aria-hidden="true"
+      />
+      <div
+        className="celebration-ring-3 pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 rounded-full border border-emerald-300/60 shadow-[0_0_45px_rgba(52,211,153,0.4)]"
+        aria-hidden="true"
+      />
+
+      {/* Counter-rotating precision HUD orbital rings */}
+      <div
+        className="celebration-orbit-cw pointer-events-none absolute left-1/2 top-1/2 h-[340px] w-[340px] rounded-full border border-dashed border-[#38BDF8]/35 sm:h-[460px] sm:w-[460px]"
+        aria-hidden="true"
+      >
+        <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#7DD3FC] shadow-[0_0_14px_#38BDF8]" />
+        <span className="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[#FDE68A] shadow-[0_0_12px_#FDE68A]" />
+      </div>
+      <div
+        className="celebration-orbit-ccw pointer-events-none absolute left-1/2 top-1/2 h-[410px] w-[410px] rounded-full border border-[#7DD3FC]/18 sm:h-[560px] sm:w-[560px]"
+        aria-hidden="true"
+      >
+        <span className="absolute left-0 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-300 shadow-[0_0_10px_#34D399]" />
+        <span className="absolute right-0 top-1/2 h-2 w-2 translate-x-1/2 -translate-y-1/2 rounded-full bg-[#38BDF8] shadow-[0_0_10px_#38BDF8]" />
+      </div>
+
+      {/* High-DPI Fireworks & Metallic Confetti Canvas */}
+      <canvas
+        ref={canvasRef}
+        className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+        aria-hidden="true"
+      />
+
+      {/* Centerpiece Celebration Card */}
+      <div className="celebration-emblem-pop relative z-20 mx-4 w-full max-w-xl">
+        <div className="celebration-float relative overflow-hidden rounded-3xl border border-[#7DD3FC]/45 bg-gradient-to-b from-[#0C1D36]/90 via-[#071326]/92 to-[#040A14]/95 p-7 text-center shadow-[0_0_80px_-15px_rgba(56,189,248,0.6),inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-xl sm:p-10">
+          {/* Shimmer sweep */}
+          <div className="celebration-card-shimmer pointer-events-none absolute inset-0 overflow-hidden rounded-3xl" aria-hidden="true" />
+
+          {/* Corner HUD reticle brackets */}
+          <span className="pointer-events-none absolute left-3 top-3 h-5 w-5 rounded-tl-lg border-l-2 border-t-2 border-[#7DD3FC]/80" aria-hidden="true" />
+          <span className="pointer-events-none absolute right-3 top-3 h-5 w-5 rounded-tr-lg border-r-2 border-t-2 border-[#FDE68A]/80" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-3 left-3 h-5 w-5 rounded-bl-lg border-b-2 border-l-2 border-[#38BDF8]/80" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-3 right-3 h-5 w-5 rounded-br-lg border-b-2 border-r-2 border-emerald-300/80" aria-hidden="true" />
+
+          <div className="relative z-10 flex flex-col items-center space-y-5">
+            {/* Glowing Crest */}
+            <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-[#7DD3FC]/60 bg-gradient-to-br from-[#0EA5E9]/35 via-[#38BDF8]/15 to-[#FDE68A]/20 shadow-[0_0_45px_rgba(56,189,248,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]">
+              <div className="absolute -inset-2 -z-10 rounded-3xl bg-[#38BDF8]/25 blur-xl" />
+              <Trophy className="h-9 w-9 text-[#FDE68A] drop-shadow-[0_0_14px_rgba(253,230,138,0.75)]" />
+              <Sparkles className="absolute -right-2 -top-2 h-5 w-5 animate-pulse text-[#7DD3FC]" />
+              <Sparkles className="absolute -bottom-1.5 -left-2 h-4 w-4 animate-pulse text-emerald-300" />
+            </div>
+
+            {/* Status Pill */}
+            <span className="badge-mono inline-flex items-center gap-2 rounded-full border border-emerald-400/55 bg-emerald-500/15 px-4 py-1 text-[11px] font-bold tracking-[0.2em] text-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.35)]">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_10px_#34D399]" />
+              Countdown Complete
+            </span>
+
+            {/* Wordmark or Event Title */}
+            {wordmarkUrl ? (
+              <img
+                src={wordmarkUrl}
+                alt={eventTitle}
+                className="h-auto w-full max-w-[280px] drop-shadow-[0_0_28px_rgba(56,189,248,0.55)] sm:max-w-[330px]"
+              />
+            ) : (
+              <p className="font-display text-2xl font-black tracking-wider text-white sm:text-3xl">
+                {eventTitle}
+              </p>
+            )}
+
+            {/* Grand Headline */}
+            <div className="space-y-1.5">
+              <h2
+                className="font-display text-3xl font-black uppercase tracking-tight sm:text-5xl"
+                style={{
+                  background:
+                    'linear-gradient(100deg, #FFFFFF 0%, #7DD3FC 30%, #FDE68A 62%, #FFFFFF 100%)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  color: 'transparent',
+                  filter: 'drop-shadow(0 0 24px rgba(56,189,248,0.4))',
+                }}
+              >
+                We Are Live!
+              </h2>
+              <p className="mx-auto max-w-sm text-xs leading-relaxed text-[#E0F2FE] sm:text-sm">
+                The wait is over — welcome to the arena. Opening the official Event Schedule now.
+              </p>
+            </div>
+
+            {/* Smooth Progress Bar to Schedule Reveal */}
+            <div className="w-full max-w-xs space-y-2 pt-2">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#BAE6FD]">
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarClock className="h-3.5 w-3.5 text-[#38BDF8]" />
+                  Revealing Schedule
+                </span>
+                <span className="tabular-nums text-[#7DD3FC]">{remainingSec}s</span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full border border-[#1E3A5F] bg-[#060B14]/90">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#0EA5E9] via-[#7DD3FC] to-[#FDE68A] shadow-[0_0_16px_rgba(56,189,248,0.85)] transition-[width] duration-100 ease-linear"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}

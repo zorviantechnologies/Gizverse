@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard, ClipboardList, QrCode, DoorOpen, LogOut, Loader2,
-  Lightbulb, Coffee, UtensilsCrossed, MessageSquareHeart, CalendarClock,
+  Lightbulb, Coffee, UtensilsCrossed, MessageSquareHeart, CalendarClock, AlertTriangle, RefreshCw,
 } from 'lucide-react';
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
@@ -15,11 +15,47 @@ type TabKey =
   | 'overview' | 'registrations' | 'problems' | 'checkin'
   | 'refreshments' | 'rooms' | 'food' | 'feedback' | 'timeline';
 
-export default function AdminDashboard() {
+class AdminErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || 'Unexpected rendering error.' };
+  }
+  componentDidCatch(error: Error) {
+    console.error('[AdminDashboard] Render error:', error);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="mx-auto my-12 max-w-lg glass-card space-y-4 rounded-2xl border border-rose-500/40 p-6 text-center">
+          <AlertTriangle className="mx-auto h-10 w-10 text-rose-300" />
+          <h2 className="text-lg font-bold text-white">Admin Panel Error</h2>
+          <p className="font-mono text-xs text-rose-200">{this.state.message}</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="btn-primary cursor-pointer !py-2 !px-4 text-xs"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Reload Page
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function AdminDashboardInner() {
   const [tab, setTab] = useState<TabKey>('overview');
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const flash = (type: 'ok' | 'err', text: string) => {
@@ -28,12 +64,24 @@ export default function AdminDashboard() {
   };
 
   const load = async () => {
+    setLoadError(null);
     try {
-      const res = await fetch('/api/admin/bootstrap');
+      const res = await fetch('/api/admin/bootstrap', { cache: 'no-store' });
       if (res.status === 401) { window.location.href = '/login?next=/admin'; return; }
       if (res.status === 403) { window.location.href = '/dashboard'; return; }
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        setLoadError(`Server returned ${res.status}${text ? `: ${text.slice(0, 160)}` : ''}`);
+        return;
+      }
       const d = await res.json();
+      if (!d || !d.permissions || !d.stats || !d.charts) {
+        setLoadError('Admin API returned incomplete data. Please restart the server and reload.');
+        return;
+      }
       setData(d);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Unable to reach /api/admin/bootstrap.');
     } finally {
       setLoading(false);
     }
@@ -62,7 +110,27 @@ export default function AdminDashboard() {
       </div>
     );
   }
-  if (!data) return null;
+  if (loadError || !data) {
+    return (
+      <div className="mx-auto my-12 max-w-lg glass-card space-y-4 rounded-2xl border border-rose-500/40 p-6 text-center">
+        <AlertTriangle className="mx-auto h-10 w-10 text-rose-300" />
+        <h2 className="text-lg font-bold text-white">Unable to Load Admin Panel</h2>
+        <p className="font-mono text-xs text-rose-200">
+          {loadError || 'Admin data could not be loaded.'}
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setLoading(true);
+            load();
+          }}
+          className="btn-primary cursor-pointer !py-2 !px-4 text-xs"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> Retry
+        </button>
+      </div>
+    );
+  }
 
   const perms = data.permissions as { isSuper: boolean; isAdmin: boolean; isRegMgr: boolean; isCheckIn: boolean };
   const menu: { id: TabKey; label: string; icon: React.ComponentType<{ className?: string }>; visible: boolean }[] = [
@@ -228,8 +296,23 @@ export default function AdminDashboard() {
         {tab === 'rooms' && <RoomsTab rooms={data.rooms} roomAllocations={data.roomAllocations} teams={data.teams} onRefresh={load} flash={flash} />}
         {tab === 'food' && <FoodTab teams={data.teams || []} />}
         {tab === 'feedback' && <FeedbackTab messages={data.contactMessages || []} />}
-        {tab === 'timeline' && <TimelineTab timeline={data.timeline || []} onRefresh={load} flash={flash} />}
+        {tab === 'timeline' && (
+          <TimelineTab
+            timeline={data.timeline || []}
+            homeDeadline={data.settings?.registration_deadline || ''}
+            onRefresh={load}
+            flash={flash}
+          />
+        )}
       </div>
     </div>
+  );
+}
+
+export default function AdminDashboard() {
+  return (
+    <AdminErrorBoundary>
+      <AdminDashboardInner />
+    </AdminErrorBoundary>
   );
 }

@@ -166,6 +166,8 @@ export interface TimelineEvent {
   instructions: string;
   event_date: string;
   event_time: string;
+  start_at?: string | null;
+  end_at?: string | null;
   status: TimelineStatus;
   sort_order: number;
   is_visible: boolean;

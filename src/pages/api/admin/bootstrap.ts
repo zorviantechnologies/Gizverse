@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getStore, getTeamRankings } from '@/lib/store';
 import { forbiddenResponse, hasAnyRole, jsonResponse, unauthorizedResponse } from '@/lib/auth';
 import { ADMIN_PANEL_ROLES } from '@/lib/types';
+import { computeTimelineStatus } from '@/lib/timeline-status';
 import { isSupabaseConfigured } from '@/lib/env';
 import { getSupabaseAdminClient } from '@/lib/supabase';
 
@@ -28,18 +29,25 @@ export const GET: APIRoute = async ({ locals }) => {
     const admin = getSupabaseAdminClient();
     if (admin) {
       try {
-        const [tRes, mRes, rRes, cRes] = await Promise.all([
+        const queryPromise = Promise.all([
           admin.from('teams').select('*').order('created_at', { ascending: false }),
           admin.from('team_members').select('*'),
           admin.from('registrations').select('*').order('created_at', { ascending: false }),
           admin.from('check_ins').select('*'),
         ]);
-        if (!tRes.error && !mRes.error && !rRes.error && !cRes.error) {
-          if ((rRes.data?.length ?? 0) > 0 || (tRes.data?.length ?? 0) > 0) {
-            liveTeams = tRes.data ?? [];
-            liveMembers = mRes.data ?? [];
-            liveRegs = rRes.data ?? [];
-            liveCheckIns = cRes.data ?? [];
+        const timeoutPromise = new Promise<null>((resolve) =>
+          setTimeout(() => resolve(null), 3500),
+        );
+        const result = await Promise.race([queryPromise, timeoutPromise]);
+        if (result) {
+          const [tRes, mRes, rRes, cRes] = result;
+          if (!tRes.error && !mRes.error && !rRes.error && !cRes.error) {
+            if ((rRes.data?.length ?? 0) > 0 || (tRes.data?.length ?? 0) > 0) {
+              liveTeams = tRes.data ?? [];
+              liveMembers = mRes.data ?? [];
+              liveRegs = rRes.data ?? [];
+              liveCheckIns = cRes.data ?? [];
+            }
           }
         }
       } catch (err) {
@@ -171,7 +179,11 @@ export const GET: APIRoute = async ({ locals }) => {
     contactMessages: isAdmin ? db.contact_messages : [],
     categories: isAdmin ? db.problem_categories : [],
     problems: isAdmin ? db.problem_statements : [],
-    timeline: isAdmin ? [...db.timeline_events].sort((a, b) => a.sort_order - b.sort_order) : [],
+    timeline: isAdmin
+      ? [...db.timeline_events]
+          .sort((a, b) => a.sort_order - b.sort_order)
+          .map((ev) => ({ ...ev, status: computeTimelineStatus(ev) }))
+      : [],
     settings: isAdmin ? db.event_settings : { event_title: db.event_settings.event_title, shortlist_published: db.event_settings.shortlist_published, winners_published: db.event_settings.winners_published },
     auditLogs: isAdmin ? db.audit_logs.slice(0, 80) : [],
     users: isSuper

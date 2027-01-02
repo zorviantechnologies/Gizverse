@@ -2,6 +2,8 @@ import type { APIRoute } from 'astro';
 import { jsonResponse } from '@/lib/auth';
 import { getStore } from '@/lib/store';
 import { getScheduleTeamFromCookies } from '@/lib/team-pass-auth';
+import { detectPassEventType } from '@/lib/event-pass-types';
+import { getWindowState } from '@/lib/timeline-status';
 import {
   EVENT_QR_CONFIG,
   PASS_TOKEN_DURATION_SECONDS,
@@ -45,10 +47,32 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   const db = getStore();
+  const isTest = Boolean(team.isTestAccount);
+
+  // Enforce the matching timeline event's [start_at, end_at] window for normal teams only
+  if (!isTest) {
+    const matchedEv = db.timeline_events.find(
+      (ev) => detectPassEventType(ev.title, ev.icon) === config.type,
+    );
+    if (matchedEv && (matchedEv.start_at || matchedEv.end_at)) {
+      const win = getWindowState(matchedEv.start_at, matchedEv.end_at);
+      if (win.state === 'before') {
+        return jsonResponse(
+          { ok: false, error: `${config.label} QR scanner has not opened yet.` },
+          403,
+        );
+      }
+      if (win.state === 'ended') {
+        return jsonResponse(
+          { ok: false, error: `${config.label} QR scanner window has ended.` },
+          403,
+        );
+      }
+    }
+  }
+
   const now = Date.now();
   const expiresAt = now + PASS_TOKEN_DURATION_SECONDS * 1000;
-
-  const isTest = Boolean(team.isTestAccount);
   const teamIdDisplay = isTest ? 'test@id' : team.registrationCode;
   const teamMemberCount = isTest ? 4 : team.memberCount;
 

@@ -76,6 +76,28 @@ function matchTeamRecord(
   registrations: RawRegRecord[],
   leaderPhoneLookup: (leaderId?: string | null) => string,
 ): ScheduleTeamInfo | null {
+  const canonicalInput = buildCanonicalLoginId(
+    parsed.regNumber,
+    parsed.lastThreeDigits,
+    parsed.teamSize,
+  ).toLowerCase();
+
+  // Direct match on canonical Team ID (GZV-27-001-770@4)
+  for (const team of teams) {
+    if (team.team_code?.trim().toLowerCase() === canonicalInput) {
+      const reg = registrations.find((r) => r.team_id === team.id);
+      const teamMembers = members.filter((m) => m.team_id === team.id);
+      return {
+        teamId: team.id,
+        teamName: team.name,
+        teamCode: team.team_code,
+        registrationCode: reg?.registration_code || team.team_code,
+        loginId: team.team_code,
+        memberCount: teamMembers.length || parsed.teamSize,
+      };
+    }
+  }
+
   for (const reg of registrations) {
     const seq = extractRegSequence(reg.registration_code);
     if (seq === null || seq !== parsed.regNumber) continue;

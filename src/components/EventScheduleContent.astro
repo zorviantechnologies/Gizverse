@@ -1,5 +1,6 @@
 ---
 import { getStore } from '@/lib/store';
+import { hydrateStoreFromSupabase } from '@/lib/supabase-state';
 import { TimelineIcon } from '@/lib/timeline-icons';
 import { detectPassEventType } from '@/lib/event-pass-types';
 import { getQrUnlockVersions } from '@/lib/event-qr';
@@ -22,9 +23,20 @@ interface Props {
 const { compactHeading = false } = Astro.props;
 
 const db = getStore();
+await hydrateStoreFromSupabase(db);
 const unlockVersions = getQrUnlockVersions(db);
 const initialTeam = getScheduleTeamFromCookies(Astro.cookies);
 const contactEmail = db.event_settings.contact_info.email;
+const scheduleProblems = db.problem_statements
+  .filter((p) => p.is_available)
+  .map((p) => ({
+    id: p.id,
+    problem_code: p.problem_code,
+    title: p.title,
+    short_description: p.short_description,
+    category_name: db.problem_categories.find((c) => c.id === p.category_id)?.name ?? 'General',
+    difficulty: p.difficulty,
+  }));
 
 const nowMs = Date.now();
 const visibleEvents = [...db.timeline_events]
@@ -215,6 +227,7 @@ const groups = [
                           contactEmail={contactEmail}
                           startAt={ev.start_at ?? null}
                           endAt={ev.end_at ?? null}
+                          problems={scheduleProblems}
                         />
                       )}
 

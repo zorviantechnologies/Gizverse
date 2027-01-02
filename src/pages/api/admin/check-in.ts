@@ -2,6 +2,8 @@ import type { APIRoute } from 'astro';
 import { getStore, logAudit, persistStore } from '@/lib/store';
 import { forbiddenResponse, hasAnyRole, jsonResponse, unauthorizedResponse } from '@/lib/auth';
 import { parseQrPayload } from '@/lib/security';
+import { isSupabaseConfigured } from '@/lib/env';
+import { getSupabaseAdminClient } from '@/lib/supabase';
 
 export const POST: APIRoute = async ({ request, locals }) => {
   const user = locals.user;
@@ -46,6 +48,19 @@ export const POST: APIRoute = async ({ request, locals }) => {
     if (!hasAnyRole(user, ['super_admin', 'admin'])) {
       return forbiddenResponse('Only administrators can revert a verified check-in.');
     }
+    if (isSupabaseConfigured()) {
+      const admin = getSupabaseAdminClient();
+      if (admin) {
+        try {
+          await admin
+            .from('check_ins')
+            .update({ status: 'pending', checked_in_at: null, verified_by: null, updated_at: now })
+            .eq('id', checkIn.id);
+        } catch (err) {
+          console.warn('[admin-check-in] Supabase revert skipped:', err);
+        }
+      }
+    }
     checkIn.status = 'pending';
     checkIn.checked_in_at = null;
     checkIn.verified_by = null;
@@ -68,6 +83,26 @@ export const POST: APIRoute = async ({ request, locals }) => {
   checkIn.checked_in_at = now;
   checkIn.verified_by = user.id;
   checkIn.updated_at = now;
+
+  if (isSupabaseConfigured()) {
+    const admin = getSupabaseAdminClient();
+    if (admin) {
+      try {
+        await admin
+          .from('check_ins')
+          .update({
+            status: 'checked_in',
+            venue: checkIn.venue,
+            notes: checkIn.notes,
+            checked_in_at: now,
+            updated_at: now,
+          })
+          .eq('id', checkIn.id);
+      } catch (err) {
+        console.warn('[admin-check-in] Supabase update skipped:', err);
+      }
+    }
+  }
 
   logAudit(db, user, 'TEAM_CHECKED_IN', 'check_ins', checkIn.id, {
     team: team?.name,

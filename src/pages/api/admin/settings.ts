@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { generateId, getStore, logAudit, persistStore } from '@/lib/store';
 import { forbiddenResponse, hasAnyRole, jsonResponse, unauthorizedResponse } from '@/lib/auth';
+import { hydrateStoreFromSupabase, saveStateSlice } from '@/lib/supabase-state';
 import {
   computeTimelineStatus,
   formatIstDateRange,
@@ -22,6 +23,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   const db = getStore();
+  await hydrateStoreFromSupabase(db);
   const now = new Date().toISOString();
 
   if (body.action === 'update_settings') {
@@ -64,6 +66,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     db.event_settings.updated_at = now;
     logAudit(db, user, 'EVENT_SETTINGS_UPDATED', 'event_settings', 'default', {});
     persistStore(db);
+    await saveStateSlice('event_settings', db.event_settings);
     return jsonResponse({ ok: true, settings: db.event_settings });
   }
 
@@ -104,6 +107,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
     logAudit(db, user, 'PROBLEM_UPSERTED', 'problem_statements', String(p.id ?? 'new'), { title: p.title });
     persistStore(db);
+    await saveStateSlice('problem_statements', db.problem_statements);
     return jsonResponse({ ok: true, problems: db.problem_statements });
   }
 
@@ -111,6 +115,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     db.problem_statements = db.problem_statements.filter((p) => p.id !== body.id);
     logAudit(db, user, 'PROBLEM_DELETED', 'problem_statements', body.id, {});
     persistStore(db);
+    await saveStateSlice('problem_statements', db.problem_statements);
     return jsonResponse({ ok: true });
   }
 
@@ -208,6 +213,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     db.timeline_events.sort((a, b) => a.sort_order - b.sort_order);
     logAudit(db, user, 'TIMELINE_UPDATED', 'timeline_events', String(t.id ?? 'new'), { title: t.title });
     persistStore(db);
+    await saveStateSlice('timeline_events', db.timeline_events);
     return jsonResponse({ ok: true, timeline: db.timeline_events });
   }
 
@@ -215,6 +221,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     db.timeline_events = db.timeline_events.filter((e) => e.id !== body.id);
     logAudit(db, user, 'TIMELINE_DELETED', 'timeline_events', body.id, {});
     persistStore(db);
+    await saveStateSlice('timeline_events', db.timeline_events);
     return jsonResponse({ ok: true, timeline: db.timeline_events });
   }
 
@@ -225,6 +232,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     msg.updated_at = now;
     logAudit(db, user, 'CONTACT_STATUS_UPDATED', 'contact_messages', msg.id, { status: body.status });
     persistStore(db);
+    await saveStateSlice('contact_messages', db.contact_messages);
     return jsonResponse({ ok: true });
   }
 

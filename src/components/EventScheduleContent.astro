@@ -1,0 +1,323 @@
+---
+import { getStore } from '@/lib/store';
+import { TimelineIcon } from '@/lib/timeline-icons';
+import { detectPassEventType } from '@/lib/event-pass-types';
+import { getQrUnlockVersions } from '@/lib/event-qr';
+import { getScheduleTeamFromCookies } from '@/lib/team-pass-auth';
+import { isProblemStatementsCard, isRegistrationCard } from '@/lib/team-pass-types';
+import {
+  computeTimelineStatus,
+  formatIstDateRange,
+  formatIstTimeRange,
+  getTimelineStatusLabel,
+} from '@/lib/timeline-status';
+import EventQrScannerButton from '@/components/EventQrScannerButton';
+import ScheduleTeamLoginButton from '@/components/ScheduleTeamLoginButton';
+import SchedulePptUploadButton from '@/components/SchedulePptUploadButton';
+
+interface Props {
+  compactHeading?: boolean;
+}
+
+const { compactHeading = false } = Astro.props;
+
+const db = getStore();
+const unlockVersions = getQrUnlockVersions(db);
+const initialTeam = getScheduleTeamFromCookies(Astro.cookies);
+const contactEmail = db.event_settings.contact_info.email;
+
+const nowMs = Date.now();
+const visibleEvents = [...db.timeline_events]
+  .filter((e) => e.is_visible)
+  .sort((a, b) => a.sort_order - b.sort_order)
+  .map((ev) => ({
+    ...ev,
+    computedStatus: computeTimelineStatus(ev, nowMs),
+    displayDate: formatIstDateRange(ev),
+    displayTime: formatIstTimeRange(ev),
+  }));
+
+const round1 = visibleEvents.filter((e) => e.round === 'round_1_online');
+const round2 = visibleEvents.filter((e) => e.round === 'round_2_offline');
+
+// Status colors per requirement:
+//   Upcoming  -> Yellow
+//   Live      -> Green
+//   Completed -> Blue
+const statusMeta = (status: string) => {
+  if (status === 'completed') {
+    return {
+      label: getTimelineStatusLabel('completed'),
+      badge: 'border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#38BDF8] shadow-[0_0_14px_rgba(56,189,248,0.22)]',
+      dot: 'bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]',
+      nodeWrap: 'drop-shadow-[0_0_14px_rgba(56,189,248,0.5)]',
+      node: 'bg-gradient-to-br from-[#7DD3FC] via-[#38BDF8] to-[#0EA5E9]',
+      nodeInner: 'bg-[#0B1F36] text-[#38BDF8]',
+    };
+  }
+  if (status === 'active') {
+    return {
+      label: getTimelineStatusLabel('active'),
+      badge: 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.35)]',
+      dot: 'bg-emerald-400 animate-pulse shadow-[0_0_10px_#34D399]',
+      nodeWrap: 'drop-shadow-[0_0_16px_rgba(52,211,153,0.55)]',
+      node: 'bg-gradient-to-br from-emerald-200 via-emerald-400 to-emerald-600',
+      nodeInner: 'bg-[#062218] text-emerald-300',
+    };
+  }
+  return {
+    label: getTimelineStatusLabel('upcoming'),
+    badge: 'border-yellow-400/50 bg-yellow-400/15 text-yellow-300 shadow-[0_0_14px_rgba(250,204,21,0.2)]',
+    dot: 'bg-yellow-400 shadow-[0_0_8px_#FACC15]',
+    nodeWrap: 'drop-shadow-[0_0_12px_rgba(250,204,21,0.35)]',
+    node: 'bg-gradient-to-br from-yellow-200 via-yellow-400 to-amber-500',
+    nodeInner: 'bg-[#1F1A08] text-yellow-300',
+  };
+};
+
+const groups = [
+  { key: 'round1', plate: 'ROUND 1 · ONLINE', subtitle: 'Before you arrive', delay: '0s', events: round1 },
+  { key: 'round2', plate: 'ROUND 2 · OFFLINE', subtitle: 'Event day at PPGIT', delay: '1.4s', events: round2 },
+].filter((g) => g.events.length > 0);
+---
+
+<div class="mx-auto max-w-5xl space-y-14">
+  <header class={compactHeading ? 'text-center space-y-2' : 'max-w-3xl space-y-3'}>
+    <span class="badge-mono inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/35 bg-[#0EA5E9]/10 px-3.5 py-1 text-[#E0F2FE]">
+      <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34D399]"></span>
+      Official Schedule
+    </span>
+    {compactHeading ? (
+      <h2 class="text-gradient-brand text-3xl font-black tracking-tight sm:text-4xl">
+        Event Schedule
+      </h2>
+    ) : (
+      <h1 class="text-gradient-brand text-4xl font-black tracking-tight sm:text-5xl">
+        Event Schedule
+      </h1>
+    )}
+    <p class={compactHeading ? 'mx-auto max-w-2xl text-sm text-[#E0F2FE]' : 'text-sm text-[#E0F2FE] sm:text-base'}>
+      Every stage of GIZVERSE 2027 — simple, clear, and easy to follow.
+    </p>
+  </header>
+
+  {visibleEvents.length === 0 && (
+    <div class="glass-card rounded-2xl p-10 text-center text-sm text-[#BAE6FD]">
+      No schedule events have been published yet.
+    </div>
+  )}
+
+  {groups.map((group) => (
+    <section>
+      <div class="mb-8 flex flex-wrap items-center gap-3.5">
+        <span class="gaming-round-plate badge-mono inline-flex items-center px-5 py-1.5 text-[#F0F9FF]">
+          {group.plate}
+        </span>
+        <span class="text-xs font-medium tracking-wide text-[#BAE6FD]">
+          {group.subtitle}
+        </span>
+      </div>
+
+      <div class="relative ml-5 space-y-6 pl-10 sm:ml-6 sm:pl-14">
+        <div class="gaming-rail" aria-hidden="true">
+          <span class="gaming-rail-pulse" style={`animation-delay: ${group.delay};`}></span>
+        </div>
+
+        {group.events.map((ev, idx) => {
+          const passType = detectPassEventType(ev.title, ev.icon);
+          const showLogin = isRegistrationCard(ev.title, ev.icon);
+          const showPpt = isProblemStatementsCard(ev.title, ev.icon);
+          const meta = statusMeta(ev.computedStatus);
+          const enterDelay = `${idx * 70}ms`;
+          const sheenDelay = `${idx * 450}ms`;
+
+          return (
+            <div
+              class="gaming-step gaming-card-enter relative"
+              style={`--card-delay: ${enterDelay}; --sheen-delay: ${sheenDelay};`}
+              data-timeline-card
+              data-start-at={ev.start_at ?? ''}
+              data-end-at={ev.end_at ?? ''}
+              data-fallback-status={ev.status}
+            >
+              {/* Rounded-square glowing icon node on rail */}
+              <div
+                class={`absolute -left-[62px] top-5 z-10 sm:-left-[78px] ${meta.nodeWrap}`}
+                title={ev.title}
+                data-status-node-wrap
+              >
+                <div
+                  class={`gaming-icon-node flex h-11 w-11 items-center justify-center p-[1.5px] sm:h-12 sm:w-12 ${meta.node}`}
+                  data-status-node
+                >
+                  <div
+                    class={`gaming-icon-node-inner flex h-full w-full items-center justify-center ${meta.nodeInner}`}
+                    data-status-node-inner
+                  >
+                    <TimelineIcon icon={ev.icon} title={ev.title} className="h-5 w-5" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Gaming HUD card with rounded corners */}
+              <div
+                class={`gaming-card-wrap ${ev.computedStatus === 'active' ? 'gaming-card-wrap-active' : ''}`}
+                data-card-wrap
+              >
+                <div class="gaming-timeline-card">
+                  <article class="gaming-timeline-card-inner gaming-card-sheen p-5 sm:p-6">
+                    <span class="hud-bracket-tr" aria-hidden="true"></span>
+                    <span class="hud-bracket-bl" aria-hidden="true"></span>
+
+                    <div
+                      class="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#7DD3FC]/75 to-transparent"
+                      aria-hidden="true"
+                    ></div>
+
+                    <div class="relative z-10">
+                      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="badge-mono rounded border border-[#1E3A5F] bg-[#060B14] px-2.5 py-0.5 text-[#7DD3FC]">
+                            {ev.displayDate}
+                          </span>
+                          <span class="font-mono text-xs text-[#BAE6FD]">{ev.displayTime}</span>
+                        </div>
+                        <span
+                          class={`badge-mono inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 ${meta.badge}`}
+                          data-status-badge
+                        >
+                          <span class={`h-1.5 w-1.5 rounded-full ${meta.dot}`} data-status-dot></span>
+                          <span data-status-text>{meta.label}</span>
+                        </span>
+                      </div>
+
+                      <h3 class="text-xl font-extrabold tracking-tight text-[#FFFFFF] sm:text-2xl">
+                        {ev.title}
+                      </h3>
+                      <p class="mt-1.5 text-sm leading-relaxed text-[#E0F2FE]">
+                        {ev.description}
+                      </p>
+
+                      {ev.instructions && (
+                        <p class="mt-3 border-l-2 border-[#38BDF8]/60 pl-3 text-xs text-[#BAE6FD]">
+                          {ev.instructions}
+                        </p>
+                      )}
+
+                      {showLogin && (
+                        <ScheduleTeamLoginButton client:load initialTeam={initialTeam} />
+                      )}
+
+                      {showPpt && (
+                        <SchedulePptUploadButton
+                          client:load
+                          initialTeam={initialTeam}
+                          contactEmail={contactEmail}
+                          startAt={ev.start_at ?? null}
+                          endAt={ev.end_at ?? null}
+                        />
+                      )}
+
+                      {passType && (
+                        <EventQrScannerButton
+                          client:load
+                          eventType={passType}
+                          eventTitle={ev.title}
+                          initialUnlockVersion={unlockVersions[passType]}
+                          initialTeam={initialTeam}
+                          startAt={ev.start_at ?? null}
+                          endAt={ev.end_at ?? null}
+                        />
+                      )}
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  ))}
+</div>
+
+<script>
+  const STYLES = {
+    upcoming: {
+      label: 'Upcoming',
+      badge: 'badge-mono inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 border-yellow-400/50 bg-yellow-400/15 text-yellow-300 shadow-[0_0_14px_rgba(250,204,21,0.2)]',
+      dot: 'h-1.5 w-1.5 rounded-full bg-yellow-400 shadow-[0_0_8px_#FACC15]',
+      nodeWrap: 'absolute -left-[62px] top-5 z-10 sm:-left-[78px] drop-shadow-[0_0_12px_rgba(250,204,21,0.35)]',
+      node: 'gaming-icon-node flex h-11 w-11 items-center justify-center p-[1.5px] sm:h-12 sm:w-12 bg-gradient-to-br from-yellow-200 via-yellow-400 to-amber-500',
+      nodeInner: 'gaming-icon-node-inner flex h-full w-full items-center justify-center bg-[#1F1A08] text-yellow-300',
+    },
+    active: {
+      label: 'Live',
+      badge: 'badge-mono inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.35)]',
+      dot: 'h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_#34D399]',
+      nodeWrap: 'absolute -left-[62px] top-5 z-10 sm:-left-[78px] drop-shadow-[0_0_16px_rgba(52,211,153,0.55)]',
+      node: 'gaming-icon-node flex h-11 w-11 items-center justify-center p-[1.5px] sm:h-12 sm:w-12 bg-gradient-to-br from-emerald-200 via-emerald-400 to-emerald-600',
+      nodeInner: 'gaming-icon-node-inner flex h-full w-full items-center justify-center bg-[#062218] text-emerald-300',
+    },
+    completed: {
+      label: 'Completed',
+      badge: 'badge-mono inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#38BDF8] shadow-[0_0_14px_rgba(56,189,248,0.22)]',
+      dot: 'h-1.5 w-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]',
+      nodeWrap: 'absolute -left-[62px] top-5 z-10 sm:-left-[78px] drop-shadow-[0_0_14px_rgba(56,189,248,0.5)]',
+      node: 'gaming-icon-node flex h-11 w-11 items-center justify-center p-[1.5px] sm:h-12 sm:w-12 bg-gradient-to-br from-[#7DD3FC] via-[#38BDF8] to-[#0EA5E9]',
+      nodeInner: 'gaming-icon-node-inner flex h-full w-full items-center justify-center bg-[#0B1F36] text-[#38BDF8]',
+    },
+  } as const;
+
+  function refreshTimelineStatuses() {
+    const now = Date.now();
+    document.querySelectorAll<HTMLElement>('[data-timeline-card]').forEach((card) => {
+      const startAttr = card.dataset.startAt || '';
+      const endAttr = card.dataset.endAt || '';
+      const fallback = (card.dataset.fallbackStatus || 'upcoming') as keyof typeof STYLES;
+      const startMs = startAttr ? new Date(startAttr).getTime() : NaN;
+      const endMs = endAttr ? new Date(endAttr).getTime() : NaN;
+      const hasStart = Number.isFinite(startMs);
+      const hasEnd = Number.isFinite(endMs);
+
+      let status: keyof typeof STYLES = fallback;
+      if (hasStart && hasEnd) {
+        status = now < startMs ? 'upcoming' : now <= endMs ? 'active' : 'completed';
+      } else if (hasStart) {
+        status = now < startMs ? 'upcoming' : 'active';
+      } else if (hasEnd) {
+        status = now <= endMs ? 'active' : 'completed';
+      }
+
+      const st = STYLES[status] || STYLES.upcoming;
+      const badge = card.querySelector<HTMLElement>('[data-status-badge]');
+      const dot = card.querySelector<HTMLElement>('[data-status-dot]');
+      const text = card.querySelector<HTMLElement>('[data-status-text]');
+      const nodeWrap = card.querySelector<HTMLElement>('[data-status-node-wrap]');
+      const node = card.querySelector<HTMLElement>('[data-status-node]');
+      const nodeInner = card.querySelector<HTMLElement>('[data-status-node-inner]');
+      const cardWrap = card.querySelector<HTMLElement>('[data-card-wrap]');
+
+      if (badge) badge.className = st.badge;
+      if (dot) dot.className = st.dot;
+      if (text) text.textContent = st.label;
+      if (nodeWrap) nodeWrap.className = st.nodeWrap;
+      if (node) node.className = st.node;
+      if (nodeInner) nodeInner.className = st.nodeInner;
+      if (cardWrap) {
+        cardWrap.classList.toggle('gaming-card-wrap-active', status === 'active');
+      }
+    });
+  }
+
+  refreshTimelineStatuses();
+  const timerKey = '__GIZVERSE_TL_REFRESH__';
+  if ((window as unknown as Record<string, number>)[timerKey]) {
+    clearInterval((window as unknown as Record<string, number>)[timerKey]);
+  }
+  (window as unknown as Record<string, number>)[timerKey] = window.setInterval(
+    refreshTimelineStatuses,
+    1000,
+  );
+  document.addEventListener('astro:page-load', refreshTimelineStatuses);
+</script>

@@ -1,6 +1,12 @@
 import type { APIRoute } from 'astro';
 import { generateId, getStore, logAudit, persistStore } from '@/lib/store';
 import { forbiddenResponse, hasAnyRole, jsonResponse, unauthorizedResponse } from '@/lib/auth';
+import {
+  computeTimelineStatus,
+  formatIstDateRange,
+  formatIstTimeRange,
+  istDatetimeLocalToIso,
+} from '@/lib/timeline-status';
 import type { ContactStatus, DifficultyLevel, TimelineRound, TimelineStatus, UserRole } from '@/lib/types';
 
 export const POST: APIRoute = async ({ request, locals }) => {
@@ -29,6 +35,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
     for (const k of allowedStringKeys) {
       if (typeof patch[k] === 'string') {
         (db.event_settings as unknown as Record<string, unknown>)[k] = patch[k];
+      }
+    }
+    if (typeof patch.registration_deadline === 'string') {
+      const normalizedDeadline = istDatetimeLocalToIso(patch.registration_deadline);
+      if (normalizedDeadline) {
+        db.event_settings.registration_deadline = normalizedDeadline;
       }
     }
     if (typeof patch.hackathon_duration_hours === 'number') {
@@ -104,20 +116,57 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   if (body.action === 'upsert_timeline') {
     const t = body.event as Record<string, unknown>;
-    if (!t?.title || !t?.event_date) return jsonResponse({ error: 'Title and date required.' }, 400);
+    if (!t?.title) return jsonResponse({ error: 'Title is required.' }, 400);
     const validRound = (r: unknown): TimelineRound =>
       r === 'round_1_online' || r === 'round_2_offline' ? r : 'round_1_online';
     const validStatus = (s: unknown): TimelineStatus =>
       s === 'completed' || s === 'active' || s === 'upcoming' ? s : 'upcoming';
+
+    const startAt =
+      t.start_at === null || t.start_at === ''
+        ? null
+        : typeof t.start_at === 'string'
+          ? istDatetimeLocalToIso(t.start_at)
+          : undefined;
+    const endAt =
+      t.end_at === null || t.end_at === ''
+        ? null
+        : typeof t.end_at === 'string'
+          ? istDatetimeLocalToIso(t.end_at)
+          : undefined;
+
+    if (startAt && endAt && new Date(endAt).getTime() < new Date(startAt).getTime()) {
+      return jsonResponse({ error: 'End time must be after start time.' }, 400);
+    }
 
     const existing = t.id ? db.timeline_events.find((x) => x.id === t.id) : undefined;
     if (existing) {
       existing.title = String(t.title).trim();
       existing.description = String(t.description ?? existing.description);
       existing.instructions = String(t.instructions ?? existing.instructions);
-      existing.event_date = String(t.event_date).trim();
-      existing.event_time = String(t.event_time ?? existing.event_time).trim();
-      existing.status = t.status ? validStatus(t.status) : existing.status;
+      if (startAt !== undefined) existing.start_at = startAt;
+      if (endAt !== undefined) existing.end_at = endAt;
+      // Keep event_date & event_time synchronized when start/end are provided or edited
+      if (startAt || endAt) {
+        existing.event_date =
+          formatIstDateRange(existing) || String(t.event_date ?? existing.event_date).trim();
+        existing.event_time =
+          formatIstTimeRange(existing) || String(t.event_time ?? existing.event_time).trim();
+      } else {
+        if (typeof t.event_date === 'string' && t.event_date.trim()) {
+          existing.event_date = t.event_date.trim();
+        }
+        if (typeof t.event_time === 'string' && t.event_time.trim()) {
+          existing.event_time = t.event_time.trim();
+        }
+      }
+      // Auto-derive status from start/end times whenever either timestamp is set
+      existing.status =
+        existing.start_at || existing.end_at
+          ? computeTimelineStatus(existing)
+          : t.status
+            ? validStatus(t.status)
+            : existing.status;
       existing.round = t.round ? validRound(t.round) : existing.round;
       if (typeof t.sort_order === 'number' && Number.isFinite(t.sort_order)) {
         existing.sort_order = Math.max(1, Math.round(t.sort_order));
@@ -129,14 +178,20 @@ export const POST: APIRoute = async ({ request, locals }) => {
         existing.icon = t.icon.trim() || existing.icon;
       }
     } else {
-      db.timeline_events.push({
+      const nextStart = startAt ?? null;
+      const nextEnd = endAt ?? null;
+      const autoDate = formatIstDateRange({ start_at: nextStart, end_at: nextEnd, event_date: '' });
+      const autoTime = formatIstTimeRange({ start_at: nextStart, end_at: nextEnd, event_time: '' });
+      const created = {
         id: generateId('tl'),
         round: validRound(t.round),
         title: String(t.title).trim(),
         description: String(t.description ?? ''),
         instructions: String(t.instructions ?? ''),
-        event_date: String(t.event_date).trim(),
-        event_time: String(t.event_time ?? 'TBD').trim(),
+        event_date: autoDate || String(t.event_date ?? 'TBD').trim(),
+        event_time: autoTime || String(t.event_time ?? 'TBD').trim(),
+        start_at: nextStart,
+        end_at: nextEnd,
         status: validStatus(t.status),
         sort_order:
           typeof t.sort_order === 'number' && Number.isFinite(t.sort_order)
@@ -144,7 +199,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
             : db.timeline_events.reduce((m, e) => Math.max(m, e.sort_order), 0) + 1,
         is_visible: typeof t.is_visible === 'boolean' ? t.is_visible : true,
         icon: typeof t.icon === 'string' && t.icon.trim() ? t.icon.trim() : undefined,
-      });
+      };
+      if (created.start_at || created.end_at) {
+        created.status = computeTimelineStatus(created);
+      }
+      db.timeline_events.push(created);
     }
     db.timeline_events.sort((a, b) => a.sort_order - b.sort_order);
     logAudit(db, user, 'TIMELINE_UPDATED', 'timeline_events', String(t.id ?? 'new'), { title: t.title });

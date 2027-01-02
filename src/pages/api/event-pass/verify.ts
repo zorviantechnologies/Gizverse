@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { jsonResponse } from '@/lib/auth';
 import { getStore } from '@/lib/store';
+import { hydrateStoreFromSupabase } from '@/lib/supabase-state';
 import { getScheduleTeamFromCookies } from '@/lib/team-pass-auth';
 import { detectPassEventType } from '@/lib/event-pass-types';
 import { getWindowState } from '@/lib/timeline-status';
@@ -33,6 +34,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   const config = EVENT_QR_CONFIG[body.eventType];
+  await hydrateStoreFromSupabase(getStore());
   const scanned = typeof body.scannedCode === 'string' ? body.scannedCode.trim().toUpperCase() : '';
 
   if (!scanned || scanned !== config.code.toUpperCase()) {

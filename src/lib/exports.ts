@@ -14,7 +14,8 @@ export type ReportType =
   | 'attendance'
   | 'room_allocation'
   | 'evaluations'
-  | 'final_results';
+  | 'final_results'
+  | 'feedback';
 
 export interface ReportDataset {
   title: string;
@@ -158,6 +159,22 @@ export function buildReportDataset(
           const t = db.teams.find((x) => x.id === s?.team_id);
           return [j?.judge_code ?? '—', j?.full_name ?? '—', t?.name ?? '—', s?.project_title ?? '—', e.weighted_total, e.status, e.feedback];
         }),
+      };
+    }
+    case 'feedback': {
+      return {
+        title: 'Participant Feedback Report',
+        columns: ['Date', 'Name', 'Email', 'Subject', 'Message', 'Status'],
+        rows: db.contact_messages
+          .filter((m) => inRange(m.created_at))
+          .map((m) => [
+            m.created_at.slice(0, 10),
+            m.full_name,
+            m.email,
+            m.subject,
+            m.message,
+            m.status,
+          ]),
       };
     }
     case 'final_results': {

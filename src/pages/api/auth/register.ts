@@ -1,6 +1,14 @@
 import type { APIRoute } from 'astro';
 import QRCode from 'qrcode';
-import { generateId, getStore, logAudit, persistStore } from '@/lib/store';
+import {
+  extractTeamSequence,
+  formatTeamId,
+  generateId,
+  getNextTeamSequence,
+  getStore,
+  logAudit,
+  persistStore,
+} from '@/lib/store';
 import { checkRateLimit, createQrPayload, hashIp, hashPassword, randomToken } from '@/lib/security';
 import { jsonResponse } from '@/lib/auth';
 import { formatZodError, registerSchema } from '@/lib/validation';
@@ -60,8 +68,26 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const now = new Date().toISOString();
   const internalRandomPassword = `${randomToken(18)}!Aa1`;
   const uniqueSuffix = randomToken(2).toUpperCase();
-  const teamCode = `GZV-T${db.teams.length + 101}-${uniqueSuffix}`;
-  const regCode = `GZV27-${String(db.registrations.length + 1).padStart(4, '0')}-${uniqueSuffix}`;
+  let nextSeq = getNextTeamSequence(db);
+
+  if (isSupabaseConfigured()) {
+    const admin = getSupabaseAdminClient();
+    if (admin) {
+      try {
+        const { data: sRegs } = await admin.from('registrations').select('registration_code');
+        for (const sr of sRegs ?? []) {
+          const n = extractTeamSequence(sr.registration_code);
+          if (n && n >= nextSeq) nextSeq = n + 1;
+        }
+      } catch {
+        // fallback to local sequence
+      }
+    }
+  }
+
+  // Canonical Team ID format: GZV-27-001-770@4
+  const teamCode = formatTeamId(nextSeq, data.phone.trim(), totalCount);
+  const regCode = teamCode;
   const qrToken = `GZVQR-${uniqueSuffix}-${randomToken(3).toUpperCase()}`;
 
   let syncedToSupabase = false;
@@ -218,7 +244,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     college: data.college.trim(),
     department: leaderDept,
     tagline: `Year ${leaderYear}`,
-    problem_statement_id: null,
+    is_locked: false,
     created_at: now,
     updated_at: now,
   });

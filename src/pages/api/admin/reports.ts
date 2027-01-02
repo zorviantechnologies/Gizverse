@@ -5,7 +5,7 @@ import { buildReportDataset, datasetToCsv, datasetToXlsxBuffer, type ReportType 
 
 const ALLOWED_REPORTS: ReportType[] = [
   'participants', 'teams', 'colleges', 'departments', 'problem_selections',
-  'submissions', 'shortlisting', 'attendance', 'room_allocation', 'evaluations', 'final_results',
+  'submissions', 'shortlisting', 'attendance', 'room_allocation', 'evaluations', 'final_results', 'feedback',
 ];
 
 export const GET: APIRoute = async ({ url, locals }) => {

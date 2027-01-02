@@ -58,7 +58,8 @@ export function isoToIstDatetimeLocal(iso?: string | null): string {
       hourCycle: 'h23',
     }).formatToParts(d);
     const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
-    return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
+    const hour = get('hour') === '24' ? '00' : get('hour');
+    return `${get('year')}-${get('month')}-${get('day')}T${hour}:${get('minute')}`;
   } catch {
     return '';
   }

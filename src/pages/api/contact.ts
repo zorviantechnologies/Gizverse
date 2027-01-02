@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { generateId, getStore, persistStore } from '@/lib/store';
+import { hydrateStoreFromSupabase, saveStateSlice } from '@/lib/supabase-state';
 import { checkRateLimit, hashIp } from '@/lib/security';
 import { jsonResponse } from '@/lib/auth';
 import { contactSchema, formatZodError } from '@/lib/validation';
@@ -24,6 +25,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   const now = new Date().toISOString();
   const db = getStore();
+  await hydrateStoreFromSupabase(db);
   const record = {
     id: generateId('msg'),
     full_name: parsed.data.full_name,
@@ -37,6 +39,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   };
   db.contact_messages.unshift(record);
   persistStore(db);
+  await saveStateSlice('contact_messages', db.contact_messages);
 
   return jsonResponse({
     ok: true,

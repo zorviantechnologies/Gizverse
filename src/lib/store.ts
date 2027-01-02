@@ -15,6 +15,78 @@ function ensureDir() {
   }
 }
 
+const CANONICAL_TEAM_ID_REGEX = /^GZV-27-\d{3,}-\d{3}@\d+$/i;
+
+export function extractTeamSequence(code?: string | null): number | null {
+  if (!code) return null;
+  const canonicalMatch = String(code).match(/^GZV-27-(\d{1,5})-\d{3}@\d+$/i);
+  if (canonicalMatch) {
+    const n = Number.parseInt(canonicalMatch[1], 10);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+  const legacyMatch = String(code).match(/(\d{3,5})/);
+  if (legacyMatch) {
+    const n = Number.parseInt(legacyMatch[1], 10);
+    // Legacy GZV-T101 -> 1, GZV-T102 -> 2
+    if (/^GZV-T1\d{2}/i.test(String(code)) && n >= 101 && n < 1000) return n - 100;
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+  return null;
+}
+
+export function formatTeamId(seq: number, leaderPhone?: string | null, teamSize = 1): string {
+  const digits = String(leaderPhone ?? '').replace(/\D/g, '');
+  const last3 = digits.length >= 3 ? digits.slice(-3) : digits.padStart(3, '0');
+  const safeSeq = String(Math.max(1, seq)).padStart(3, '0');
+  const safeSize = Math.max(1, teamSize);
+  return `GZV-27-${safeSeq}-${last3}@${safeSize}`;
+}
+
+export function getNextTeamSequence(db: GizverseDatabase): number {
+  let maxSeq = 0;
+  for (const r of db.registrations) {
+    const n = extractTeamSequence(r.registration_code);
+    if (n && n > maxSeq) maxSeq = n;
+  }
+  for (const t of db.teams) {
+    const n = extractTeamSequence(t.team_code);
+    if (n && n > maxSeq) maxSeq = n;
+  }
+  return maxSeq + 1;
+}
+
+function normalizeExistingTeamIds(db: GizverseDatabase): boolean {
+  let changed = false;
+  const sortedRegs = [...db.registrations].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const usedSeqs = new Set<number>();
+
+  sortedRegs.forEach((reg, idx) => {
+    const team = db.teams.find((t) => t.id === reg.team_id);
+    if (!team) return;
+    const members = db.team_members.filter((m) => m.team_id === team.id);
+    const leader = members.find((m) => m.is_leader) ?? members[0];
+    const leaderProfile = db.profiles.find((p) => p.id === team.leader_id);
+    const leaderPhone = leader?.phone || leaderProfile?.phone || '000';
+    const teamSize = Math.max(1, members.length);
+
+    let seq = extractTeamSequence(reg.registration_code) ?? extractTeamSequence(team.team_code) ?? idx + 1;
+    while (usedSeqs.has(seq)) seq += 1;
+    usedSeqs.add(seq);
+
+    const canonical = formatTeamId(seq, leaderPhone, teamSize);
+    if (team.team_code !== canonical || !CANONICAL_TEAM_ID_REGEX.test(team.team_code)) {
+      team.team_code = canonical;
+      changed = true;
+    }
+    if (reg.registration_code !== canonical || !CANONICAL_TEAM_ID_REGEX.test(reg.registration_code)) {
+      reg.registration_code = canonical;
+      changed = true;
+    }
+  });
+
+  return changed;
+}
+
 export function getStore(): GizverseDatabase {
   if (memoryStore) return memoryStore;
   try {
@@ -24,6 +96,9 @@ export function getStore(): GizverseDatabase {
       const parsed = JSON.parse(raw) as GizverseDatabase;
       if (parsed && parsed.event_settings && Array.isArray(parsed.profiles)) {
         memoryStore = parsed;
+        if (normalizeExistingTeamIds(memoryStore)) {
+          persistStore(memoryStore);
+        }
         return memoryStore;
       }
     }
@@ -31,6 +106,7 @@ export function getStore(): GizverseDatabase {
     console.warn('[gizverse-store] Failed to read local store, re-seeding:', err);
   }
   memoryStore = buildSeedDatabase();
+  normalizeExistingTeamIds(memoryStore);
   persistStore(memoryStore);
   return memoryStore;
 }
